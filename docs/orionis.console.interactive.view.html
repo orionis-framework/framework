@@ -1,0 +1,4061 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+
+
+  <head>
+
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+
+
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+
+        </div>
+
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+
+        <div class="sidebar"><nav class="sidebar">
+
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code class="thisobject"><a href="orionis.console.interactive.view.html" class="internal-link" title="This module">view</a></code>
+      </div>
+
+      <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_ascii_text" class="internal-link" title="orionis.console.interactive.view._ascii_text">_ascii<wbr></wbr>_text</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_caret" class="internal-link" title="orionis.console.interactive.view._caret">_caret</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_catalog" class="internal-link" title="orionis.console.interactive.view._catalog">_catalog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_choices" class="internal-link" title="orionis.console.interactive.view._choices">_choices</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_clip" class="internal-link" title="orionis.console.interactive.view._clip">_clip</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_detail" class="internal-link" title="orionis.console.interactive.view._detail">_detail</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_dialog" class="internal-link" title="orionis.console.interactive.view._dialog">_dialog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_field" class="internal-link" title="orionis.console.interactive.view._field">_field</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_frame" class="internal-link" title="orionis.console.interactive.view._frame">_frame</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_header" class="internal-link" title="orionis.console.interactive.view._header">_header</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_help" class="internal-link" title="orionis.console.interactive.view._help">_help</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_history" class="internal-link" title="orionis.console.interactive.view._history">_history</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_keys" class="internal-link" title="orionis.console.interactive.view._keys">_keys</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_matched" class="internal-link" title="orionis.console.interactive.view._matched">_matched</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_origin" class="internal-link" title="orionis.console.interactive.view._origin">_origin</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_pad" class="internal-link" title="orionis.console.interactive.view._pad">_pad</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_panels" class="internal-link" title="orionis.console.interactive.view._panels">_panels</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_row" class="internal-link" title="orionis.console.interactive.view._row">_row</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_search" class="internal-link" title="orionis.console.interactive.view._search">_search</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_status" class="internal-link" title="orionis.console.interactive.view._status">_status</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_tabs" class="internal-link" title="orionis.console.interactive.view._tabs">_tabs</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_warning" class="internal-link" title="orionis.console.interactive.view._warning">_warning</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_wrap" class="internal-link" title="orionis.console.interactive.view._wrap">_wrap</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#clean" class="internal-link" title="orionis.console.interactive.view.clean">clean</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#fits_screen" class="internal-link" title="orionis.console.interactive.view.fits_screen">fits<wbr></wbr>_screen</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#render" class="internal-link" title="orionis.console.interactive.view.render">render</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_ASCII" class="internal-link" title="orionis.console.interactive.view._ASCII">_ASCII</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_CHECK" class="internal-link" title="orionis.console.interactive.view._CHECK">_CHECK</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MARKER" class="internal-link" title="orionis.console.interactive.view._MARKER">_MARKER</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MIN_DUAL" class="internal-link" title="orionis.console.interactive.view._MIN_DUAL">_MIN<wbr></wbr>_DUAL</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MIN_FIELD_ROWS" class="internal-link" title="orionis.console.interactive.view._MIN_FIELD_ROWS">_MIN<wbr></wbr>_FIELD<wbr></wbr>_ROWS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MIN_ROWS" class="internal-link" title="orionis.console.interactive.view._MIN_ROWS">_MIN<wbr></wbr>_ROWS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MIN_WIDTH" class="internal-link" title="orionis.console.interactive.view._MIN_WIDTH">_MIN<wbr></wbr>_WIDTH</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_TALL" class="internal-link" title="orionis.console.interactive.view._TALL">_TALL</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_TITLE" class="internal-link" title="orionis.console.interactive.view._TITLE">_TITLE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_WIDE" class="internal-link" title="orionis.console.interactive.view._WIDE">_WIDE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#BLUE" class="internal-link" title="orionis.console.interactive.view.BLUE">BLUE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#CYAN" class="internal-link" title="orionis.console.interactive.view.CYAN">CYAN</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#EDGE" class="internal-link" title="orionis.console.interactive.view.EDGE">EDGE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#GOLD" class="internal-link" title="orionis.console.interactive.view.GOLD">GOLD</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#GREEN" class="internal-link" title="orionis.console.interactive.view.GREEN">GREEN</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#INK" class="internal-link" title="orionis.console.interactive.view.INK">INK</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#LILAC" class="internal-link" title="orionis.console.interactive.view.LILAC">LILAC</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#MUTED" class="internal-link" title="orionis.console.interactive.view.MUTED">MUTED</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#PRIMARY" class="internal-link" title="orionis.console.interactive.view.PRIMARY">PRIMARY</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#RED" class="internal-link" title="orionis.console.interactive.view.RED">RED</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#SELECT" class="internal-link" title="orionis.console.interactive.view.SELECT">SELECT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line"><wbr></wbr>Line</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Package</span>
+        <code><a href="orionis.console.interactive.html" class="internal-link" title="The parent of this module">interactive</a></code>
+      </div>
+
+      <div>
+
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+
+    <li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5263">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5263">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.arguments.html" class="internal-link" title="orionis.console.interactive.arguments">arguments</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Field.html" class="internal-link" title="orionis.console.interactive.arguments.Field"><wbr></wbr>Field</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Form.html" class="internal-link" title="orionis.console.interactive.arguments.Form"><wbr></wbr>Form</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_credentials" class="internal-link" title="orionis.console.interactive.arguments._credentials">_credentials</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_field" class="internal-link" title="orionis.console.interactive.arguments._field">_field</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_load" class="internal-link" title="orionis.console.interactive.arguments._load">_load</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_plain" class="internal-link" title="orionis.console.interactive.arguments._plain">_plain</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_populate" class="internal-link" title="orionis.console.interactive.arguments._populate">_populate</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_private" class="internal-link" title="orionis.console.interactive.arguments._private">_private</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_quoted" class="internal-link" title="orionis.console.interactive.arguments._quoted">_quoted</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_raw" class="internal-link" title="orionis.console.interactive.arguments._raw">_raw</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_safe_choices" class="internal-link" title="orionis.console.interactive.arguments._safe_choices">_safe<wbr></wbr>_choices</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_sensitive" class="internal-link" title="orionis.console.interactive.arguments._sensitive">_sensitive</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_supported" class="internal-link" title="orionis.console.interactive.arguments._supported">_supported</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#build_form" class="internal-link" title="orionis.console.interactive.arguments.build_form">build<wbr></wbr>_form</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#preview" class="internal-link" title="orionis.console.interactive.arguments.preview">preview</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#split_line" class="internal-link" title="orionis.console.interactive.arguments.split_line">split<wbr></wbr>_line</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_CHOICE_LIMIT" class="internal-link" title="orionis.console.interactive.arguments._CHOICE_LIMIT">_CHOICE<wbr></wbr>_LIMIT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_MASK" class="internal-link" title="orionis.console.interactive.arguments._MASK">_MASK</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_PRIVATE" class="internal-link" title="orionis.console.interactive.arguments._PRIVATE">_PRIVATE</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5264">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5264">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.catalog.html" class="internal-link" title="orionis.console.interactive.catalog">catalog</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.Catalog.html" class="internal-link" title="orionis.console.interactive.catalog.Catalog"><wbr></wbr>Catalog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.Entry.html" class="internal-link" title="orionis.console.interactive.catalog.Entry"><wbr></wbr>Entry</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#_fold" class="internal-link" title="orionis.console.interactive.catalog._fold">_fold</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#_rank" class="internal-link" title="orionis.console.interactive.catalog._rank">_rank</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#_source" class="internal-link" title="orionis.console.interactive.catalog._source">_source</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#load_catalog" class="internal-link" title="orionis.console.interactive.catalog.load_catalog">load<wbr></wbr>_catalog</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#_ORIGINS" class="internal-link" title="orionis.console.interactive.catalog._ORIGINS">_ORIGINS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#_PROJECT" class="internal-link" title="orionis.console.interactive.catalog._PROJECT">_PROJECT</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5265">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5265">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.launcher.html" class="internal-link" title="orionis.console.interactive.launcher">launcher</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.launcher.html#launch" class="internal-link" title="orionis.console.interactive.launcher.launch">launch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.launcher.html#restart" class="internal-link" title="orionis.console.interactive.launcher.restart">restart</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.launcher.html#_RESTART" class="internal-link" title="orionis.console.interactive.launcher._RESTART">_RESTART</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.launcher.html#pending" class="internal-link" title="orionis.console.interactive.launcher.pending">pending</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.launcher.html#resume" class="internal-link" title="orionis.console.interactive.launcher.resume">resume</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5266">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5266">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.policy.html" class="internal-link" title="orionis.console.interactive.policy">policy</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#is_destructive" class="internal-link" title="orionis.console.interactive.policy.is_destructive">is<wbr></wbr>_destructive</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#is_protocol" class="internal-link" title="orionis.console.interactive.policy.is_protocol">is<wbr></wbr>_protocol</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#needs_process" class="internal-link" title="orionis.console.interactive.policy.needs_process">needs<wbr></wbr>_process</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#needs_reload" class="internal-link" title="orionis.console.interactive.policy.needs_reload">needs<wbr></wbr>_reload</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#_CHILD" class="internal-link" title="orionis.console.interactive.policy._CHILD">_CHILD</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#_DATABASE_WRITES" class="internal-link" title="orionis.console.interactive.policy._DATABASE_WRITES">_DATABASE<wbr></wbr>_WRITES</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#_RELOAD" class="internal-link" title="orionis.console.interactive.policy._RELOAD">_RELOAD</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#_RESTART_AFTER_CHANGE" class="internal-link" title="orionis.console.interactive.policy._RESTART_AFTER_CHANGE">_RESTART<wbr></wbr>_AFTER<wbr></wbr>_CHANGE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#_REVIEW" class="internal-link" title="orionis.console.interactive.policy._REVIEW">_REVIEW</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5267">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5267">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.runner.html" class="internal-link" title="orionis.console.interactive.runner">runner</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_child_interrupt" class="internal-link" title="orionis.console.interactive.runner._child_interrupt">_child<wbr></wbr>_interrupt</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_interrupts" class="internal-link" title="orionis.console.interactive.runner._interrupts">_interrupts</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_invoke" class="internal-link" title="orionis.console.interactive.runner._invoke">_invoke</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_run_child" class="internal-link" title="orionis.console.interactive.runner._run_child">_run<wbr></wbr>_child</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_run_local" class="internal-link" title="orionis.console.interactive.runner._run_local">_run<wbr></wbr>_local</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_stop_child" class="internal-link" title="orionis.console.interactive.runner._stop_child">_stop<wbr></wbr>_child</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_supervise" class="internal-link" title="orionis.console.interactive.runner._supervise">_supervise</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_wait" class="internal-link" title="orionis.console.interactive.runner._wait">_wait</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#run_command" class="internal-link" title="orionis.console.interactive.runner.run_command">run<wbr></wbr>_command</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_GRACE_SECONDS" class="internal-link" title="orionis.console.interactive.runner._GRACE_SECONDS">_GRACE<wbr></wbr>_SECONDS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_INTERRUPTED" class="internal-link" title="orionis.console.interactive.runner._INTERRUPTED">_INTERRUPTED</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_SIGNAL_INTERVAL" class="internal-link" title="orionis.console.interactive.runner._SIGNAL_INTERVAL">_SIGNAL<wbr></wbr>_INTERVAL</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5268">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5268">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.session.html" class="internal-link" title="orionis.console.interactive.session">session</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_approve" class="internal-link" title="orionis.console.interactive.session._approve">_approve</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_execute" class="internal-link" title="orionis.console.interactive.session._execute">_execute</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_listing" class="internal-link" title="orionis.console.interactive.session._listing">_listing</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_parser" class="internal-link" title="orionis.console.interactive.session._parser">_parser</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_plain" class="internal-link" title="orionis.console.interactive.session._plain">_plain</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_plain_confirm" class="internal-link" title="orionis.console.interactive.session._plain_confirm">_plain<wbr></wbr>_confirm</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_plain_select" class="internal-link" title="orionis.console.interactive.session._plain_select">_plain<wbr></wbr>_select</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_public" class="internal-link" title="orionis.console.interactive.session._public">_public</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_session" class="internal-link" title="orionis.console.interactive.session._session">_session</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_write" class="internal-link" title="orionis.console.interactive.session._write">_write</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#explore" class="internal-link" title="orionis.console.interactive.session.explore">explore</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5269">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5269">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.state.html" class="internal-link" title="orionis.console.interactive.state">state</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer"><wbr></wbr>Explorer</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Record.html" class="internal-link" title="orionis.console.interactive.state.Record"><wbr></wbr>Record</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.html#_ACTIONS" class="internal-link" title="orionis.console.interactive.state._ACTIONS">_ACTIONS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.html#_DIRECT" class="internal-link" title="orionis.console.interactive.state._DIRECT">_DIRECT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.html#_INPUT_LIMIT" class="internal-link" title="orionis.console.interactive.state._INPUT_LIMIT">_INPUT<wbr></wbr>_LIMIT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.html#_ISOLATED" class="internal-link" title="orionis.console.interactive.state._ISOLATED">_ISOLATED</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.html#SCOPES" class="internal-link" title="orionis.console.interactive.state.SCOPES">SCOPES</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5270">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5270">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.terminal.html" class="internal-link" title="orionis.console.interactive.terminal">terminal</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.terminal.Terminal.html" class="internal-link" title="orionis.console.interactive.terminal.Terminal"><wbr></wbr>Terminal</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.terminal.html#_KEYS" class="internal-link" title="orionis.console.interactive.terminal._KEYS">_KEYS</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class=" thisobject">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5271">
+
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.view.html" class="internal-link" title="orionis.console.interactive.view">view</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_ascii_text" class="internal-link" title="orionis.console.interactive.view._ascii_text">_ascii<wbr></wbr>_text</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_caret" class="internal-link" title="orionis.console.interactive.view._caret">_caret</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_catalog" class="internal-link" title="orionis.console.interactive.view._catalog">_catalog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_choices" class="internal-link" title="orionis.console.interactive.view._choices">_choices</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_clip" class="internal-link" title="orionis.console.interactive.view._clip">_clip</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_detail" class="internal-link" title="orionis.console.interactive.view._detail">_detail</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_dialog" class="internal-link" title="orionis.console.interactive.view._dialog">_dialog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_field" class="internal-link" title="orionis.console.interactive.view._field">_field</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_frame" class="internal-link" title="orionis.console.interactive.view._frame">_frame</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_header" class="internal-link" title="orionis.console.interactive.view._header">_header</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_help" class="internal-link" title="orionis.console.interactive.view._help">_help</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_history" class="internal-link" title="orionis.console.interactive.view._history">_history</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_keys" class="internal-link" title="orionis.console.interactive.view._keys">_keys</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_matched" class="internal-link" title="orionis.console.interactive.view._matched">_matched</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_origin" class="internal-link" title="orionis.console.interactive.view._origin">_origin</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_pad" class="internal-link" title="orionis.console.interactive.view._pad">_pad</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_panels" class="internal-link" title="orionis.console.interactive.view._panels">_panels</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_row" class="internal-link" title="orionis.console.interactive.view._row">_row</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_search" class="internal-link" title="orionis.console.interactive.view._search">_search</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_status" class="internal-link" title="orionis.console.interactive.view._status">_status</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_tabs" class="internal-link" title="orionis.console.interactive.view._tabs">_tabs</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_warning" class="internal-link" title="orionis.console.interactive.view._warning">_warning</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_wrap" class="internal-link" title="orionis.console.interactive.view._wrap">_wrap</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#clean" class="internal-link" title="orionis.console.interactive.view.clean">clean</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#fits_screen" class="internal-link" title="orionis.console.interactive.view.fits_screen">fits<wbr></wbr>_screen</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#render" class="internal-link" title="orionis.console.interactive.view.render">render</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_ASCII" class="internal-link" title="orionis.console.interactive.view._ASCII">_ASCII</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_CHECK" class="internal-link" title="orionis.console.interactive.view._CHECK">_CHECK</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MARKER" class="internal-link" title="orionis.console.interactive.view._MARKER">_MARKER</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MIN_DUAL" class="internal-link" title="orionis.console.interactive.view._MIN_DUAL">_MIN<wbr></wbr>_DUAL</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MIN_FIELD_ROWS" class="internal-link" title="orionis.console.interactive.view._MIN_FIELD_ROWS">_MIN<wbr></wbr>_FIELD<wbr></wbr>_ROWS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MIN_ROWS" class="internal-link" title="orionis.console.interactive.view._MIN_ROWS">_MIN<wbr></wbr>_ROWS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MIN_WIDTH" class="internal-link" title="orionis.console.interactive.view._MIN_WIDTH">_MIN<wbr></wbr>_WIDTH</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_TALL" class="internal-link" title="orionis.console.interactive.view._TALL">_TALL</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_TITLE" class="internal-link" title="orionis.console.interactive.view._TITLE">_TITLE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_WIDE" class="internal-link" title="orionis.console.interactive.view._WIDE">_WIDE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#BLUE" class="internal-link" title="orionis.console.interactive.view.BLUE">BLUE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#CYAN" class="internal-link" title="orionis.console.interactive.view.CYAN">CYAN</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#EDGE" class="internal-link" title="orionis.console.interactive.view.EDGE">EDGE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#GOLD" class="internal-link" title="orionis.console.interactive.view.GOLD">GOLD</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#GREEN" class="internal-link" title="orionis.console.interactive.view.GREEN">GREEN</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#INK" class="internal-link" title="orionis.console.interactive.view.INK">INK</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#LILAC" class="internal-link" title="orionis.console.interactive.view.LILAC">LILAC</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#MUTED" class="internal-link" title="orionis.console.interactive.view.MUTED">MUTED</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#PRIMARY" class="internal-link" title="orionis.console.interactive.view.PRIMARY">PRIMARY</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#RED" class="internal-link" title="orionis.console.interactive.view.RED">RED</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#SELECT" class="internal-link" title="orionis.console.interactive.view.SELECT">SELECT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line"><wbr></wbr>Line</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="private">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5272">
+
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.__main__.html" class="internal-link" title="orionis.console.interactive.__main__">__main__</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div>
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+
+      </div>
+
+      <main class="">
+
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="module"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.console.html" class="internal-link" title="orionis.console">console</a></code><wbr></wbr>.<code><a href="orionis.console.interactive.html" class="internal-link" title="orionis.console.interactive">interactive</a></code><wbr></wbr>.<code><a href="orionis.console.interactive.view.html" class="internal-link" title="orionis.console.interactive.view">view</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          module documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <a href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py" class="sourceLink">(source)</a>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Render the Reactor explorer in terminal cells, independent of the event loop.</p>
+<p>Measure labels in screen columns so wide characters fit within each panel.</p>
+</div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id501">
+
+
+  <tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_ascii_text" class="internal-link" title="orionis.console.interactive.view._ascii_text">_ascii<wbr></wbr>_text</a></code></td>
+    <td>Preserve the measured column width on ASCII terminals.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_caret" class="internal-link" title="orionis.console.interactive.view._caret">_caret</a></code></td>
+    <td>Scroll the active editor horizontally to keep the caret visible.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_catalog" class="internal-link" title="orionis.console.interactive.view._catalog">_catalog</a></code></td>
+    <td>Keep the selected row inside the viewport when the terminal resizes.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_choices" class="internal-link" title="orionis.console.interactive.view._choices">_choices</a></code></td>
+    <td>Show short lists of allowed values and compact long selectors.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_clip" class="internal-link" title="orionis.console.interactive.view._clip">_clip</a></code></td>
+    <td>Truncate a label without splitting a wide terminal character.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_detail" class="internal-link" title="orionis.console.interactive.view._detail">_detail</a></code></td>
+    <td>Lay out argument fields and reserve room for the command preview.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_dialog" class="internal-link" title="orionis.console.interactive.view._dialog">_dialog</a></code></td>
+    <td>Show history, contextual help or a confirmation in the same screen.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_field" class="internal-link" title="orionis.console.interactive.view._field">_field</a></code></td>
+    <td>Render one option without disclosing sensitive input.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_frame" class="internal-link" title="orionis.console.interactive.view._frame">_frame</a></code></td>
+    <td>Enclose a scrollable region without a trailing blank line.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_header" class="internal-link" title="orionis.console.interactive.view._header">_header</a></code></td>
+    <td>Show project identity and keep the environment visible without color.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_help" class="internal-link" title="orionis.console.interactive.view._help">_help</a></code></td>
+    <td>Describe the command and session controls without running --help.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_history" class="internal-link" title="orionis.console.interactive.view._history">_history</a></code></td>
+    <td>Render the visible history without including command arguments.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_keys" class="internal-link" title="orionis.console.interactive.view._keys">_keys</a></code></td>
+    <td>Show the most useful actions for the current keyboard focus.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_matched" class="internal-link" title="orionis.console.interactive.view._matched">_matched</a></code></td>
+    <td>Highlight literal search hits inside a public command label.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_origin" class="internal-link" title="orionis.console.interactive.view._origin">_origin</a></code></td>
+    <td>Label the effective registration without inferring it from the name.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_pad" class="internal-link" title="orionis.console.interactive.view._pad">_pad</a></code></td>
+    <td>Bound a styled line to an exact number of columns.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_panels" class="internal-link" title="orionis.console.interactive.view._panels">_panels</a></code></td>
+    <td>Select a compact or two-column layout without losing focus.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_row" class="internal-link" title="orionis.console.interactive.view._row">_row</a></code></td>
+    <td>Draw a signature, a short description and the effective origin.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_search" class="internal-link" title="orionis.console.interactive.view._search">_search</a></code></td>
+    <td>Show the current search without revealing command arguments.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_status" class="internal-link" title="orionis.console.interactive.view._status">_status</a></code></td>
+    <td>Summarize the previous result without retaining command output.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_tabs" class="internal-link" title="orionis.console.interactive.view._tabs">_tabs</a></code></td>
+    <td>Render filter counts from the active catalog.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_warning" class="internal-link" title="orionis.console.interactive.view._warning">_warning</a></code></td>
+    <td>Explain the impact and focus cancellation by default.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_wrap" class="internal-link" title="orionis.console.interactive.view._wrap">_wrap</a></code></td>
+    <td>Wrap help and preview text at word boundaries.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#clean" class="internal-link" title="orionis.console.interactive.view.clean">clean</a></code></td>
+    <td>Replace terminal control characters in application-supplied labels.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#fits_screen" class="internal-link" title="orionis.console.interactive.view.fits_screen">fits<wbr></wbr>_screen</a></code></td>
+    <td>Check whether the terminal can display the command and action controls.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#render" class="internal-link" title="orionis.console.interactive.view.render">render</a></code></td>
+    <td>Produce bounded prompt-toolkit fragments for the current terminal size.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_ASCII" class="internal-link" title="orionis.console.interactive.view._ASCII">_ASCII</a></code></td>
+    <td>Replace decorative characters on terminals with limited encodings.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_CHECK" class="internal-link" title="orionis.console.interactive.view._CHECK">_CHECK</a></code></td>
+    <td>Indicate an enabled checkbox using a single terminal cell.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_MARKER" class="internal-link" title="orionis.console.interactive.view._MARKER">_MARKER</a></code></td>
+    <td>Identify the selected item without relying on color.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_MIN_DUAL" class="internal-link" title="orionis.console.interactive.view._MIN_DUAL">_MIN<wbr></wbr>_DUAL</a></code></td>
+    <td>Require enough columns to show the catalog and details together.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_MIN_FIELD_ROWS" class="internal-link" title="orionis.console.interactive.view._MIN_FIELD_ROWS">_MIN<wbr></wbr>_FIELD<wbr></wbr>_ROWS</a></code></td>
+    <td>Keep editable controls visible in short detail panels.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_MIN_ROWS" class="internal-link" title="orionis.console.interactive.view._MIN_ROWS">_MIN<wbr></wbr>_ROWS</a></code></td>
+    <td>Require enough rows for the review prompt and its actions.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_MIN_WIDTH" class="internal-link" title="orionis.console.interactive.view._MIN_WIDTH">_MIN<wbr></wbr>_WIDTH</a></code></td>
+    <td>Reserve space for essential controls and the terminal margin.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_TALL" class="internal-link" title="orionis.console.interactive.view._TALL">_TALL</a></code></td>
+    <td>Reserve enough rows for the expanded header and both panels.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_TITLE" class="internal-link" title="orionis.console.interactive.view._TITLE">_TITLE</a></code></td>
+    <td>Draw the three rows of the expanded Reactor title.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_WIDE" class="internal-link" title="orionis.console.interactive.view._WIDE">_WIDE</a></code></td>
+    <td>Switch to full labels when sufficient columns are available.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#BLUE" class="internal-link" title="orionis.console.interactive.view.BLUE">BLUE</a></code></td>
+    <td>Identify built-in commands and the lower title row.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#CYAN" class="internal-link" title="orionis.console.interactive.view.CYAN">CYAN</a></code></td>
+    <td>Highlight headings, shortcuts and active controls.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#EDGE" class="internal-link" title="orionis.console.interactive.view.EDGE">EDGE</a></code></td>
+    <td>Draw borders and separators between panels.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#GOLD" class="internal-link" title="orionis.console.interactive.view.GOLD">GOLD</a></code></td>
+    <td>Emphasize favorites, requirements and environment labels.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#GREEN" class="internal-link" title="orionis.console.interactive.view.GREEN">GREEN</a></code></td>
+    <td>Mark successful results and application registrations.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#INK" class="internal-link" title="orionis.console.interactive.view.INK">INK</a></code></td>
+    <td>Style ordinary labels and input values.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#LILAC" class="internal-link" title="orionis.console.interactive.view.LILAC">LILAC</a></code></td>
+    <td>Distinguish optional arguments from required fields.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#MUTED" class="internal-link" title="orionis.console.interactive.view.MUTED">MUTED</a></code></td>
+    <td>Soften secondary descriptions and keyboard hints.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#PRIMARY" class="internal-link" title="orionis.console.interactive.view.PRIMARY">PRIMARY</a></code></td>
+    <td>Highlight the selected confirmation action.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#RED" class="internal-link" title="orionis.console.interactive.view.RED">RED</a></code></td>
+    <td>Highlight errors and production targets.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#SELECT" class="internal-link" title="orionis.console.interactive.view.SELECT">SELECT</a></code></td>
+    <td>Shade the focused item in a list or form.</td>
+  </tr><tr class="typealias">
+
+    <td>Type Alias</td>
+    <td><code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line"><wbr></wbr>Line</a></code></td>
+    <td>Represent a terminal row as ordered style and text fragments.</td>
+  </tr>
+</table>
+
+
+
+        </div>
+
+        <div id="child-list">
+          <div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._ascii_text">
+
+  </a>
+  <a name="_ascii_text">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_ascii_text</span><span class="function-signature">(<span class="rst-sig-param">fragment: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L1081">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_ascii_text" title="orionis.console.interactive.view._ascii_text">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Preserve the measured column width on ASCII terminals.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">fragment:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Printable text already fitted to its row.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Portable symbols with one placeholder per unsupported display cell.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._caret">
+
+  </a>
+  <a name="_caret">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_caret</span><span class="function-signature">(<span class="rst-sig-param">text: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">pos: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L517">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_caret" title="orionis.console.interactive.view._caret">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Scroll the active editor horizontally to keep the caret visible.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">text:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Text to display.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">pos:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Insertion index in the field value.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available width in terminal cells.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Visible input with a marker at the insertion point.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._catalog">
+
+  </a>
+  <a name="_catalog">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_catalog</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">height: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L469">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_catalog" title="orionis.console.interactive.view._catalog">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Keep the selected row inside the viewport when the terminal resizes.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Session state and localized interface labels.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available width in terminal cells.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">height:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available height in rows.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code></td><td class="fieldArgDesc">Framed command list centered on the current selection.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._choices">
+
+  </a>
+  <a name="_choices">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_choices</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code>, </span><span class="rst-sig-param">item: <code><a href="orionis.console.interactive.arguments.Field.html" class="internal-link" title="orionis.console.interactive.arguments.Field">Field</a></code>, </span><span class="rst-sig-param">room: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L545">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_choices" title="orionis.console.interactive.view._choices">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Show short lists of allowed values and compact long selectors.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Current interface locale.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">item:</span><code><a href="orionis.console.interactive.arguments.Field.html" class="internal-link" title="orionis.console.interactive.arguments.Field">Field</a></code></td><td class="fieldArgDesc">Selected argument declaration.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">room:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available cell count after the field label.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code></td><td class="fieldArgDesc">Choice labels with the active value marked in text and color.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._clip">
+
+  </a>
+  <a name="_clip">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_clip</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L162">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_clip" title="orionis.console.interactive.view._clip">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Truncate a label without splitting a wide terminal character.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Text supplied by the application.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available width in terminal cells.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Original text or a shortened label ending in an ellipsis.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._detail">
+
+  </a>
+  <a name="_detail">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_detail</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">height: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L616">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_detail" title="orionis.console.interactive.view._detail">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Lay out argument fields and reserve room for the command preview.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Session state and localized interface labels.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available width in terminal cells.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">height:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available height in rows.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code></td><td class="fieldArgDesc">Selected command, visible arguments and execution preview.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._dialog">
+
+  </a>
+  <a name="_dialog">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_dialog</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">height: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L867">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_dialog" title="orionis.console.interactive.view._dialog">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Show history, contextual help or a confirmation in the same screen.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Session state and localized interface labels.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available width in terminal cells.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">height:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available height in rows.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code></td><td class="fieldArgDesc">Framed content of the active modal dialog.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._field">
+
+  </a>
+  <a name="_field">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_field</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code>, </span><span class="rst-sig-param">item: <code><a href="orionis.console.interactive.arguments.Field.html" class="internal-link" title="orionis.console.interactive.arguments.Field">Field</a></code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L580">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_field" title="orionis.console.interactive.view._field">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Render one option without disclosing sensitive input.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Session state and localized interface labels.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">item:</span><code><a href="orionis.console.interactive.arguments.Field.html" class="internal-link" title="orionis.console.interactive.arguments.Field">Field</a></code></td><td class="fieldArgDesc">Argument field to display.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available width in terminal cells.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code></td><td class="fieldArgDesc">Styled field with its public label and masked input if needed.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._frame">
+
+  </a>
+  <a name="_frame">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_frame</span><span class="function-signature">(<span class="rst-sig-param">title: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">body: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">height: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L325">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_frame" title="orionis.console.interactive.view._frame">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Enclose a scrollable region without a trailing blank line.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">title:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Panel heading.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">body:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code></td><td class="fieldArgDesc">Rows to enclose in the panel.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available width in terminal cells.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">height:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available height in rows.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code></td><td class="fieldArgDesc">Bordered rows containing the visible portion of the panel.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._header">
+
+  </a>
+  <a name="_header">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_header</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">large: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L260">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_header" title="orionis.console.interactive.view._header">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Show project identity and keep the environment visible without color.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Session state and localized interface labels.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available width in terminal cells.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">large:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Include the multi-line title and session status.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code></td><td class="fieldArgDesc">Compact or expanded project header.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._help">
+
+  </a>
+  <a name="_help">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_help</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L683">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_help" title="orionis.console.interactive.view._help">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Describe the command and session controls without running --help.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Session state and localized interface labels.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available width in terminal cells.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code></td><td class="fieldArgDesc">Command metadata and keyboard shortcuts.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._history">
+
+  </a>
+  <a name="_history">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_history</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">size: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L823">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_history" title="orionis.console.interactive.view._history">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Render the visible history without including command arguments.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Session records and selected index.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available columns and rows in the dialog.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">size:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available columns and rows in the dialog.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code></td><td class="fieldArgDesc">Recent command signatures and their execution results.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._keys">
+
+  </a>
+  <a name="_keys">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_keys</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></span>) -&gt; <code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L916">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_keys" title="orionis.console.interactive.view._keys">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Show the most useful actions for the current keyboard focus.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Session state and localized interface labels.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code></td><td class="fieldArgDesc">Localized shortcut hints for the active view.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._matched">
+
+  </a>
+  <a name="_matched">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_matched</span><span class="function-signature">(<span class="rst-sig-param">text: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">query: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">style: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L400">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_matched" title="orionis.console.interactive.view._matched">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Highlight literal search hits inside a public command label.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">text:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Signature or description provided by the catalog.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">query:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Search text or a complete invocation.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">style:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Text style before and after the match.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code></td><td class="fieldArgDesc">Label with the matched substring in the accent color.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._origin">
+
+  </a>
+  <a name="_origin">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_origin</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code>, </span><span class="rst-sig-param">origin: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L302">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_origin" title="orionis.console.interactive.view._origin">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Label the effective registration without inferring it from the name.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Session state and localized interface labels.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">origin:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Origin recorded for the effective command.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Style and localized origin label.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._pad">
+
+  </a>
+  <a name="_pad">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_pad</span><span class="function-signature">(<span class="rst-sig-param">line: <code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">base: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> = <span class="rst-variable-quote">'</span><span class="rst-variable-string"></span><span class="rst-variable-quote">'</span></span>) -&gt; <code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L194">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_pad" title="orionis.console.interactive.view._pad">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Bound a styled line to an exact number of columns.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">line:</span><code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code></td><td class="fieldArgDesc">Styled text fragments.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available width in terminal cells.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">base:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <em>optional</em></code></td><td class="fieldArgDesc">Background style for every cell in the row.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code></td><td class="fieldArgDesc">Styled row clipped or padded to the requested width.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._panels">
+
+  </a>
+  <a name="_panels">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_panels</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">height: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">dual: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L1005">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_panels" title="orionis.console.interactive.view._panels">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Select a compact or two-column layout without losing focus.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Session state and localized interface labels.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available width in terminal cells.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">height:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available height in rows.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">dual:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Display the catalog and detail panels side by side.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code></td><td class="fieldArgDesc">Visible panels or the active modal dialog.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._row">
+
+  </a>
+  <a name="_row">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_row</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code>, </span><span class="rst-sig-param">index: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L426">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_row" title="orionis.console.interactive.view._row">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Draw a signature, a short description and the effective origin.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Session state and localized interface labels.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">index:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Position in the filtered catalog.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available width in terminal cells.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code></td><td class="fieldArgDesc">Command row with selection and favorite indicators.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._search">
+
+  </a>
+  <a name="_search">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_search</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L1052">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_search" title="orionis.console.interactive.view._search">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Show the current search without revealing command arguments.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Active search, input focus and cursor.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available terminal columns.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code></td><td class="fieldArgDesc">Search bar with the caret or an input hint.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._status">
+
+  </a>
+  <a name="_status">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_status</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></span>) -&gt; <code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L968">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_status" title="orionis.console.interactive.view._status">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Summarize the previous result without retaining command output.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Session state and localized interface labels.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code></td><td class="fieldArgDesc">Error, reload notice or latest command result.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._tabs">
+
+  </a>
+  <a name="_tabs">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_tabs</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L361">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_tabs" title="orionis.console.interactive.view._tabs">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Render filter counts from the active catalog.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Session state and localized interface labels.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available width in terminal cells.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code></td><td class="fieldArgDesc">Scope labels and counts with the current filter highlighted.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._warning">
+
+  </a>
+  <a name="_warning">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_warning</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L747">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_warning" title="orionis.console.interactive.view._warning">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Explain the impact and focus cancellation by default.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Session state and localized interface labels.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available width in terminal cells.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code></td><td class="fieldArgDesc">Review message, operation context and confirmation controls.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view._wrap">
+
+  </a>
+  <a name="_wrap">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_wrap</span><span class="function-signature">(<span class="rst-sig-param">text: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">width: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">style: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> = <a href="#MUTED" class="internal-link" title="orionis.console.interactive.view.MUTED">MUTED</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L225">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_wrap" title="orionis.console.interactive.view._wrap">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Wrap help and preview text at word boundaries.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">text:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Text to display.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">width:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available width in terminal cells.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">style:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <em>optional</em></code></td><td class="fieldArgDesc">Style of the wrapped text.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a>]</code></td><td class="fieldArgDesc">Styled rows fitting the available width.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view.clean">
+
+  </a>
+  <a name="clean">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">clean</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L141">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#clean" title="orionis.console.interactive.view.clean">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Replace terminal control characters in application-supplied labels.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Text supplied by the application.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Display text with nonprintable characters replaced by spaces.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view.fits_screen">
+
+  </a>
+  <a name="fits_screen">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">fits_screen</span><span class="function-signature">(<span class="rst-sig-param">columns: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">rows: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L1035">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#fits_screen" title="orionis.console.interactive.view.fits_screen">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Check whether the terminal can display the command and action controls.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">columns:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Current terminal dimensions.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">rows:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Current terminal dimensions.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether the interactive view fits after reserving the last column.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.interactive.view.render">
+
+  </a>
+  <a name="render">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">render</span><span class="function-signature">(<span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code>, </span><span class="rst-sig-param">columns: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">rows: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">ascii_only: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>) -&gt; <code><a href="#Line" class="internal-link" title="orionis.console.interactive.view.Line">Line</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L1103">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#render" title="orionis.console.interactive.view.render">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Produce bounded prompt-toolkit fragments for the current terminal size.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Session selection and form values.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">columns:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Current console dimensions.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">rows:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Current console dimensions.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">ascii<wbr></wbr>_only:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>, <em>optional</em></code></td><td class="fieldArgDesc">Substitute portable symbols and remove unsupported characters.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code></td><td class="fieldArgDesc">Literal text fragments with no terminal escape sequences.</td></tr></table></div>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view._ASCII">
+
+  </a>
+  <a name="_ASCII">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_ASCII</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L107">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_ASCII" title="orionis.console.interactive.view._ASCII">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Replace decorative characters on terminals with limited encodings.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str.maketrans" class="intersphinx-link">str.maketrans</a>(<wbr></wbr>{<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">╭</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">+</span><span class="rst-variable-quote">'</span>,
+               <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">╮</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">+</span><span class="rst-variable-quote">'</span>,
+               <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">╰</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">+</span><span class="rst-variable-quote">'</span>,
+               <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">╯</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">+</span><span class="rst-variable-quote">'</span>,
+               <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">─</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">-</span><span class="rst-variable-quote">'</span>,
+               <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">│</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">|</span><span class="rst-variable-quote">'</span>,
+               <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">▏</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">|</span><span class="rst-variable-quote">'</span>,
+<span class="rst-variable-ellipsis">...</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view._CHECK">
+
+  </a>
+  <a name="_CHECK">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_CHECK</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L95">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_CHECK" title="orionis.console.interactive.view._CHECK">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Indicate an enabled checkbox using a single terminal cell.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">×</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view._MARKER">
+
+  </a>
+  <a name="_MARKER">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_MARKER</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L91">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_MARKER" title="orionis.console.interactive.view._MARKER">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Identify the selected item without relying on color.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">❯</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view._MIN_DUAL">
+
+  </a>
+  <a name="_MIN_DUAL">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_MIN_DUAL</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L67">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_MIN_DUAL" title="orionis.console.interactive.view._MIN_DUAL">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Require enough columns to show the catalog and details together.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>120</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view._MIN_FIELD_ROWS">
+
+  </a>
+  <a name="_MIN_FIELD_ROWS">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_MIN_FIELD_ROWS</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L87">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_MIN_FIELD_ROWS" title="orionis.console.interactive.view._MIN_FIELD_ROWS">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Keep editable controls visible in short detail panels.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>3</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view._MIN_ROWS">
+
+  </a>
+  <a name="_MIN_ROWS">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_MIN_ROWS</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L83">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_MIN_ROWS" title="orionis.console.interactive.view._MIN_ROWS">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Require enough rows for the review prompt and its actions.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>12</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view._MIN_WIDTH">
+
+  </a>
+  <a name="_MIN_WIDTH">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_MIN_WIDTH</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L79">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_MIN_WIDTH" title="orionis.console.interactive.view._MIN_WIDTH">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Reserve space for essential controls and the terminal margin.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>36</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view._TALL">
+
+  </a>
+  <a name="_TALL">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_TALL</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L71">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_TALL" title="orionis.console.interactive.view._TALL">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Reserve enough rows for the expanded header and both panels.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>30</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view._TITLE">
+
+  </a>
+  <a name="_TITLE">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_TITLE</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L99">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_TITLE" title="orionis.console.interactive.view._TITLE">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Draw the three rows of the expanded Reactor title.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>(<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">█▀▀█  █▀▀▀  ▄▀▀▄  █▀▀▀  ▀█▀  █▀▀█  █▀▀█</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">█▄▄▀  █▀▀   █▄▄█  █      █   █  █  █▄▄▀</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">█  █  █▄▄▄  █  █  █▄▄▄   █   █▄▄█  █  █</span><span class="rst-variable-quote">'</span>)</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view._WIDE">
+
+  </a>
+  <a name="_WIDE">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_WIDE</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L75">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_WIDE" title="orionis.console.interactive.view._WIDE">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Switch to full labels when sufficient columns are available.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>54</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view.BLUE">
+
+  </a>
+  <a name="BLUE">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">BLUE</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L47">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#BLUE" title="orionis.console.interactive.view.BLUE">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Identify built-in commands and the lower title row.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">#78aaff</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view.CYAN">
+
+  </a>
+  <a name="CYAN">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">CYAN</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L39">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#CYAN" title="orionis.console.interactive.view.CYAN">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Highlight headings, shortcuts and active controls.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">bold #60e1ff</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view.EDGE">
+
+  </a>
+  <a name="EDGE">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">EDGE</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L31">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#EDGE" title="orionis.console.interactive.view.EDGE">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Draw borders and separators between panels.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">#476886</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view.GOLD">
+
+  </a>
+  <a name="GOLD">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">GOLD</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L35">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#GOLD" title="orionis.console.interactive.view.GOLD">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Emphasize favorites, requirements and environment labels.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">bold #ffce64</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view.GREEN">
+
+  </a>
+  <a name="GREEN">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">GREEN</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L43">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#GREEN" title="orionis.console.interactive.view.GREEN">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Mark successful results and application registrations.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">#62e4b5</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view.INK">
+
+  </a>
+  <a name="INK">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">INK</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L23">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#INK" title="orionis.console.interactive.view.INK">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Style ordinary labels and input values.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">#dceafb</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view.LILAC">
+
+  </a>
+  <a name="LILAC">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">LILAC</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L51">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#LILAC" title="orionis.console.interactive.view.LILAC">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Distinguish optional arguments from required fields.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">#c6abff</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view.MUTED">
+
+  </a>
+  <a name="MUTED">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">MUTED</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L27">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#MUTED" title="orionis.console.interactive.view.MUTED">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Soften secondary descriptions and keyboard hints.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">#97aec9</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view.PRIMARY">
+
+  </a>
+  <a name="PRIMARY">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">PRIMARY</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L63">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#PRIMARY" title="orionis.console.interactive.view.PRIMARY">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Highlight the selected confirmation action.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">bold bg:#60e1ff #081523</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view.RED">
+
+  </a>
+  <a name="RED">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">RED</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L55">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#RED" title="orionis.console.interactive.view.RED">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Highlight errors and production targets.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">bold #ff867c</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.view.SELECT">
+
+  </a>
+  <a name="SELECT">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">SELECT</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L59">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#SELECT" title="orionis.console.interactive.view.SELECT">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Shade the focused item in a list or form.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">bg:#123854</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="basetypealias">
+
+
+  <a name="orionis.console.interactive.view.Line">
+
+  </a>
+  <a name="Line">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">Line</span>: <code><a href="https://docs.python.org/3/library/typing.html#typing.TypeAlias" class="intersphinx-link">typing.TypeAlias</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/view.py#L19">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#Line" title="orionis.console.interactive.view.Line">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Represent a terminal row as ordered style and text fragments.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]]</code></pre></td></tr></table>
+  </div>
+</div>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-27 22:39:35.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

@@ -1,0 +1,1093 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+
+
+  <head>
+
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+
+
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+
+        </div>
+
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+
+        <div class="sidebar"><nav class="sidebar">
+
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Class</span>
+        <code class="thisobject"><a href="orionis.console.interactive.arguments.Form.html" class="internal-link" title="This class"><wbr></wbr>Form</a></code>
+      </div>
+
+      <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_arguments" class="internal-link" title="orionis.console.interactive.arguments.Form._arguments">_arguments</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#preview" class="internal-link" title="orionis.console.interactive.arguments.Form.preview">preview</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#tokens" class="internal-link" title="orionis.console.interactive.arguments.Form.tokens">tokens</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#validate" class="internal-link" title="orionis.console.interactive.arguments.Form.validate">validate</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_initial" class="internal-link" title="orionis.console.interactive.arguments.Form._initial">_initial</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_source" class="internal-link" title="orionis.console.interactive.arguments.Form._source">_source</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#fields" class="internal-link" title="orionis.console.interactive.arguments.Form.fields">fields</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code><a href="orionis.console.interactive.arguments.html" class="internal-link" title="The parent of this class">arguments</a></code>
+      </div>
+
+      <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5177">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5177">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.arguments.Field.html" class="internal-link" title="orionis.console.interactive.arguments.Field"><wbr></wbr>Field</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Field.html#arguments" class="internal-link" title="orionis.console.interactive.arguments.Field.arguments">arguments</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Field.html#validate" class="internal-link" title="orionis.console.interactive.arguments.Field.validate">validate</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Field.html#values" class="internal-link" title="orionis.console.interactive.arguments.Field.values">values</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Field.html#_hidden" class="internal-link" title="orionis.console.interactive.arguments.Field._hidden">_hidden</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Field.html#choices" class="internal-link" title="orionis.console.interactive.arguments.Field.choices">choices</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Field.html#help" class="internal-link" title="orionis.console.interactive.arguments.Field.help">help</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Field.html#kind" class="internal-link" title="orionis.console.interactive.arguments.Field.kind">kind</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Field.html#label" class="internal-link" title="orionis.console.interactive.arguments.Field.label">label</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Field.html#nargs" class="internal-link" title="orionis.console.interactive.arguments.Field.nargs">nargs</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Field.html#options" class="internal-link" title="orionis.console.interactive.arguments.Field.options">options</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Field.html#required" class="internal-link" title="orionis.console.interactive.arguments.Field.required">required</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Field.html#value" class="internal-link" title="orionis.console.interactive.arguments.Field.value">value</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Field.html#multiple" class="internal-link" title="orionis.console.interactive.arguments.Field.multiple">multiple</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Field.html#sensitive" class="internal-link" title="orionis.console.interactive.arguments.Field.sensitive">sensitive</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class=" thisobject">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5178">
+
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.arguments.Form.html" class="internal-link" title="orionis.console.interactive.arguments.Form"><wbr></wbr>Form</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_arguments" class="internal-link" title="orionis.console.interactive.arguments.Form._arguments">_arguments</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#preview" class="internal-link" title="orionis.console.interactive.arguments.Form.preview">preview</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#tokens" class="internal-link" title="orionis.console.interactive.arguments.Form.tokens">tokens</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#validate" class="internal-link" title="orionis.console.interactive.arguments.Form.validate">validate</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_initial" class="internal-link" title="orionis.console.interactive.arguments.Form._initial">_initial</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_source" class="internal-link" title="orionis.console.interactive.arguments.Form._source">_source</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#fields" class="internal-link" title="orionis.console.interactive.arguments.Form.fields">fields</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_credentials" class="internal-link" title="orionis.console.interactive.arguments._credentials">_credentials</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_field" class="internal-link" title="orionis.console.interactive.arguments._field">_field</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_load" class="internal-link" title="orionis.console.interactive.arguments._load">_load</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_plain" class="internal-link" title="orionis.console.interactive.arguments._plain">_plain</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_populate" class="internal-link" title="orionis.console.interactive.arguments._populate">_populate</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_private" class="internal-link" title="orionis.console.interactive.arguments._private">_private</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_quoted" class="internal-link" title="orionis.console.interactive.arguments._quoted">_quoted</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_raw" class="internal-link" title="orionis.console.interactive.arguments._raw">_raw</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_safe_choices" class="internal-link" title="orionis.console.interactive.arguments._safe_choices">_safe<wbr></wbr>_choices</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_sensitive" class="internal-link" title="orionis.console.interactive.arguments._sensitive">_sensitive</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_supported" class="internal-link" title="orionis.console.interactive.arguments._supported">_supported</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#build_form" class="internal-link" title="orionis.console.interactive.arguments.build_form">build<wbr></wbr>_form</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#preview" class="internal-link" title="orionis.console.interactive.arguments.preview">preview</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#split_line" class="internal-link" title="orionis.console.interactive.arguments.split_line">split<wbr></wbr>_line</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_CHOICE_LIMIT" class="internal-link" title="orionis.console.interactive.arguments._CHOICE_LIMIT">_CHOICE<wbr></wbr>_LIMIT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_MASK" class="internal-link" title="orionis.console.interactive.arguments._MASK">_MASK</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_PRIVATE" class="internal-link" title="orionis.console.interactive.arguments._PRIVATE">_PRIVATE</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div>
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+
+      </div>
+
+      <main class="">
+
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="class"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.console.html" class="internal-link" title="orionis.console">console</a></code><wbr></wbr>.<code><a href="orionis.console.interactive.html" class="internal-link" title="orionis.console.interactive">interactive</a></code><wbr></wbr>.<code><a href="orionis.console.interactive.arguments.html" class="internal-link" title="orionis.console.interactive.arguments">arguments</a></code><wbr></wbr>.<code><a href="orionis.console.interactive.arguments.Form.html" class="internal-link" title="orionis.console.interactive.arguments.Form">Form</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          class documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Form</span>: <a href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/arguments.py#L335" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.console.interactive.arguments.Form">View In Hierarchy</a></p>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Keep editable values separate from the command parser and its defaults.</p>
+<p>Reuse the original tokens until the user edits a field.</p>
+</div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id488">
+
+
+  <tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#_arguments" class="internal-link" title="orionis.console.interactive.arguments.Form._arguments">_arguments</a></code></td>
+    <td>Collect positionals, adding an option terminator when necessary.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#preview" class="internal-link" title="orionis.console.interactive.arguments.Form.preview">preview</a></code></td>
+    <td>Mask sensitive positionals and aliases before rendering a preview.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#tokens" class="internal-link" title="orionis.console.interactive.arguments.Form.tokens">tokens</a></code></td>
+    <td>Return fresh arguments, preserving unchanged input spelling and order.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#validate" class="internal-link" title="orionis.console.interactive.arguments.Form.validate">validate</a></code></td>
+    <td>Check form structure without running the selected command.</td>
+  </tr><tr class="classvariable">
+
+    <td>Class Variable</td>
+    <td><code><a href="#_initial" class="internal-link" title="orionis.console.interactive.arguments.Form._initial">_initial</a></code></td>
+    <td>Detect edits by comparing values with their initial state.</td>
+  </tr><tr class="classvariable">
+
+    <td>Class Variable</td>
+    <td><code><a href="#_source" class="internal-link" title="orionis.console.interactive.arguments.Form._source">_source</a></code></td>
+    <td>Retain original tokens while the form remains unchanged.</td>
+  </tr><tr class="classvariable">
+
+    <td>Class Variable</td>
+    <td><code><a href="#fields" class="internal-link" title="orionis.console.interactive.arguments.Form.fields">fields</a></code></td>
+    <td>Keep the editable arguments in declaration order.</td>
+  </tr>
+</table>
+
+
+
+        </div>
+
+        <div id="child-list">
+          <div class="basemethod">
+
+
+  <a name="orionis.console.interactive.arguments.Form._arguments">
+
+  </a>
+  <a name="_arguments">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_arguments</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">masked: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/arguments.py#L356">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_arguments" title="orionis.console.interactive.arguments.Form._arguments">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Collect positionals, adding an option terminator when necessary.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">masked:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Replace confidential values with display placeholders.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Arguments collected from the current form values.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.arguments.Form.preview">
+
+  </a>
+  <a name="preview">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">preview</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/arguments.py#L411">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#preview" title="orionis.console.interactive.arguments.Form.preview">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Mask sensitive positionals and aliases before rendering a preview.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">signature:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Selected command name.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">A display-only invocation, even during an incomplete edit.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.arguments.Form.tokens">
+
+  </a>
+  <a name="tokens">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">tokens</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/arguments.py#L384">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#tokens" title="orionis.console.interactive.arguments.Form.tokens">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Return fresh arguments, preserving unchanged input spelling and order.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Arguments ready to pass directly to the existing command parser.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.arguments.Form.validate">
+
+  </a>
+  <a name="validate">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">validate</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/arguments.py#L397">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#validate" title="orionis.console.interactive.arguments.Form.validate">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Check form structure without running the selected command.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">First field error, or None when ready for parser validation.</td></tr></table></div>
+  </div>
+</div><div class="baseclassvariable">
+
+
+  <a name="orionis.console.interactive.arguments.Form._initial">
+
+  </a>
+  <a name="_initial">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_initial</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/arguments.py#L351">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_initial" title="orionis.console.interactive.arguments.Form._initial">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Detect edits by comparing values with their initial state.</p></div>
+
+  </div>
+</div><div class="baseclassvariable">
+
+
+  <a name="orionis.console.interactive.arguments.Form._source">
+
+  </a>
+  <a name="_source">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_source</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/arguments.py#L347">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_source" title="orionis.console.interactive.arguments.Form._source">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Retain original tokens while the form remains unchanged.</p></div>
+
+  </div>
+</div><div class="baseclassvariable">
+
+
+  <a name="orionis.console.interactive.arguments.Form.fields">
+
+  </a>
+  <a name="fields">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">fields</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="orionis.console.interactive.arguments.Field.html" class="internal-link" title="orionis.console.interactive.arguments.Field">Field</a>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/arguments.py#L343">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#fields" title="orionis.console.interactive.arguments.Form.fields">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Keep the editable arguments in declaration order.</p></div>
+
+  </div>
+</div>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-27 22:39:35.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

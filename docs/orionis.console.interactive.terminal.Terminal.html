@@ -1,0 +1,946 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+
+
+  <head>
+
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+
+
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+
+        </div>
+
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+
+        <div class="sidebar"><nav class="sidebar">
+
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Class</span>
+        <code class="thisobject"><a href="orionis.console.interactive.terminal.Terminal.html" class="internal-link" title="This class"><wbr></wbr>Terminal</a></code>
+      </div>
+
+      <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__init__" class="internal-link" title="orionis.console.interactive.terminal.Terminal.__init__">__init__</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_bindings" class="internal-link" title="orionis.console.interactive.terminal.Terminal._bindings">_bindings</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_dispatch" class="internal-link" title="orionis.console.interactive.terminal.Terminal._dispatch">_dispatch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_screen" class="internal-link" title="orionis.console.interactive.terminal.Terminal._screen">_screen</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_start" class="internal-link" title="orionis.console.interactive.terminal.Terminal._start">_start</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#interact" class="internal-link" title="orionis.console.interactive.terminal.Terminal.interact">interact</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#wait" class="internal-link" title="orionis.console.interactive.terminal.Terminal.wait">wait</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_ascii" class="internal-link" title="orionis.console.interactive.terminal.Terminal._ascii">_ascii</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_events" class="internal-link" title="orionis.console.interactive.terminal.Terminal._events">_events</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#app" class="internal-link" title="orionis.console.interactive.terminal.Terminal.app">app</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#state" class="internal-link" title="orionis.console.interactive.terminal.Terminal.state">state</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code><a href="orionis.console.interactive.terminal.html" class="internal-link" title="The parent of this class">terminal</a></code>
+      </div>
+
+      <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class=" thisobject">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5262">
+
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.terminal.Terminal.html" class="internal-link" title="orionis.console.interactive.terminal.Terminal"><wbr></wbr>Terminal</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__init__" class="internal-link" title="orionis.console.interactive.terminal.Terminal.__init__">__init__</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_bindings" class="internal-link" title="orionis.console.interactive.terminal.Terminal._bindings">_bindings</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_dispatch" class="internal-link" title="orionis.console.interactive.terminal.Terminal._dispatch">_dispatch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_screen" class="internal-link" title="orionis.console.interactive.terminal.Terminal._screen">_screen</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_start" class="internal-link" title="orionis.console.interactive.terminal.Terminal._start">_start</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#interact" class="internal-link" title="orionis.console.interactive.terminal.Terminal.interact">interact</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#wait" class="internal-link" title="orionis.console.interactive.terminal.Terminal.wait">wait</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_ascii" class="internal-link" title="orionis.console.interactive.terminal.Terminal._ascii">_ascii</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_events" class="internal-link" title="orionis.console.interactive.terminal.Terminal._events">_events</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#app" class="internal-link" title="orionis.console.interactive.terminal.Terminal.app">app</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#state" class="internal-link" title="orionis.console.interactive.terminal.Terminal.state">state</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.terminal.html#_KEYS" class="internal-link" title="orionis.console.interactive.terminal._KEYS">_KEYS</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div>
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+
+      </div>
+
+      <main class="">
+
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="class"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.console.html" class="internal-link" title="orionis.console">console</a></code><wbr></wbr>.<code><a href="orionis.console.interactive.html" class="internal-link" title="orionis.console.interactive">interactive</a></code><wbr></wbr>.<code><a href="orionis.console.interactive.terminal.html" class="internal-link" title="orionis.console.interactive.terminal">terminal</a></code><wbr></wbr>.<code><a href="orionis.console.interactive.terminal.Terminal.html" class="internal-link" title="orionis.console.interactive.terminal.Terminal">Terminal</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          class documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Terminal</span>: <a href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/terminal.py#L64" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.console.interactive.terminal.Terminal.__init__">Terminal(state)</a></code></p><p><a href="classIndex.html#orionis.console.interactive.terminal.Terminal">View In Hierarchy</a></p>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Bind native console keys to serialized explorer events.</p>
+<p>Restore the terminal before returning a command to the dispatcher.</p>
+</div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id500">
+
+
+  <tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#__init__" class="internal-link" title="orionis.console.interactive.terminal.Terminal.__init__">__init__</a></code></td>
+    <td>Set up a lazy, full-screen application around the session state.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#_bindings" class="internal-link" title="orionis.console.interactive.terminal.Terminal._bindings">_bindings</a></code></td>
+    <td>Queue key presses in input order, including bracketed pastes.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#_dispatch" class="internal-link" title="orionis.console.interactive.terminal.Terminal._dispatch">_dispatch</a></code></td>
+    <td>Process one key at a time even when parser lookup is asynchronous.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#_screen" class="internal-link" title="orionis.console.interactive.terminal.Terminal._screen">_screen</a></code></td>
+    <td>Adapt the view to the live terminal dimensions.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#_start" class="internal-link" title="orionis.console.interactive.terminal.Terminal._start">_start</a></code></td>
+    <td>Start processing input under the application's task lifecycle.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#interact" class="internal-link" title="orionis.console.interactive.terminal.Terminal.interact">interact</a></code></td>
+    <td>Take over the screen until a command, reload, or exit is requested.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#wait" class="internal-link" title="orionis.console.interactive.terminal.Terminal.wait">wait</a></code></td>
+    <td>Keep command output visible until the user returns to the explorer.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#_ascii" class="internal-link" title="orionis.console.interactive.terminal.Terminal._ascii">_ascii</a></code></td>
+    <td>Select portable symbols for non-Unicode output streams.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#_events" class="internal-link" title="orionis.console.interactive.terminal.Terminal._events">_events</a></code></td>
+    <td>Queue keyboard input until the previous edit has completed.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#app" class="internal-link" title="orionis.console.interactive.terminal.Terminal.app">app</a></code></td>
+    <td>Own the full-screen application and its input bindings.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#state" class="internal-link" title="orionis.console.interactive.terminal.Terminal.state">state</a></code></td>
+    <td>Share the active session across successive full-screen views.</td>
+  </tr>
+</table>
+
+
+
+        </div>
+
+        <div id="child-list">
+          <div class="basemethod">
+
+
+  <a name="orionis.console.interactive.terminal.Terminal.__init__">
+
+  </a>
+  <a name="__init__">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">state: <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/terminal.py#L71">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#__init__" title="orionis.console.interactive.terminal.Terminal.__init__">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Set up a lazy, full-screen application around the session state.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></td><td class="fieldArgDesc">Shared catalog, actions and keyboard focus.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Initialize the event queue, screen and keyboard bindings.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.terminal.Terminal._bindings">
+
+  </a>
+  <a name="_bindings">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_bindings</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code>KeyBindings</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/terminal.py#L125">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_bindings" title="orionis.console.interactive.terminal.Terminal._bindings">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Queue key presses in input order, including bracketed pastes.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">prompt_toolkit.key_binding.KeyBindings</tt></code></td><td class="fieldArgDesc">Bindings that forward input to the event queue.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.terminal.Terminal._dispatch">
+
+  </a>
+  <a name="_dispatch">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_dispatch</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/terminal.py#L160">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_dispatch" title="orionis.console.interactive.terminal.Terminal._dispatch">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Process one key at a time even when parser lookup is asynchronous.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Redraw after edits or return control to the session.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.terminal.Terminal._screen">
+
+  </a>
+  <a name="_screen">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_screen</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code>FormattedText</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/terminal.py#L111">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_screen" title="orionis.console.interactive.terminal.Terminal._screen">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Adapt the view to the live terminal dimensions.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">prompt_toolkit.formatted_text.FormattedText</tt></code></td><td class="fieldArgDesc">Style and text fragments sized for the current terminal.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.terminal.Terminal._start">
+
+  </a>
+  <a name="_start">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_start</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/terminal.py#L186">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_start" title="orionis.console.interactive.terminal.Terminal._start">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Start processing input under the application's task lifecycle.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Schedule one dispatcher for the current screen.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.terminal.Terminal.interact">
+
+  </a>
+  <a name="interact">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">interact</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/terminal.py#L197">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#interact" title="orionis.console.interactive.terminal.Terminal.interact">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Take over the screen until a command, reload, or exit is requested.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Action requested by the explorer.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.terminal.Terminal.wait">
+
+  </a>
+  <a name="wait">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">wait</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/terminal.py#L215">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#wait" title="orionis.console.interactive.terminal.Terminal.wait">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Keep command output visible until the user returns to the explorer.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether to continue the interactive session.</td></tr></table></div>
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.terminal.Terminal._ascii">
+
+  </a>
+  <a name="_ascii">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_ascii</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/terminal.py#L93">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_ascii" title="orionis.console.interactive.terminal.Terminal._ascii">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Select portable symbols for non-Unicode output streams.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.terminal.Terminal._events">
+
+  </a>
+  <a name="_events">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_events</span>: <code><a href="https://docs.python.org/3/library/asyncio-queue.html#asyncio.Queue" class="intersphinx-link">asyncio.Queue</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/terminal.py#L89">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_events" title="orionis.console.interactive.terminal.Terminal._events">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Queue keyboard input until the previous edit has completed.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.terminal.Terminal.app">
+
+  </a>
+  <a name="app">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">app</span>: <code>Application[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/terminal.py#L98">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#app" title="orionis.console.interactive.terminal.Terminal.app">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Own the full-screen application and its input bindings.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.terminal.Terminal.state">
+
+  </a>
+  <a name="state">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">state</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/terminal.py#L85">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#state" title="orionis.console.interactive.terminal.Terminal.state">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Share the active session across successive full-screen views.</p></div>
+
+  </div>
+</div>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-27 22:39:35.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

@@ -1,0 +1,933 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+
+
+  <head>
+
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+
+
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+
+        </div>
+
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+
+        <div class="sidebar"><nav class="sidebar">
+
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Class</span>
+        <code class="thisobject"><a href="orionis.console.interactive.catalog.Catalog.html" class="internal-link" title="This class"><wbr></wbr>Catalog</a></code>
+      </div>
+
+      <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__init__" class="internal-link" title="orionis.console.interactive.catalog.Catalog.__init__">__init__</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#parser" class="internal-link" title="orionis.console.interactive.catalog.Catalog.parser">parser</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#resolve" class="internal-link" title="orionis.console.interactive.catalog.Catalog.resolve">resolve</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#search" class="internal-link" title="orionis.console.interactive.catalog.Catalog.search">search</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_arguments" class="internal-link" title="orionis.console.interactive.catalog.Catalog._arguments">_arguments</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_index" class="internal-link" title="orionis.console.interactive.catalog.Catalog._index">_index</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_loader" class="internal-link" title="orionis.console.interactive.catalog.Catalog._loader">_loader</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#entries" class="internal-link" title="orionis.console.interactive.catalog.Catalog.entries">entries</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code><a href="orionis.console.interactive.catalog.html" class="internal-link" title="The parent of this class">catalog</a></code>
+      </div>
+
+      <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class=" thisobject">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5193">
+
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.catalog.Catalog.html" class="internal-link" title="orionis.console.interactive.catalog.Catalog"><wbr></wbr>Catalog</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__init__" class="internal-link" title="orionis.console.interactive.catalog.Catalog.__init__">__init__</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#parser" class="internal-link" title="orionis.console.interactive.catalog.Catalog.parser">parser</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#resolve" class="internal-link" title="orionis.console.interactive.catalog.Catalog.resolve">resolve</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#search" class="internal-link" title="orionis.console.interactive.catalog.Catalog.search">search</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_arguments" class="internal-link" title="orionis.console.interactive.catalog.Catalog._arguments">_arguments</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_index" class="internal-link" title="orionis.console.interactive.catalog.Catalog._index">_index</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_loader" class="internal-link" title="orionis.console.interactive.catalog.Catalog._loader">_loader</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#entries" class="internal-link" title="orionis.console.interactive.catalog.Catalog.entries">entries</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5194">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5194">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.catalog.Entry.html" class="internal-link" title="orionis.console.interactive.catalog.Entry"><wbr></wbr>Entry</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.Entry.html#description" class="internal-link" title="orionis.console.interactive.catalog.Entry.description">description</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.Entry.html#origin" class="internal-link" title="orionis.console.interactive.catalog.Entry.origin">origin</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.Entry.html#signature" class="internal-link" title="orionis.console.interactive.catalog.Entry.signature">signature</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.Entry.html#source" class="internal-link" title="orionis.console.interactive.catalog.Entry.source">source</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#_fold" class="internal-link" title="orionis.console.interactive.catalog._fold">_fold</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#_rank" class="internal-link" title="orionis.console.interactive.catalog._rank">_rank</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#_source" class="internal-link" title="orionis.console.interactive.catalog._source">_source</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#load_catalog" class="internal-link" title="orionis.console.interactive.catalog.load_catalog">load<wbr></wbr>_catalog</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#_ORIGINS" class="internal-link" title="orionis.console.interactive.catalog._ORIGINS">_ORIGINS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#_PROJECT" class="internal-link" title="orionis.console.interactive.catalog._PROJECT">_PROJECT</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div>
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+
+      </div>
+
+      <main class="">
+
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="class"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.console.html" class="internal-link" title="orionis.console">console</a></code><wbr></wbr>.<code><a href="orionis.console.interactive.html" class="internal-link" title="orionis.console.interactive">interactive</a></code><wbr></wbr>.<code><a href="orionis.console.interactive.catalog.html" class="internal-link" title="orionis.console.interactive.catalog">catalog</a></code><wbr></wbr>.<code><a href="orionis.console.interactive.catalog.Catalog.html" class="internal-link" title="orionis.console.interactive.catalog.Catalog">Catalog</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          class documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Catalog</span>: <a href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/catalog.py#L132" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.console.interactive.catalog.Catalog.__init__">Catalog(entries, loader, arguments)</a></code></p><p><a href="classIndex.html#orionis.console.interactive.catalog.Catalog">View In Hierarchy</a></p>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Search one session's effective registrations without invoking commands.</p>
+<p>Resolve aliases against the registrations visible to this session.</p>
+</div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id491">
+
+
+  <tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#__init__" class="internal-link" title="orionis.console.interactive.catalog.Catalog.__init__">__init__</a></code></td>
+    <td>Index the public text of each command once for the session.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#parser" class="internal-link" title="orionis.console.interactive.catalog.Catalog.parser">parser</a></code></td>
+    <td>Resolve the selected command without parsing or executing it.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#resolve" class="internal-link" title="orionis.console.interactive.catalog.Catalog.resolve">resolve</a></code></td>
+    <td>Resolve the tests alias only when no exact registration exists.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#search" class="internal-link" title="orionis.console.interactive.catalog.Catalog.search">search</a></code></td>
+    <td>Filter the catalogue by origin, favorites and public command text.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#_arguments" class="internal-link" title="orionis.console.interactive.catalog.Catalog._arguments">_arguments</a></code></td>
+    <td>Cache parser metadata supplied by alternate dispatchers.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#_index" class="internal-link" title="orionis.console.interactive.catalog.Catalog._index">_index</a></code></td>
+    <td>Normalize searchable labels once per session.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#_loader" class="internal-link" title="orionis.console.interactive.catalog.Catalog._loader">_loader</a></code></td>
+    <td>Resolve built-in command parsers lazily when available.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#entries" class="internal-link" title="orionis.console.interactive.catalog.Catalog.entries">entries</a></code></td>
+    <td>Index visible commands by their effective signature.</td>
+  </tr>
+</table>
+
+
+
+        </div>
+
+        <div id="child-list">
+          <div class="basemethod">
+
+
+  <a name="orionis.console.interactive.catalog.Catalog.__init__">
+
+  </a>
+  <a name="__init__">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">entries: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="orionis.console.interactive.catalog.Entry.html" class="internal-link" title="orionis.console.interactive.catalog.Entry">Entry</a>]</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">loader: <code><a href="orionis.console.core.loader.Loader.html" class="internal-link" title="orionis.console.core.loader.Loader">Loader</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">arguments: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/catalog.py#L139">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#__init__" title="orionis.console.interactive.catalog.Catalog.__init__">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Index the public text of each command once for the session.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">entries:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="orionis.console.interactive.catalog.Entry.html" class="internal-link" title="orionis.console.interactive.catalog.Entry">Entry</a>]</code></td><td class="fieldArgDesc">Effective command registrations keyed by signature.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">loader:</span><code><a href="orionis.console.core.loader.Loader.html" class="internal-link" title="orionis.console.core.loader.Loader">Loader</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, <em>optional</em></code></td><td class="fieldArgDesc">Built-in resolver for individual command parsers.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">arguments:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>] or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, <em>optional</em></code></td><td class="fieldArgDesc">Argument declarations supplied by an alternate reactor.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Keep command resolution separate from keyboard searches.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.catalog.Catalog.parser">
+
+  </a>
+  <a name="parser">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">parser</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser" class="intersphinx-link">argparse.ArgumentParser</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/catalog.py#L251">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#parser" title="orionis.console.interactive.catalog.Catalog.parser">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Resolve the selected command without parsing or executing it.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">signature:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Visible signature or supported alias.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser" class="intersphinx-link">argparse.ArgumentParser</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Selected parser, if available. Resolution failures propagate to
+the selected command's detail view.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.catalog.Catalog.resolve">
+
+  </a>
+  <a name="resolve">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">resolve</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/catalog.py#L189">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#resolve" title="orionis.console.interactive.catalog.Catalog.resolve">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Resolve the tests alias only when no exact registration exists.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">signature:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Requested command name.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Effective name or the original signature if unknown.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.catalog.Catalog.search">
+
+  </a>
+  <a name="search">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">search</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">query: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">scope: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> = <span class="rst-variable-quote">'</span><span class="rst-variable-string">all</span><span class="rst-variable-quote">'</span>, </span><span class="rst-sig-param">favorites: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Collection" class="intersphinx-link">Collection</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code> = ()</span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="orionis.console.interactive.catalog.Entry.html" class="internal-link" title="orionis.console.interactive.catalog.Entry">Entry</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/catalog.py#L211">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#search" title="orionis.console.interactive.catalog.Catalog.search">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Filter the catalogue by origin, favorites and public command text.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">query:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Signature, alias or description fragment.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">scope:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <em>optional</em></code></td><td class="fieldArgDesc">One of <tt class="rst-docutils rst-literal">all</tt>, <tt class="rst-docutils rst-literal">core</tt>, <tt class="rst-docutils rst-literal">project</tt> or <tt class="rst-docutils rst-literal">favorites</tt>.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">favorites:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Collection" class="intersphinx-link">collections.abc.Collection</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>], <em>optional</em></code></td><td class="fieldArgDesc">Pinned signatures in the current session.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="orionis.console.interactive.catalog.Entry.html" class="internal-link" title="orionis.console.interactive.catalog.Entry">Entry</a>]</code></td><td class="fieldArgDesc">Matches by relevance, then pinned status and alphabetical name.</td></tr></table></div>
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.catalog.Catalog._arguments">
+
+  </a>
+  <a name="_arguments">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_arguments</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/catalog.py#L171">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_arguments" title="orionis.console.interactive.catalog.Catalog._arguments">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Cache parser metadata supplied by alternate dispatchers.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.catalog.Catalog._index">
+
+  </a>
+  <a name="_index">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_index</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/catalog.py#L176">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_index" title="orionis.console.interactive.catalog.Catalog._index">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Normalize searchable labels once per session.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.catalog.Catalog._loader">
+
+  </a>
+  <a name="_loader">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_loader</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/catalog.py#L167">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_loader" title="orionis.console.interactive.catalog.Catalog._loader">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Resolve built-in command parsers lazily when available.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.catalog.Catalog.entries">
+
+  </a>
+  <a name="entries">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">entries</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/catalog.py#L163">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#entries" title="orionis.console.interactive.catalog.Catalog.entries">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Index visible commands by their effective signature.</p></div>
+
+  </div>
+</div>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-27 22:39:35.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

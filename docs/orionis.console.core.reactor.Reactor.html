@@ -194,6 +194,36 @@
 
 
 
+            <div class="itemName"><code><a href="#__reportFailure" class="internal-link" title="orionis.console.core.reactor.Reactor.__reportFailure">__report<wbr></wbr>Failure</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__reportResult" class="internal-link" title="orionis.console.core.reactor.Reactor.__reportResult">__report<wbr></wbr>Result</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__resolveCommand" class="internal-link" title="orionis.console.core.reactor.Reactor.__resolveCommand">__resolve<wbr></wbr>Command</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#_metadataLabels" class="internal-link" title="orionis.console.core.reactor.Reactor._metadataLabels">_metadata<wbr></wbr>Labels</a></code>
             </div>
 
@@ -205,6 +235,16 @@
 
 
             <div class="itemName"><code><a href="#call" class="internal-link" title="orionis.console.core.reactor.Reactor.call">call</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#catalogLoader" class="internal-link" title="orionis.console.core.reactor.Reactor.catalogLoader">catalog<wbr></wbr>Loader</a></code>
             </div>
 
 
@@ -345,7 +385,7 @@
 
 
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId4713">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId4724">
 
                 </input>
 
@@ -405,6 +445,36 @@
 
 
 
+            <div class="itemName"><code><a href="#__reportFailure" class="internal-link" title="orionis.console.core.reactor.Reactor.__reportFailure">__report<wbr></wbr>Failure</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__reportResult" class="internal-link" title="orionis.console.core.reactor.Reactor.__reportResult">__report<wbr></wbr>Result</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__resolveCommand" class="internal-link" title="orionis.console.core.reactor.Reactor.__resolveCommand">__resolve<wbr></wbr>Command</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#_metadataLabels" class="internal-link" title="orionis.console.core.reactor.Reactor._metadataLabels">_metadata<wbr></wbr>Labels</a></code>
             </div>
 
@@ -416,6 +486,16 @@
 
 
             <div class="itemName"><code><a href="#call" class="internal-link" title="orionis.console.core.reactor.Reactor.call">call</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#catalogLoader" class="internal-link" title="orionis.console.core.reactor.Reactor.catalogLoader">catalog<wbr></wbr>Loader</a></code>
             </div>
 
 
@@ -633,11 +713,13 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Reactor</span>(<a href="orionis.console.core.contracts.reactor.IReactor.html" class="internal-link" title="orionis.console.core.contracts.reactor.IReactor">IReactor</a>): <a href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/reactor.py#L63" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.console.core.reactor.Reactor.__init__">Reactor(app, loader, executer, logger, ...)</a></code></p><p><a href="classIndex.html#orionis.console.core.reactor.Reactor">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Reactor</span>(<a href="orionis.console.core.contracts.reactor.IReactor.html" class="internal-link" title="orionis.console.core.contracts.reactor.IReactor">IReactor</a>): <a href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L70" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.console.core.reactor.Reactor.__init__">Reactor(app, loader, executer, logger, ...)</a></code></p><p><a href="classIndex.html#orionis.console.core.reactor.Reactor">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
-          <div><p>Resolve and execute registered console commands.</p></div>
+          <div><p>Resolve and execute registered console commands.</p>
+<p>Dispatch commands through the application container.</p>
+</div>
         </div>
 
         <div id="split-tables">
@@ -662,6 +744,21 @@
   </tr><tr class="method">
 
     <td>Async Method</td>
+    <td><code><a href="#__reportFailure" class="internal-link" title="orionis.console.core.reactor.Reactor.__reportFailure">__report<wbr></wbr>Failure</a></code></td>
+    <td>Report the original dispatch failure and isolate presentation errors.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#__reportResult" class="internal-link" title="orionis.console.core.reactor.Reactor.__reportResult">__report<wbr></wbr>Result</a></code></td>
+    <td>Report the completed invocation and preserve its exit code.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#__resolveCommand" class="internal-link" title="orionis.console.core.reactor.Reactor.__resolveCommand">__resolve<wbr></wbr>Command</a></code></td>
+    <td>Resolve a command and honor an explicit registration of the tests alias.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
     <td><code><a href="#_metadataLabels" class="internal-link" title="orionis.console.core.reactor.Reactor._metadataLabels">_metadata<wbr></wbr>Labels</a></code></td>
     <td>List visible commands directly from the built-in loader's metadata.</td>
   </tr><tr class="method">
@@ -669,6 +766,11 @@
     <td>Async Method</td>
     <td><code><a href="#call" class="internal-link" title="orionis.console.core.reactor.Reactor.call">call</a></code></td>
     <td>Execute a command in an isolated failure-reporting context.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#catalogLoader" class="internal-link" title="orionis.console.core.reactor.Reactor.catalogLoader">catalog<wbr></wbr>Loader</a></code></td>
+    <td>Select the built-in loader for deferred catalogue queries.</td>
   </tr><tr class="method">
 
     <td>Method</td>
@@ -688,7 +790,7 @@
 
     <td>Instance Variable</td>
     <td><code><a href="#__app" class="internal-link" title="orionis.console.core.reactor.Reactor.__app">__app</a></code></td>
-    <td>Application instance for command processing.</td>
+    <td>Resolve command dependencies through the application.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
@@ -698,27 +800,27 @@
 
     <td>Instance Variable</td>
     <td><code><a href="#__catch" class="internal-link" title="orionis.console.core.reactor.Reactor.__catch">__catch</a></code></td>
-    <td>Catch instance for handling exceptions.</td>
+    <td>Handle command exceptions.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
     <td><code><a href="#__executer" class="internal-link" title="orionis.console.core.reactor.Reactor.__executer">__executer</a></code></td>
-    <td>Executor instance for managing command output.</td>
+    <td>Run commands through the configured executor.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
     <td><code><a href="#__loader" class="internal-link" title="orionis.console.core.reactor.Reactor.__loader">__loader</a></code></td>
-    <td>Loader instance for managing command loading.</td>
+    <td>Load registered command definitions.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
     <td><code><a href="#__logger" class="internal-link" title="orionis.console.core.reactor.Reactor.__logger">__logger</a></code></td>
-    <td>Logger instance for logging command execution details.</td>
+    <td>Log command execution details.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
     <td><code><a href="#__performance_counter" class="internal-link" title="orionis.console.core.reactor.Reactor.__performance_counter">__performance<wbr></wbr>_counter</a></code></td>
-    <td>PerformanceCounter instance for measuring command execution time.</td>
+    <td>Measure command execution time.</td>
   </tr>
 </table>
 
@@ -740,7 +842,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__call</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">args: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/reactor.py#L349">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L388">
 
       (source)
     </a>
@@ -771,7 +873,7 @@ handling a dispatch or execution error.</td></tr></table><table class="fieldTabl
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">app: <code>IApplication</code>, </span><span class="rst-sig-param">loader: <code><a href="orionis.console.core.loader.Loader.html" class="internal-link" title="orionis.console.core.loader.Loader">Loader</a></code>, </span><span class="rst-sig-param">executer: <code><a href="orionis.console.output.executor.Executor.html" class="internal-link" title="orionis.console.output.executor.Executor">Executor</a></code>, </span><span class="rst-sig-param">logger: <code>ILogger</code>, </span><span class="rst-sig-param">catch: <code>ICatch</code>, </span><span class="rst-sig-param">performance_counter: <code>PerformanceCounter</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/reactor.py#L66">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L77">
 
       (source)
     </a>
@@ -798,7 +900,7 @@ handling a dispatch or execution error.</td></tr></table><table class="fieldTabl
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__parseCommandArgs</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">command: <code>Command</code>, </span><span class="rst-sig-param">args: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/reactor.py#L126">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L151">
 
       (source)
     </a>
@@ -816,6 +918,87 @@ when the command has no argument parser.</td></tr></table><table class="fieldTab
 </div><div class="basemethod">
 
 
+  <a name="orionis.console.core.reactor.Reactor.__reportFailure">
+
+  </a>
+  <a name="__reportFailure">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__reportFailure</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">target: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">error: <code><a href="https://docs.python.org/3/builtins/exceptions.html#Exception" class="intersphinx-link">Exception</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">timestamps: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L568">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#__reportFailure" title="orionis.console.core.reactor.Reactor.__reportFailure">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Report the original dispatch failure and isolate presentation errors.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">signature:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Command requested by the caller.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">target:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Resolved handler or the original signature if lookup failed.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">error:</span><code><a href="https://docs.python.org/3/builtins/exceptions.html#Exception" class="intersphinx-link">Exception</a></code></td><td class="fieldArgDesc">Exception raised during dispatch or result reporting.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">timestamps:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether to display failure timing in the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Delegate the original exception to the application error handler.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.core.reactor.Reactor.__reportResult">
+
+  </a>
+  <a name="__reportResult">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__reportResult</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">exit_code: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">timestamps: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L513">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#__reportResult" title="orionis.console.core.reactor.Reactor.__reportResult">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Report the completed invocation and preserve its exit code.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">signature:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Command requested by the caller.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">exit<wbr></wbr>_code:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Status returned by the handler.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">timestamps:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether to display elapsed time in the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Original status after reporting the result.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.core.reactor.Reactor.__resolveCommand">
+
+  </a>
+  <a name="__resolveCommand">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__resolveCommand</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code>Command</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L478">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#__resolveCommand" title="orionis.console.core.reactor.Reactor.__resolveCommand">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Resolve a command and honor an explicit registration of the tests alias.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">signature:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Requested command name.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.console.entities.Command.html" class="internal-link" title="orionis.console.entities.Command">orionis.console.entities.command.Command</a></code></td><td class="fieldArgDesc">Effective registration for the requested signature.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If the signature is not a string.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the signature is empty or unknown.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
   <a name="orionis.console.core.reactor.Reactor._metadataLabels">
 
   </a>
@@ -826,7 +1009,7 @@ when the command has no argument parser.</td></tr></table><table class="fieldTab
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_metadataLabels</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/reactor.py#L250">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L288">
 
       (source)
     </a>
@@ -853,7 +1036,7 @@ when the command has no argument parser.</td></tr></table><table class="fieldTab
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">call</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">args: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/reactor.py#L309">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L348">
 
       (source)
     </a>
@@ -871,6 +1054,33 @@ failures handled during dispatch.</td></tr></table><table class="fieldTable"><tr
 </div><div class="basemethod">
 
 
+  <a name="orionis.console.core.reactor.Reactor.catalogLoader">
+
+  </a>
+  <a name="catalogLoader">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">catalogLoader</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="orionis.console.core.loader.Loader.html" class="internal-link" title="orionis.console.core.loader.Loader">Loader</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L275">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#catalogLoader" title="orionis.console.core.reactor.Reactor.catalogLoader">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Select the built-in loader for deferred catalogue queries.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.console.core.loader.Loader.html" class="internal-link" title="orionis.console.core.loader.Loader">Loader</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Use public command information for alternative implementations.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
   <a name="orionis.console.core.reactor.Reactor.command">
 
   </a>
@@ -881,7 +1091,7 @@ failures handled during dispatch.</td></tr></table><table class="fieldTable"><tr
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">command</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">handler: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>] | <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="orionis.console.fluent.contracts.command.ICommand.html" class="internal-link" title="orionis.console.fluent.contracts.command.ICommand">ICommand</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/reactor.py#L198">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L223">
 
       (source)
     </a>
@@ -909,7 +1119,7 @@ failures handled during dispatch.</td></tr></table><table class="fieldTable"><tr
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">hasCommand</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/reactor.py#L234">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L259">
 
       (source)
     </a>
@@ -936,7 +1146,7 @@ failures handled during dispatch.</td></tr></table><table class="fieldTable"><tr
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">info</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="orionis.console.entities.command.CommandInfo.html" class="internal-link" title="orionis.console.entities.command.CommandInfo">CommandInfo</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/reactor.py#L263">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L302">
 
       (source)
     </a>
@@ -966,7 +1176,7 @@ after the first lookup.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__app</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/reactor.py#L99">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L110">
 
       (source)
     </a>
@@ -978,7 +1188,7 @@ after the first lookup.</p>
   </div>
   <div class="functionBody">
 
-    <div><p>Application instance for command processing.</p></div>
+    <div><p>Resolve command dependencies through the application.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -993,7 +1203,7 @@ after the first lookup.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__cache_info</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="orionis.console.entities.command.CommandInfo.html" class="internal-link" title="orionis.console.entities.command.CommandInfo">CommandInfo</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/reactor.py#L123">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L146">
 
       (source)
     </a>
@@ -1020,7 +1230,7 @@ after the first lookup.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__catch</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/reactor.py#L119">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L140">
 
       (source)
     </a>
@@ -1032,7 +1242,7 @@ after the first lookup.</p>
   </div>
   <div class="functionBody">
 
-    <div><p>Catch instance for handling exceptions.</p></div>
+    <div><p>Handle command exceptions.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -1047,7 +1257,7 @@ after the first lookup.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__executer</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/reactor.py#L107">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L122">
 
       (source)
     </a>
@@ -1059,7 +1269,7 @@ after the first lookup.</p>
   </div>
   <div class="functionBody">
 
-    <div><p>Executor instance for managing command output.</p></div>
+    <div><p>Run commands through the configured executor.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -1074,7 +1284,7 @@ after the first lookup.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__loader</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/reactor.py#L103">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L116">
 
       (source)
     </a>
@@ -1086,7 +1296,7 @@ after the first lookup.</p>
   </div>
   <div class="functionBody">
 
-    <div><p>Loader instance for managing command loading.</p></div>
+    <div><p>Load registered command definitions.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -1101,7 +1311,7 @@ after the first lookup.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__logger</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/reactor.py#L111">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L128">
 
       (source)
     </a>
@@ -1113,7 +1323,7 @@ after the first lookup.</p>
   </div>
   <div class="functionBody">
 
-    <div><p>Logger instance for logging command execution details.</p></div>
+    <div><p>Log command execution details.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -1128,7 +1338,7 @@ after the first lookup.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__performance_counter</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/reactor.py#L115">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/reactor.py#L134">
 
       (source)
     </a>
@@ -1140,7 +1350,7 @@ after the first lookup.</p>
   </div>
   <div class="functionBody">
 
-    <div><p>PerformanceCounter instance for measuring command execution time.</p></div>
+    <div><p>Measure command execution time.</p></div>
 
   </div>
 </div>
@@ -1154,7 +1364,7 @@ after the first lookup.</p>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-27 15:13:41.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-27 22:39:35.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

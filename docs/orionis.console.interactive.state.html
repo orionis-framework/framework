@@ -1,0 +1,2822 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+
+
+  <head>
+
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+
+
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+
+        </div>
+
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+
+        <div class="sidebar"><nav class="sidebar">
+
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code class="thisobject"><a href="orionis.console.interactive.state.html" class="internal-link" title="This module">state</a></code>
+      </div>
+
+      <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5235">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5235">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer"><wbr></wbr>Explorer</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#_toggle" class="internal-link" title="orionis.console.interactive.state.Explorer._toggle">_toggle</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#_back" class="internal-link" title="orionis.console.interactive.state.Explorer._back">_back</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#_describe" class="internal-link" title="orionis.console.interactive.state.Explorer._describe">_describe</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#_dialog" class="internal-link" title="orionis.console.interactive.state.Explorer._dialog">_dialog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#_prepare" class="internal-link" title="orionis.console.interactive.state.Explorer._prepare">_prepare</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#_recall" class="internal-link" title="orionis.console.interactive.state.Explorer._recall">_recall</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#_request" class="internal-link" title="orionis.console.interactive.state.Explorer._request">_request</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#_select" class="internal-link" title="orionis.console.interactive.state.Explorer._select">_select</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#_selectField" class="internal-link" title="orionis.console.interactive.state.Explorer._selectField">_select<wbr></wbr>Field</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#_shortcut" class="internal-link" title="orionis.console.interactive.state.Explorer._shortcut">_shortcut</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#_type" class="internal-link" title="orionis.console.interactive.state.Explorer._type">_type</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#command" class="internal-link" title="orionis.console.interactive.state.Explorer.command">command</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#press" class="internal-link" title="orionis.console.interactive.state.Explorer.press">press</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#refresh" class="internal-link" title="orionis.console.interactive.state.Explorer.refresh">refresh</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#reset" class="internal-link" title="orionis.console.interactive.state.Explorer.reset">reset</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#text" class="internal-link" title="orionis.console.interactive.state.Explorer.text">text</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#catalog" class="internal-link" title="orionis.console.interactive.state.Explorer.catalog">catalog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#compact" class="internal-link" title="orionis.console.interactive.state.Explorer.compact">compact</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#connection" class="internal-link" title="orionis.console.interactive.state.Explorer.connection">connection</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#environment" class="internal-link" title="orionis.console.interactive.state.Explorer.environment">environment</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#favorites" class="internal-link" title="orionis.console.interactive.state.Explorer.favorites">favorites</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#history" class="internal-link" title="orionis.console.interactive.state.Explorer.history">history</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#project" class="internal-link" title="orionis.console.interactive.state.Explorer.project">project</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#scope" class="internal-link" title="orionis.console.interactive.state.Explorer.scope">scope</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#spanish" class="internal-link" title="orionis.console.interactive.state.Explorer.spanish">spanish</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#stale" class="internal-link" title="orionis.console.interactive.state.Explorer.stale">stale</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#_loaded" class="internal-link" title="orionis.console.interactive.state.Explorer._loaded">_loaded</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#cursor" class="internal-link" title="orionis.console.interactive.state.Explorer.cursor">cursor</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#edit" class="internal-link" title="orionis.console.interactive.state.Explorer.edit">edit</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#focus" class="internal-link" title="orionis.console.interactive.state.Explorer.focus">focus</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#form" class="internal-link" title="orionis.console.interactive.state.Explorer.form">form</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#index" class="internal-link" title="orionis.console.interactive.state.Explorer.index">index</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#isolated" class="internal-link" title="orionis.console.interactive.state.Explorer.isolated">isolated</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#message" class="internal-link" title="orionis.console.interactive.state.Explorer.message">message</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#modal" class="internal-link" title="orionis.console.interactive.state.Explorer.modal">modal</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#offset" class="internal-link" title="orionis.console.interactive.state.Explorer.offset">offset</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#query" class="internal-link" title="orionis.console.interactive.state.Explorer.query">query</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#rows" class="internal-link" title="orionis.console.interactive.state.Explorer.rows">rows</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#unavailable" class="internal-link" title="orionis.console.interactive.state.Explorer.unavailable">unavailable</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#current" class="internal-link" title="orionis.console.interactive.state.Explorer.current">current</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#entry" class="internal-link" title="orionis.console.interactive.state.Explorer.entry">entry</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#searchText" class="internal-link" title="orionis.console.interactive.state.Explorer.searchText">search<wbr></wbr>Text</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html#signature" class="internal-link" title="orionis.console.interactive.state.Explorer.signature">signature</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5236">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5236">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.state.Record.html" class="internal-link" title="orionis.console.interactive.state.Record"><wbr></wbr>Record</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Record.html#code" class="internal-link" title="orionis.console.interactive.state.Record.code">code</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Record.html#milliseconds" class="internal-link" title="orionis.console.interactive.state.Record.milliseconds">milliseconds</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Record.html#signature" class="internal-link" title="orionis.console.interactive.state.Record.signature">signature</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_ACTIONS" class="internal-link" title="orionis.console.interactive.state._ACTIONS">_ACTIONS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_DIRECT" class="internal-link" title="orionis.console.interactive.state._DIRECT">_DIRECT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_INPUT_LIMIT" class="internal-link" title="orionis.console.interactive.state._INPUT_LIMIT">_INPUT<wbr></wbr>_LIMIT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_ISOLATED" class="internal-link" title="orionis.console.interactive.state._ISOLATED">_ISOLATED</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#SCOPES" class="internal-link" title="orionis.console.interactive.state.SCOPES">SCOPES</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Package</span>
+        <code><a href="orionis.console.interactive.html" class="internal-link" title="The parent of this module">interactive</a></code>
+      </div>
+
+      <div>
+
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+
+    <li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5237">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5237">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.arguments.html" class="internal-link" title="orionis.console.interactive.arguments">arguments</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Field.html" class="internal-link" title="orionis.console.interactive.arguments.Field"><wbr></wbr>Field</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.Form.html" class="internal-link" title="orionis.console.interactive.arguments.Form"><wbr></wbr>Form</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_credentials" class="internal-link" title="orionis.console.interactive.arguments._credentials">_credentials</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_field" class="internal-link" title="orionis.console.interactive.arguments._field">_field</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_load" class="internal-link" title="orionis.console.interactive.arguments._load">_load</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_plain" class="internal-link" title="orionis.console.interactive.arguments._plain">_plain</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_populate" class="internal-link" title="orionis.console.interactive.arguments._populate">_populate</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_private" class="internal-link" title="orionis.console.interactive.arguments._private">_private</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_quoted" class="internal-link" title="orionis.console.interactive.arguments._quoted">_quoted</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_raw" class="internal-link" title="orionis.console.interactive.arguments._raw">_raw</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_safe_choices" class="internal-link" title="orionis.console.interactive.arguments._safe_choices">_safe<wbr></wbr>_choices</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_sensitive" class="internal-link" title="orionis.console.interactive.arguments._sensitive">_sensitive</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_supported" class="internal-link" title="orionis.console.interactive.arguments._supported">_supported</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#build_form" class="internal-link" title="orionis.console.interactive.arguments.build_form">build<wbr></wbr>_form</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#preview" class="internal-link" title="orionis.console.interactive.arguments.preview">preview</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#split_line" class="internal-link" title="orionis.console.interactive.arguments.split_line">split<wbr></wbr>_line</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_CHOICE_LIMIT" class="internal-link" title="orionis.console.interactive.arguments._CHOICE_LIMIT">_CHOICE<wbr></wbr>_LIMIT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_MASK" class="internal-link" title="orionis.console.interactive.arguments._MASK">_MASK</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.arguments.html#_PRIVATE" class="internal-link" title="orionis.console.interactive.arguments._PRIVATE">_PRIVATE</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5238">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5238">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.catalog.html" class="internal-link" title="orionis.console.interactive.catalog">catalog</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.Catalog.html" class="internal-link" title="orionis.console.interactive.catalog.Catalog"><wbr></wbr>Catalog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.Entry.html" class="internal-link" title="orionis.console.interactive.catalog.Entry"><wbr></wbr>Entry</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#_fold" class="internal-link" title="orionis.console.interactive.catalog._fold">_fold</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#_rank" class="internal-link" title="orionis.console.interactive.catalog._rank">_rank</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#_source" class="internal-link" title="orionis.console.interactive.catalog._source">_source</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#load_catalog" class="internal-link" title="orionis.console.interactive.catalog.load_catalog">load<wbr></wbr>_catalog</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#_ORIGINS" class="internal-link" title="orionis.console.interactive.catalog._ORIGINS">_ORIGINS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.catalog.html#_PROJECT" class="internal-link" title="orionis.console.interactive.catalog._PROJECT">_PROJECT</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5239">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5239">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.launcher.html" class="internal-link" title="orionis.console.interactive.launcher">launcher</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.launcher.html#launch" class="internal-link" title="orionis.console.interactive.launcher.launch">launch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.launcher.html#restart" class="internal-link" title="orionis.console.interactive.launcher.restart">restart</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.launcher.html#_RESTART" class="internal-link" title="orionis.console.interactive.launcher._RESTART">_RESTART</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.launcher.html#pending" class="internal-link" title="orionis.console.interactive.launcher.pending">pending</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.launcher.html#resume" class="internal-link" title="orionis.console.interactive.launcher.resume">resume</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5240">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5240">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.policy.html" class="internal-link" title="orionis.console.interactive.policy">policy</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#is_destructive" class="internal-link" title="orionis.console.interactive.policy.is_destructive">is<wbr></wbr>_destructive</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#is_protocol" class="internal-link" title="orionis.console.interactive.policy.is_protocol">is<wbr></wbr>_protocol</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#needs_process" class="internal-link" title="orionis.console.interactive.policy.needs_process">needs<wbr></wbr>_process</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#needs_reload" class="internal-link" title="orionis.console.interactive.policy.needs_reload">needs<wbr></wbr>_reload</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#_CHILD" class="internal-link" title="orionis.console.interactive.policy._CHILD">_CHILD</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#_DATABASE_WRITES" class="internal-link" title="orionis.console.interactive.policy._DATABASE_WRITES">_DATABASE<wbr></wbr>_WRITES</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#_RELOAD" class="internal-link" title="orionis.console.interactive.policy._RELOAD">_RELOAD</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#_RESTART_AFTER_CHANGE" class="internal-link" title="orionis.console.interactive.policy._RESTART_AFTER_CHANGE">_RESTART<wbr></wbr>_AFTER<wbr></wbr>_CHANGE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.policy.html#_REVIEW" class="internal-link" title="orionis.console.interactive.policy._REVIEW">_REVIEW</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5241">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5241">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.runner.html" class="internal-link" title="orionis.console.interactive.runner">runner</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_child_interrupt" class="internal-link" title="orionis.console.interactive.runner._child_interrupt">_child<wbr></wbr>_interrupt</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_interrupts" class="internal-link" title="orionis.console.interactive.runner._interrupts">_interrupts</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_invoke" class="internal-link" title="orionis.console.interactive.runner._invoke">_invoke</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_run_child" class="internal-link" title="orionis.console.interactive.runner._run_child">_run<wbr></wbr>_child</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_run_local" class="internal-link" title="orionis.console.interactive.runner._run_local">_run<wbr></wbr>_local</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_stop_child" class="internal-link" title="orionis.console.interactive.runner._stop_child">_stop<wbr></wbr>_child</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_supervise" class="internal-link" title="orionis.console.interactive.runner._supervise">_supervise</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_wait" class="internal-link" title="orionis.console.interactive.runner._wait">_wait</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#run_command" class="internal-link" title="orionis.console.interactive.runner.run_command">run<wbr></wbr>_command</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_GRACE_SECONDS" class="internal-link" title="orionis.console.interactive.runner._GRACE_SECONDS">_GRACE<wbr></wbr>_SECONDS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_INTERRUPTED" class="internal-link" title="orionis.console.interactive.runner._INTERRUPTED">_INTERRUPTED</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.runner.html#_SIGNAL_INTERVAL" class="internal-link" title="orionis.console.interactive.runner._SIGNAL_INTERVAL">_SIGNAL<wbr></wbr>_INTERVAL</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5242">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5242">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.session.html" class="internal-link" title="orionis.console.interactive.session">session</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_approve" class="internal-link" title="orionis.console.interactive.session._approve">_approve</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_execute" class="internal-link" title="orionis.console.interactive.session._execute">_execute</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_listing" class="internal-link" title="orionis.console.interactive.session._listing">_listing</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_parser" class="internal-link" title="orionis.console.interactive.session._parser">_parser</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_plain" class="internal-link" title="orionis.console.interactive.session._plain">_plain</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_plain_confirm" class="internal-link" title="orionis.console.interactive.session._plain_confirm">_plain<wbr></wbr>_confirm</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_plain_select" class="internal-link" title="orionis.console.interactive.session._plain_select">_plain<wbr></wbr>_select</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_public" class="internal-link" title="orionis.console.interactive.session._public">_public</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_session" class="internal-link" title="orionis.console.interactive.session._session">_session</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#_write" class="internal-link" title="orionis.console.interactive.session._write">_write</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.session.html#explore" class="internal-link" title="orionis.console.interactive.session.explore">explore</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class=" thisobject">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5243">
+
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.state.html" class="internal-link" title="orionis.console.interactive.state">state</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer"><wbr></wbr>Explorer</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Record.html" class="internal-link" title="orionis.console.interactive.state.Record"><wbr></wbr>Record</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_ACTIONS" class="internal-link" title="orionis.console.interactive.state._ACTIONS">_ACTIONS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_DIRECT" class="internal-link" title="orionis.console.interactive.state._DIRECT">_DIRECT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_INPUT_LIMIT" class="internal-link" title="orionis.console.interactive.state._INPUT_LIMIT">_INPUT<wbr></wbr>_LIMIT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_ISOLATED" class="internal-link" title="orionis.console.interactive.state._ISOLATED">_ISOLATED</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#SCOPES" class="internal-link" title="orionis.console.interactive.state.SCOPES">SCOPES</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5244">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5244">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.terminal.html" class="internal-link" title="orionis.console.interactive.terminal">terminal</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.terminal.Terminal.html" class="internal-link" title="orionis.console.interactive.terminal.Terminal"><wbr></wbr>Terminal</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.terminal.html#_KEYS" class="internal-link" title="orionis.console.interactive.terminal._KEYS">_KEYS</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5245">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5245">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.view.html" class="internal-link" title="orionis.console.interactive.view">view</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_ascii_text" class="internal-link" title="orionis.console.interactive.view._ascii_text">_ascii<wbr></wbr>_text</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_caret" class="internal-link" title="orionis.console.interactive.view._caret">_caret</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_catalog" class="internal-link" title="orionis.console.interactive.view._catalog">_catalog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_choices" class="internal-link" title="orionis.console.interactive.view._choices">_choices</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_clip" class="internal-link" title="orionis.console.interactive.view._clip">_clip</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_detail" class="internal-link" title="orionis.console.interactive.view._detail">_detail</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_dialog" class="internal-link" title="orionis.console.interactive.view._dialog">_dialog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_field" class="internal-link" title="orionis.console.interactive.view._field">_field</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_frame" class="internal-link" title="orionis.console.interactive.view._frame">_frame</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_header" class="internal-link" title="orionis.console.interactive.view._header">_header</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_help" class="internal-link" title="orionis.console.interactive.view._help">_help</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_history" class="internal-link" title="orionis.console.interactive.view._history">_history</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_keys" class="internal-link" title="orionis.console.interactive.view._keys">_keys</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_matched" class="internal-link" title="orionis.console.interactive.view._matched">_matched</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_origin" class="internal-link" title="orionis.console.interactive.view._origin">_origin</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_pad" class="internal-link" title="orionis.console.interactive.view._pad">_pad</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_panels" class="internal-link" title="orionis.console.interactive.view._panels">_panels</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_row" class="internal-link" title="orionis.console.interactive.view._row">_row</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_search" class="internal-link" title="orionis.console.interactive.view._search">_search</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_status" class="internal-link" title="orionis.console.interactive.view._status">_status</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_tabs" class="internal-link" title="orionis.console.interactive.view._tabs">_tabs</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_warning" class="internal-link" title="orionis.console.interactive.view._warning">_warning</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_wrap" class="internal-link" title="orionis.console.interactive.view._wrap">_wrap</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#clean" class="internal-link" title="orionis.console.interactive.view.clean">clean</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#fits_screen" class="internal-link" title="orionis.console.interactive.view.fits_screen">fits<wbr></wbr>_screen</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#render" class="internal-link" title="orionis.console.interactive.view.render">render</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_ASCII" class="internal-link" title="orionis.console.interactive.view._ASCII">_ASCII</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_CHECK" class="internal-link" title="orionis.console.interactive.view._CHECK">_CHECK</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_MARKER" class="internal-link" title="orionis.console.interactive.view._MARKER">_MARKER</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_MIN_DUAL" class="internal-link" title="orionis.console.interactive.view._MIN_DUAL">_MIN<wbr></wbr>_DUAL</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_MIN_FIELD_ROWS" class="internal-link" title="orionis.console.interactive.view._MIN_FIELD_ROWS">_MIN<wbr></wbr>_FIELD<wbr></wbr>_ROWS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_MIN_ROWS" class="internal-link" title="orionis.console.interactive.view._MIN_ROWS">_MIN<wbr></wbr>_ROWS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_MIN_WIDTH" class="internal-link" title="orionis.console.interactive.view._MIN_WIDTH">_MIN<wbr></wbr>_WIDTH</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_TALL" class="internal-link" title="orionis.console.interactive.view._TALL">_TALL</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_TITLE" class="internal-link" title="orionis.console.interactive.view._TITLE">_TITLE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#_WIDE" class="internal-link" title="orionis.console.interactive.view._WIDE">_WIDE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#BLUE" class="internal-link" title="orionis.console.interactive.view.BLUE">BLUE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#CYAN" class="internal-link" title="orionis.console.interactive.view.CYAN">CYAN</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#EDGE" class="internal-link" title="orionis.console.interactive.view.EDGE">EDGE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#GOLD" class="internal-link" title="orionis.console.interactive.view.GOLD">GOLD</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#GREEN" class="internal-link" title="orionis.console.interactive.view.GREEN">GREEN</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#INK" class="internal-link" title="orionis.console.interactive.view.INK">INK</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#LILAC" class="internal-link" title="orionis.console.interactive.view.LILAC">LILAC</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#MUTED" class="internal-link" title="orionis.console.interactive.view.MUTED">MUTED</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#PRIMARY" class="internal-link" title="orionis.console.interactive.view.PRIMARY">PRIMARY</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#RED" class="internal-link" title="orionis.console.interactive.view.RED">RED</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#SELECT" class="internal-link" title="orionis.console.interactive.view.SELECT">SELECT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.view.html#Line" class="internal-link" title="orionis.console.interactive.view.Line"><wbr></wbr>Line</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="private">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5246">
+
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.__main__.html" class="internal-link" title="orionis.console.interactive.__main__">__main__</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div>
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+
+      </div>
+
+      <main class="">
+
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="module"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.console.html" class="internal-link" title="orionis.console">console</a></code><wbr></wbr>.<code><a href="orionis.console.interactive.html" class="internal-link" title="orionis.console.interactive">interactive</a></code><wbr></wbr>.<code><a href="orionis.console.interactive.state.html" class="internal-link" title="orionis.console.interactive.state">state</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          module documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <a href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py" class="sourceLink">(source)</a>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Keep one Explorer session independent of the terminal implementation.</p>
+<p>Translate keyboard events into edits, selections and execution requests.</p>
+</div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id496">
+
+
+  <tr class="class">
+
+    <td>Class</td>
+    <td><code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer"><wbr></wbr>Explorer</a></code></td>
+    <td>Share selection, editing and confirmation state between terminal views.</td>
+  </tr><tr class="class">
+
+    <td>Class</td>
+    <td><code><a href="orionis.console.interactive.state.Record.html" class="internal-link" title="orionis.console.interactive.state.Record"><wbr></wbr>Record</a></code></td>
+    <td>Keep only a public command identifier, status, and duration.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_ACTIONS" class="internal-link" title="orionis.console.interactive.state._ACTIONS">_ACTIONS</a></code></td>
+    <td>Map typed session actions to their keyboard equivalents.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_DIRECT" class="internal-link" title="orionis.console.interactive.state._DIRECT">_DIRECT</a></code></td>
+    <td>Recognize input prefixes that require an exact command signature.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_INPUT_LIMIT" class="internal-link" title="orionis.console.interactive.state._INPUT_LIMIT">_INPUT<wbr></wbr>_LIMIT</a></code></td>
+    <td>Bound the length of a search or manually edited field.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_ISOLATED" class="internal-link" title="orionis.console.interactive.state._ISOLATED">_ISOLATED</a></code></td>
+    <td>Request a foreground process for a single invocation.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#SCOPES" class="internal-link" title="orionis.console.interactive.state.SCOPES">SCOPES</a></code></td>
+    <td>Order the catalog filters used by keyboard navigation.</td>
+  </tr>
+</table>
+
+
+
+        </div>
+
+        <div id="child-list">
+          <div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.state._ACTIONS">
+
+  </a>
+  <a name="_ACTIONS">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_ACTIONS</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L36">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_ACTIONS" title="orionis.console.interactive.state._ACTIONS">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Map typed session actions to their keyboard equivalents.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>{<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">:exit</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">exit</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">:reload</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">reload</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">:history</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">history</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">:view</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">compact</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">:help</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">help</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">:favorites</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">favorites</span><span class="rst-variable-quote">'</span>}</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.state._DIRECT">
+
+  </a>
+  <a name="_DIRECT">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_DIRECT</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L32">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_DIRECT" title="orionis.console.interactive.state._DIRECT">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Recognize input prefixes that require an exact command signature.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>(<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">:run </span><span class="rst-variable-quote">'</span>, <wbr></wbr><a href="#_ISOLATED" class="internal-link" title="orionis.console.interactive.state._ISOLATED">_ISOLATED</a>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">uv run orionis </span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">orionis </span><span class="rst-variable-quote">'</span>)</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.state._INPUT_LIMIT">
+
+  </a>
+  <a name="_INPUT_LIMIT">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_INPUT_LIMIT</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L24">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_INPUT_LIMIT" title="orionis.console.interactive.state._INPUT_LIMIT">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Bound the length of a search or manually edited field.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>4096</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.state._ISOLATED">
+
+  </a>
+  <a name="_ISOLATED">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_ISOLATED</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L28">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_ISOLATED" title="orionis.console.interactive.state._ISOLATED">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Request a foreground process for a single invocation.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">:isolated </span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.interactive.state.SCOPES">
+
+  </a>
+  <a name="SCOPES">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">SCOPES</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L20">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#SCOPES" title="orionis.console.interactive.state.SCOPES">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Order the catalog filters used by keyboard navigation.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>(<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">all</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">core</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">project</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">favorites</span><span class="rst-variable-quote">'</span>)</code></pre></td></tr></table>
+  </div>
+</div>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-27 22:39:35.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

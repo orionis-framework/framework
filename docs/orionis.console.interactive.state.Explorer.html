@@ -1,0 +1,2729 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+
+
+  <head>
+
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+
+
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+
+        </div>
+
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+
+        <div class="sidebar"><nav class="sidebar">
+
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Class</span>
+        <code class="thisobject"><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="This class"><wbr></wbr>Explorer</a></code>
+      </div>
+
+      <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_toggle" class="internal-link" title="orionis.console.interactive.state.Explorer._toggle">_toggle</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_back" class="internal-link" title="orionis.console.interactive.state.Explorer._back">_back</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_describe" class="internal-link" title="orionis.console.interactive.state.Explorer._describe">_describe</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_dialog" class="internal-link" title="orionis.console.interactive.state.Explorer._dialog">_dialog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_prepare" class="internal-link" title="orionis.console.interactive.state.Explorer._prepare">_prepare</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_recall" class="internal-link" title="orionis.console.interactive.state.Explorer._recall">_recall</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_request" class="internal-link" title="orionis.console.interactive.state.Explorer._request">_request</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_select" class="internal-link" title="orionis.console.interactive.state.Explorer._select">_select</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_selectField" class="internal-link" title="orionis.console.interactive.state.Explorer._selectField">_select<wbr></wbr>Field</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_shortcut" class="internal-link" title="orionis.console.interactive.state.Explorer._shortcut">_shortcut</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_type" class="internal-link" title="orionis.console.interactive.state.Explorer._type">_type</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#command" class="internal-link" title="orionis.console.interactive.state.Explorer.command">command</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#press" class="internal-link" title="orionis.console.interactive.state.Explorer.press">press</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#refresh" class="internal-link" title="orionis.console.interactive.state.Explorer.refresh">refresh</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#reset" class="internal-link" title="orionis.console.interactive.state.Explorer.reset">reset</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#text" class="internal-link" title="orionis.console.interactive.state.Explorer.text">text</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#catalog" class="internal-link" title="orionis.console.interactive.state.Explorer.catalog">catalog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#compact" class="internal-link" title="orionis.console.interactive.state.Explorer.compact">compact</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#connection" class="internal-link" title="orionis.console.interactive.state.Explorer.connection">connection</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#environment" class="internal-link" title="orionis.console.interactive.state.Explorer.environment">environment</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#favorites" class="internal-link" title="orionis.console.interactive.state.Explorer.favorites">favorites</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#history" class="internal-link" title="orionis.console.interactive.state.Explorer.history">history</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#project" class="internal-link" title="orionis.console.interactive.state.Explorer.project">project</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#scope" class="internal-link" title="orionis.console.interactive.state.Explorer.scope">scope</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#spanish" class="internal-link" title="orionis.console.interactive.state.Explorer.spanish">spanish</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#stale" class="internal-link" title="orionis.console.interactive.state.Explorer.stale">stale</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_loaded" class="internal-link" title="orionis.console.interactive.state.Explorer._loaded">_loaded</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#cursor" class="internal-link" title="orionis.console.interactive.state.Explorer.cursor">cursor</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#edit" class="internal-link" title="orionis.console.interactive.state.Explorer.edit">edit</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#focus" class="internal-link" title="orionis.console.interactive.state.Explorer.focus">focus</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#form" class="internal-link" title="orionis.console.interactive.state.Explorer.form">form</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#index" class="internal-link" title="orionis.console.interactive.state.Explorer.index">index</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#isolated" class="internal-link" title="orionis.console.interactive.state.Explorer.isolated">isolated</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#message" class="internal-link" title="orionis.console.interactive.state.Explorer.message">message</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#modal" class="internal-link" title="orionis.console.interactive.state.Explorer.modal">modal</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#offset" class="internal-link" title="orionis.console.interactive.state.Explorer.offset">offset</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#query" class="internal-link" title="orionis.console.interactive.state.Explorer.query">query</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#rows" class="internal-link" title="orionis.console.interactive.state.Explorer.rows">rows</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#unavailable" class="internal-link" title="orionis.console.interactive.state.Explorer.unavailable">unavailable</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#current" class="internal-link" title="orionis.console.interactive.state.Explorer.current">current</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#entry" class="internal-link" title="orionis.console.interactive.state.Explorer.entry">entry</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#searchText" class="internal-link" title="orionis.console.interactive.state.Explorer.searchText">search<wbr></wbr>Text</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#signature" class="internal-link" title="orionis.console.interactive.state.Explorer.signature">signature</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code><a href="orionis.console.interactive.state.html" class="internal-link" title="The parent of this class">state</a></code>
+      </div>
+
+      <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class=" thisobject">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5249">
+
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer"><wbr></wbr>Explorer</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_toggle" class="internal-link" title="orionis.console.interactive.state.Explorer._toggle">_toggle</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_back" class="internal-link" title="orionis.console.interactive.state.Explorer._back">_back</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_describe" class="internal-link" title="orionis.console.interactive.state.Explorer._describe">_describe</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_dialog" class="internal-link" title="orionis.console.interactive.state.Explorer._dialog">_dialog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_prepare" class="internal-link" title="orionis.console.interactive.state.Explorer._prepare">_prepare</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_recall" class="internal-link" title="orionis.console.interactive.state.Explorer._recall">_recall</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_request" class="internal-link" title="orionis.console.interactive.state.Explorer._request">_request</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_select" class="internal-link" title="orionis.console.interactive.state.Explorer._select">_select</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_selectField" class="internal-link" title="orionis.console.interactive.state.Explorer._selectField">_select<wbr></wbr>Field</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_shortcut" class="internal-link" title="orionis.console.interactive.state.Explorer._shortcut">_shortcut</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_type" class="internal-link" title="orionis.console.interactive.state.Explorer._type">_type</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#command" class="internal-link" title="orionis.console.interactive.state.Explorer.command">command</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#press" class="internal-link" title="orionis.console.interactive.state.Explorer.press">press</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#refresh" class="internal-link" title="orionis.console.interactive.state.Explorer.refresh">refresh</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#reset" class="internal-link" title="orionis.console.interactive.state.Explorer.reset">reset</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#text" class="internal-link" title="orionis.console.interactive.state.Explorer.text">text</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#catalog" class="internal-link" title="orionis.console.interactive.state.Explorer.catalog">catalog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#compact" class="internal-link" title="orionis.console.interactive.state.Explorer.compact">compact</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#connection" class="internal-link" title="orionis.console.interactive.state.Explorer.connection">connection</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#environment" class="internal-link" title="orionis.console.interactive.state.Explorer.environment">environment</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#favorites" class="internal-link" title="orionis.console.interactive.state.Explorer.favorites">favorites</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#history" class="internal-link" title="orionis.console.interactive.state.Explorer.history">history</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#project" class="internal-link" title="orionis.console.interactive.state.Explorer.project">project</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#scope" class="internal-link" title="orionis.console.interactive.state.Explorer.scope">scope</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#spanish" class="internal-link" title="orionis.console.interactive.state.Explorer.spanish">spanish</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#stale" class="internal-link" title="orionis.console.interactive.state.Explorer.stale">stale</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_loaded" class="internal-link" title="orionis.console.interactive.state.Explorer._loaded">_loaded</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#cursor" class="internal-link" title="orionis.console.interactive.state.Explorer.cursor">cursor</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#edit" class="internal-link" title="orionis.console.interactive.state.Explorer.edit">edit</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#focus" class="internal-link" title="orionis.console.interactive.state.Explorer.focus">focus</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#form" class="internal-link" title="orionis.console.interactive.state.Explorer.form">form</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#index" class="internal-link" title="orionis.console.interactive.state.Explorer.index">index</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#isolated" class="internal-link" title="orionis.console.interactive.state.Explorer.isolated">isolated</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#message" class="internal-link" title="orionis.console.interactive.state.Explorer.message">message</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#modal" class="internal-link" title="orionis.console.interactive.state.Explorer.modal">modal</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#offset" class="internal-link" title="orionis.console.interactive.state.Explorer.offset">offset</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#query" class="internal-link" title="orionis.console.interactive.state.Explorer.query">query</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#rows" class="internal-link" title="orionis.console.interactive.state.Explorer.rows">rows</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#unavailable" class="internal-link" title="orionis.console.interactive.state.Explorer.unavailable">unavailable</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#current" class="internal-link" title="orionis.console.interactive.state.Explorer.current">current</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#entry" class="internal-link" title="orionis.console.interactive.state.Explorer.entry">entry</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#searchText" class="internal-link" title="orionis.console.interactive.state.Explorer.searchText">search<wbr></wbr>Text</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#signature" class="internal-link" title="orionis.console.interactive.state.Explorer.signature">signature</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5250">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId5250">
+
+
+                </label>
+
+                <code><a href="orionis.console.interactive.state.Record.html" class="internal-link" title="orionis.console.interactive.state.Record"><wbr></wbr>Record</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Record.html#code" class="internal-link" title="orionis.console.interactive.state.Record.code">code</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Record.html#milliseconds" class="internal-link" title="orionis.console.interactive.state.Record.milliseconds">milliseconds</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.Record.html#signature" class="internal-link" title="orionis.console.interactive.state.Record.signature">signature</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.html#_ACTIONS" class="internal-link" title="orionis.console.interactive.state._ACTIONS">_ACTIONS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.html#_DIRECT" class="internal-link" title="orionis.console.interactive.state._DIRECT">_DIRECT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.html#_INPUT_LIMIT" class="internal-link" title="orionis.console.interactive.state._INPUT_LIMIT">_INPUT<wbr></wbr>_LIMIT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.html#_ISOLATED" class="internal-link" title="orionis.console.interactive.state._ISOLATED">_ISOLATED</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.interactive.state.html#SCOPES" class="internal-link" title="orionis.console.interactive.state.SCOPES">SCOPES</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div>
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+
+      </div>
+
+      <main class="">
+
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="class"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.console.html" class="internal-link" title="orionis.console">console</a></code><wbr></wbr>.<code><a href="orionis.console.interactive.html" class="internal-link" title="orionis.console.interactive">interactive</a></code><wbr></wbr>.<code><a href="orionis.console.interactive.state.html" class="internal-link" title="orionis.console.interactive.state">state</a></code><wbr></wbr>.<code><a href="orionis.console.interactive.state.Explorer.html" class="internal-link" title="orionis.console.interactive.state.Explorer">Explorer</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          class documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Explorer</span>: <a href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L71" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.console.interactive.state.Explorer">View In Hierarchy</a></p>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Share selection, editing and confirmation state between terminal views.</p>
+<p>Keep the active form separate from the history of completed commands.</p>
+</div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id498">
+
+
+  <tr class="staticmethod">
+
+    <td>Static Method</td>
+    <td><code><a href="#_toggle" class="internal-link" title="orionis.console.interactive.state.Explorer._toggle">_toggle</a></code></td>
+    <td>Cycle an option and keep omitted values distinct from defaults.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#_back" class="internal-link" title="orionis.console.interactive.state.Explorer._back">_back</a></code></td>
+    <td>Return one level or clear the input on interrupt.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#_describe" class="internal-link" title="orionis.console.interactive.state.Explorer._describe">_describe</a></code></td>
+    <td>Build a form for the current signature without invoking its handler.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#_dialog" class="internal-link" title="orionis.console.interactive.state.Explorer._dialog">_dialog</a></code></td>
+    <td>Handle modal selection without leaking keystrokes to the search box.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#_prepare" class="internal-link" title="orionis.console.interactive.state.Explorer._prepare">_prepare</a></code></td>
+    <td>Convert an exact invocation or the selected row into editable fields.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#_recall" class="internal-link" title="orionis.console.interactive.state.Explorer._recall">_recall</a></code></td>
+    <td>Navigate command names without replaying their arguments.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#_request" class="internal-link" title="orionis.console.interactive.state.Explorer._request">_request</a></code></td>
+    <td>Validate form fields and require explicit review when applicable.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#_select" class="internal-link" title="orionis.console.interactive.state.Explorer._select">_select</a></code></td>
+    <td>Move through the catalog, filters, or editable form.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#_selectField" class="internal-link" title="orionis.console.interactive.state.Explorer._selectField">_select<wbr></wbr>Field</a></code></td>
+    <td>Change a form choice or move focus between fields and the run button.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#_shortcut" class="internal-link" title="orionis.console.interactive.state.Explorer._shortcut">_shortcut</a></code></td>
+    <td>Apply a session action with no command dispatch.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#_type" class="internal-link" title="orionis.console.interactive.state.Explorer._type">_type</a></code></td>
+    <td>Edit text at the current caret without evaluating pasted lines.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#command" class="internal-link" title="orionis.console.interactive.state.Explorer.command">command</a></code></td>
+    <td>Separate a full invocation from a free-text catalog query.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#press" class="internal-link" title="orionis.console.interactive.state.Explorer.press">press</a></code></td>
+    <td>Handle a terminal event and return any requested external action.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#refresh" class="internal-link" title="orionis.console.interactive.state.Explorer.refresh">refresh</a></code></td>
+    <td>Update the filtered list and describe only the selected signature.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#reset" class="internal-link" title="orionis.console.interactive.state.Explorer.reset">reset</a></code></td>
+    <td>Discard the editor and its values while retaining the selected row.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#text" class="internal-link" title="orionis.console.interactive.state.Explorer.text">text</a></code></td>
+    <td>Select a label in the current session's interface language.</td>
+  </tr><tr class="classvariable">
+
+    <td>Class Variable</td>
+    <td><code><a href="#catalog" class="internal-link" title="orionis.console.interactive.state.Explorer.catalog">catalog</a></code></td>
+    <td>Resolve visible commands and their argument definitions.</td>
+  </tr><tr class="classvariable">
+
+    <td>Class Variable</td>
+    <td><code><a href="#compact" class="internal-link" title="orionis.console.interactive.state.Explorer.compact">compact</a></code></td>
+    <td>Prefer a single panel even on wide terminals.</td>
+  </tr><tr class="classvariable">
+
+    <td>Class Variable</td>
+    <td><code><a href="#connection" class="internal-link" title="orionis.console.interactive.state.Explorer.connection">connection</a></code></td>
+    <td>Show the default database connection during destructive operations.</td>
+  </tr><tr class="classvariable">
+
+    <td>Class Variable</td>
+    <td><code><a href="#environment" class="internal-link" title="orionis.console.interactive.state.Explorer.environment">environment</a></code></td>
+    <td>Identify the target environment during command review.</td>
+  </tr><tr class="classvariable">
+
+    <td>Class Variable</td>
+    <td><code><a href="#favorites" class="internal-link" title="orionis.console.interactive.state.Explorer.favorites">favorites</a></code></td>
+    <td>Keep pinned signatures in the user's preferred order.</td>
+  </tr><tr class="classvariable">
+
+    <td>Class Variable</td>
+    <td><code><a href="#history" class="internal-link" title="orionis.console.interactive.state.Explorer.history">history</a></code></td>
+    <td>Keep the latest 100 results without arguments or command output.</td>
+  </tr><tr class="classvariable">
+
+    <td>Class Variable</td>
+    <td><code><a href="#project" class="internal-link" title="orionis.console.interactive.state.Explorer.project">project</a></code></td>
+    <td>Display the name of the active project directory.</td>
+  </tr><tr class="classvariable">
+
+    <td>Class Variable</td>
+    <td><code><a href="#scope" class="internal-link" title="orionis.console.interactive.state.Explorer.scope">scope</a></code></td>
+    <td>Select the active origin or favorites filter.</td>
+  </tr><tr class="classvariable">
+
+    <td>Class Variable</td>
+    <td><code><a href="#spanish" class="internal-link" title="orionis.console.interactive.state.Explorer.spanish">spanish</a></code></td>
+    <td>Select Spanish labels only when explicitly requested.</td>
+  </tr><tr class="classvariable">
+
+    <td>Class Variable</td>
+    <td><code><a href="#stale" class="internal-link" title="orionis.console.interactive.state.Explorer.stale">stale</a></code></td>
+    <td>Suggest a reload after a command changes project definitions.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#_loaded" class="internal-link" title="orionis.console.interactive.state.Explorer._loaded">_loaded</a></code></td>
+    <td>Avoid resolving the same argument definitions on every keystroke.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#cursor" class="internal-link" title="orionis.console.interactive.state.Explorer.cursor">cursor</a></code></td>
+    <td>Track the insertion point in the active input.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#edit" class="internal-link" title="orionis.console.interactive.state.Explorer.edit">edit</a></code></td>
+    <td>Route input to the form while a command is being prepared.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#focus" class="internal-link" title="orionis.console.interactive.state.Explorer.focus">focus</a></code></td>
+    <td>Select a field or the run button at the end of the form.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#form" class="internal-link" title="orionis.console.interactive.state.Explorer.form">form</a></code></td>
+    <td>Hold the selected command's editable arguments.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#index" class="internal-link" title="orionis.console.interactive.state.Explorer.index">index</a></code></td>
+    <td>Select a row within the filtered catalog.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#isolated" class="internal-link" title="orionis.console.interactive.state.Explorer.isolated">isolated</a></code></td>
+    <td>Request a new process for the prepared command.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#message" class="internal-link" title="orionis.console.interactive.state.Explorer.message">message</a></code></td>
+    <td>Display the latest validation error or session notice.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#modal" class="internal-link" title="orionis.console.interactive.state.Explorer.modal">modal</a></code></td>
+    <td>Identify the dialog that currently owns keyboard input.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#offset" class="internal-link" title="orionis.console.interactive.state.Explorer.offset">offset</a></code></td>
+    <td>Track the selected history entry, confirmation or help position.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#query" class="internal-link" title="orionis.console.interactive.state.Explorer.query">query</a></code></td>
+    <td>Hold the current search text outside diagnostic representations.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#rows" class="internal-link" title="orionis.console.interactive.state.Explorer.rows">rows</a></code></td>
+    <td>Store the ordered results of the current search.</td>
+  </tr><tr class="instancevariable">
+
+    <td>Instance Variable</td>
+    <td><code><a href="#unavailable" class="internal-link" title="orionis.console.interactive.state.Explorer.unavailable">unavailable</a></code></td>
+    <td>Prevent execution when the selected parser cannot be loaded.</td>
+  </tr><tr class="property">
+
+    <td>Property</td>
+    <td><code><a href="#current" class="internal-link" title="orionis.console.interactive.state.Explorer.current">current</a></code></td>
+    <td>Return the focused input, or None for the run button.</td>
+  </tr><tr class="property">
+
+    <td>Property</td>
+    <td><code><a href="#entry" class="internal-link" title="orionis.console.interactive.state.Explorer.entry">entry</a></code></td>
+    <td>Return the selected catalog item, if any.</td>
+  </tr><tr class="property">
+
+    <td>Property</td>
+    <td><code><a href="#searchText" class="internal-link" title="orionis.console.interactive.state.Explorer.searchText">search<wbr></wbr>Text</a></code></td>
+    <td>Hide arguments while a command line is being entered.</td>
+  </tr><tr class="property">
+
+    <td>Property</td>
+    <td><code><a href="#signature" class="internal-link" title="orionis.console.interactive.state.Explorer.signature">signature</a></code></td>
+    <td>Return the canonical signature of the selected row.</td>
+  </tr>
+</table>
+
+
+
+        </div>
+
+        <div id="child-list">
+          <div class="basestaticmethod">
+
+
+  <a name="orionis.console.interactive.state.Explorer._toggle">
+
+  </a>
+  <a name="_toggle">
+
+  </a>
+  <div class="functionHeader">
+
+    <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_toggle</span><span class="function-signature">(<span class="rst-sig-param">item: <code><a href="orionis.console.interactive.arguments.Field.html" class="internal-link" title="orionis.console.interactive.arguments.Field">Field</a></code>, </span><span class="rst-sig-param">step: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L549">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_toggle" title="orionis.console.interactive.state.Explorer._toggle">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Cycle an option and keep omitted values distinct from defaults.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">item:</span><code><a href="orionis.console.interactive.arguments.Field.html" class="internal-link" title="orionis.console.interactive.arguments.Field">Field</a></code></td><td class="fieldArgDesc">Current checkbox or list of choices.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">step:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Signed number of rows or choices to move.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Update the boolean flag or selected choice.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.state.Explorer._back">
+
+  </a>
+  <a name="_back">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_back</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L469">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_back" title="orionis.console.interactive.state.Explorer._back">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Return one level or clear the input on interrupt.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">key:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Logical key or named session action.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Request exit only at the top level of the explorer.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.state.Explorer._describe">
+
+  </a>
+  <a name="_describe">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_describe</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">tokens: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L285">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_describe" title="orionis.console.interactive.state.Explorer._describe">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Build a form for the current signature without invoking its handler.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">tokens:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Literal command-line values to edit, if supplied.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Replace the form without caching private input.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.state.Explorer._dialog">
+
+  </a>
+  <a name="_dialog">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_dialog</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">step: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L436">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_dialog" title="orionis.console.interactive.state.Explorer._dialog">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Handle modal selection without leaking keystrokes to the search box.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">key:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Logical key or named session action.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">step:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Signed number of rows or choices to move.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Request dispatch on confirmation or continue browsing.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.state.Explorer._prepare">
+
+  </a>
+  <a name="_prepare">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_prepare</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L315">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_prepare" title="orionis.console.interactive.state.Explorer._prepare">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Convert an exact invocation or the selected row into editable fields.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Focus the first field, or report a parsing error.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.state.Explorer._recall">
+
+  </a>
+  <a name="_recall">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_recall</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">step: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L409">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_recall" title="orionis.console.interactive.state.Explorer._recall">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Navigate command names without replaying their arguments.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">key:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Logical key or named session action.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">step:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Signed number of rows or choices to move.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Focus an earlier command with an empty argument list.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.state.Explorer._request">
+
+  </a>
+  <a name="_request">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_request</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L373">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_request" title="orionis.console.interactive.state.Explorer._request">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Validate form fields and require explicit review when applicable.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Request dispatch only when no pending action needs review.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.state.Explorer._select">
+
+  </a>
+  <a name="_select">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_select</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">step: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L494">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_select" title="orionis.console.interactive.state.Explorer._select">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Move through the catalog, filters, or editable form.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">key:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Logical key or named session action.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">step:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Signed number of rows or choices to move.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Move focus or change the selected value.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.state.Explorer._selectField">
+
+  </a>
+  <a name="_selectField">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_selectField</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">step: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L521">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_selectField" title="orionis.console.interactive.state.Explorer._selectField">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Change a form choice or move focus between fields and the run button.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">key:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Navigation key received by the form.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">step:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Signed distance requested by an arrow or page key.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Keep the cursor at the end of the newly focused input.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.state.Explorer._shortcut">
+
+  </a>
+  <a name="_shortcut">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_shortcut</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L624">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_shortcut" title="orionis.console.interactive.state.Explorer._shortcut">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Apply a session action with no command dispatch.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">key:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Logical key or named session action.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Return the lifecycle action or update the active view.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.state.Explorer._type">
+
+  </a>
+  <a name="_type">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_type</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">data: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L570">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_type" title="orionis.console.interactive.state.Explorer._type">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Edit text at the current caret without evaluating pasted lines.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">key:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Logical key or named session action.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">data:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Printable text or a bracketed paste.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Update the caret, text and matching commands.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.state.Explorer.command">
+
+  </a>
+  <a name="command">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">command</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L226">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#command" title="orionis.console.interactive.state.Explorer.command">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Separate a full invocation from a free-text catalog query.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Resolved signature and unparsed argument text.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.state.Explorer.press">
+
+  </a>
+  <a name="press">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">press</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">data: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> = <span class="rst-variable-quote">'</span><span class="rst-variable-string"></span><span class="rst-variable-quote">'</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L659">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#press" title="orionis.console.interactive.state.Explorer.press">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Handle a terminal event and return any requested external action.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">key:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Logical key or session action.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">data:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <em>optional</em></code></td><td class="fieldArgDesc">Printable text from a key or bracketed paste.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Request to run, reload, or exit, otherwise keep editing.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.state.Explorer.refresh">
+
+  </a>
+  <a name="refresh">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">refresh</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">keep: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> = <span class="rst-variable-quote">'</span><span class="rst-variable-string"></span><span class="rst-variable-quote">'</span></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L258">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#refresh" title="orionis.console.interactive.state.Explorer.refresh">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Update the filtered list and describe only the selected signature.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">keep:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Signature to keep selected after filtering the catalog.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Keep the preferred signature when it still matches.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.state.Explorer.reset">
+
+  </a>
+  <a name="reset">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">reset</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L357">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#reset" title="orionis.console.interactive.state.Explorer.reset">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Discard the editor and its values while retaining the selected row.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Restore an empty form and return to the search prompt.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.interactive.state.Explorer.text">
+
+  </a>
+  <a name="text">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">text</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">english: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">spanish: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L172">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#text" title="orionis.console.interactive.state.Explorer.text">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Select a label in the current session's interface language.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">english:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Translations of a console label.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">spanish:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Translations of a console label.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Localized interface text.</td></tr></table></div>
+  </div>
+</div><div class="baseclassvariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.catalog">
+
+  </a>
+  <a name="catalog">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">catalog</span>: <code><a href="orionis.console.interactive.catalog.Catalog.html" class="internal-link" title="orionis.console.interactive.catalog.Catalog">Catalog</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L79">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#catalog" title="orionis.console.interactive.state.Explorer.catalog">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Resolve visible commands and their argument definitions.</p></div>
+
+  </div>
+</div><div class="baseclassvariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.compact">
+
+  </a>
+  <a name="compact">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">compact</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L99">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#compact" title="orionis.console.interactive.state.Explorer.compact">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Prefer a single panel even on wide terminals.</p></div>
+
+  </div>
+</div><div class="baseclassvariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.connection">
+
+  </a>
+  <a name="connection">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">connection</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L91">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#connection" title="orionis.console.interactive.state.Explorer.connection">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Show the default database connection during destructive operations.</p></div>
+
+  </div>
+</div><div class="baseclassvariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.environment">
+
+  </a>
+  <a name="environment">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">environment</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L87">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#environment" title="orionis.console.interactive.state.Explorer.environment">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Identify the target environment during command review.</p></div>
+
+  </div>
+</div><div class="baseclassvariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.favorites">
+
+  </a>
+  <a name="favorites">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">favorites</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L103">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#favorites" title="orionis.console.interactive.state.Explorer.favorites">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Keep pinned signatures in the user's preferred order.</p></div>
+
+  </div>
+</div><div class="baseclassvariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.history">
+
+  </a>
+  <a name="history">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">history</span>: <code><a href="https://docs.python.org/3/library/collections.html#collections.deque" class="intersphinx-link">deque</a>[<wbr></wbr><a href="orionis.console.interactive.state.Record.html" class="internal-link" title="orionis.console.interactive.state.Record">Record</a>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L107">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#history" title="orionis.console.interactive.state.Explorer.history">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Keep the latest 100 results without arguments or command output.</p></div>
+
+  </div>
+</div><div class="baseclassvariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.project">
+
+  </a>
+  <a name="project">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">project</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L83">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#project" title="orionis.console.interactive.state.Explorer.project">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Display the name of the active project directory.</p></div>
+
+  </div>
+</div><div class="baseclassvariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.scope">
+
+  </a>
+  <a name="scope">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">scope</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L111">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#scope" title="orionis.console.interactive.state.Explorer.scope">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Select the active origin or favorites filter.</p></div>
+
+  </div>
+</div><div class="baseclassvariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.spanish">
+
+  </a>
+  <a name="spanish">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">spanish</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L95">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#spanish" title="orionis.console.interactive.state.Explorer.spanish">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Select Spanish labels only when explicitly requested.</p></div>
+
+  </div>
+</div><div class="baseclassvariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.stale">
+
+  </a>
+  <a name="stale">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">stale</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L159">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#stale" title="orionis.console.interactive.state.Explorer.stale">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Suggest a reload after a command changes project definitions.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer._loaded">
+
+  </a>
+  <a name="_loaded">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_loaded</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L167">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_loaded" title="orionis.console.interactive.state.Explorer._loaded">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Avoid resolving the same argument definitions on every keystroke.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.cursor">
+
+  </a>
+  <a name="cursor">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">cursor</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L139">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#cursor" title="orionis.console.interactive.state.Explorer.cursor">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Track the insertion point in the active input.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.edit">
+
+  </a>
+  <a name="edit">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">edit</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L127">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#edit" title="orionis.console.interactive.state.Explorer.edit">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Route input to the form while a command is being prepared.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.focus">
+
+  </a>
+  <a name="focus">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">focus</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L135">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#focus" title="orionis.console.interactive.state.Explorer.focus">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Select a field or the run button at the end of the form.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.form">
+
+  </a>
+  <a name="form">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">form</span>: <code><a href="orionis.console.interactive.arguments.Form.html" class="internal-link" title="orionis.console.interactive.arguments.Form">Form</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L131">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#form" title="orionis.console.interactive.state.Explorer.form">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Hold the selected command's editable arguments.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.index">
+
+  </a>
+  <a name="index">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">index</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L123">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#index" title="orionis.console.interactive.state.Explorer.index">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Select a row within the filtered catalog.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.isolated">
+
+  </a>
+  <a name="isolated">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">isolated</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L143">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#isolated" title="orionis.console.interactive.state.Explorer.isolated">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Request a new process for the prepared command.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.message">
+
+  </a>
+  <a name="message">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">message</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L155">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#message" title="orionis.console.interactive.state.Explorer.message">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Display the latest validation error or session notice.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.modal">
+
+  </a>
+  <a name="modal">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">modal</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L147">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#modal" title="orionis.console.interactive.state.Explorer.modal">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Identify the dialog that currently owns keyboard input.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.offset">
+
+  </a>
+  <a name="offset">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">offset</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L151">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#offset" title="orionis.console.interactive.state.Explorer.offset">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Track the selected history entry, confirmation or help position.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.query">
+
+  </a>
+  <a name="query">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">query</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L115">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#query" title="orionis.console.interactive.state.Explorer.query">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Hold the current search text outside diagnostic representations.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.rows">
+
+  </a>
+  <a name="rows">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">rows</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="orionis.console.interactive.catalog.Entry.html" class="internal-link" title="orionis.console.interactive.catalog.Entry">Entry</a>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L119">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#rows" title="orionis.console.interactive.state.Explorer.rows">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Store the ordered results of the current search.</p></div>
+
+  </div>
+</div><div class="baseinstancevariable">
+
+
+  <a name="orionis.console.interactive.state.Explorer.unavailable">
+
+  </a>
+  <a name="unavailable">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">unavailable</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L163">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#unavailable" title="orionis.console.interactive.state.Explorer.unavailable">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Prevent execution when the selected parser cannot be loaded.</p></div>
+
+  </div>
+</div><div class="baseproperty">
+
+
+  <a name="orionis.console.interactive.state.Explorer.current">
+
+  </a>
+  <a name="current">
+
+  </a>
+  <div class="functionHeader">
+    <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#property" class="intersphinx-link">property</a><br /></span></div>
+    <span class="py-defname">current</span>: <code><a href="orionis.console.interactive.arguments.Field.html" class="internal-link" title="orionis.console.interactive.arguments.Field">Field</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L212">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#current" title="orionis.console.interactive.state.Explorer.current">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Return the focused input, or None for the run button.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.console.interactive.arguments.Field.html" class="internal-link" title="orionis.console.interactive.arguments.Field">Field</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Editable field at the cursor, if present.</td></tr></table></div>
+
+  </div>
+</div><div class="baseproperty">
+
+
+  <a name="orionis.console.interactive.state.Explorer.entry">
+
+  </a>
+  <a name="entry">
+
+  </a>
+  <div class="functionHeader">
+    <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#property" class="intersphinx-link">property</a><br /></span></div>
+    <span class="py-defname">entry</span>: <code><a href="orionis.console.interactive.catalog.Entry.html" class="internal-link" title="orionis.console.interactive.catalog.Entry">Entry</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L188">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#entry" title="orionis.console.interactive.state.Explorer.entry">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Return the selected catalog item, if any.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.console.interactive.catalog.Entry.html" class="internal-link" title="orionis.console.interactive.catalog.Entry">Entry</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Command selected in the filtered catalog, when available.</td></tr></table></div>
+
+  </div>
+</div><div class="baseproperty">
+
+
+  <a name="orionis.console.interactive.state.Explorer.searchText">
+
+  </a>
+  <a name="searchText">
+
+  </a>
+  <div class="functionHeader">
+    <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#property" class="intersphinx-link">property</a><br /></span></div>
+    <span class="py-defname">searchText</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L243">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#searchText" title="orionis.console.interactive.state.Explorer.searchText">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Hide arguments while a command line is being entered.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Search text with any argument tail hidden.</td></tr></table></div>
+
+  </div>
+</div><div class="baseproperty">
+
+
+  <a name="orionis.console.interactive.state.Explorer.signature">
+
+  </a>
+  <a name="signature">
+
+  </a>
+  <div class="functionHeader">
+    <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#property" class="intersphinx-link">property</a><br /></span></div>
+    <span class="py-defname">signature</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/interactive/state.py#L200">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#signature" title="orionis.console.interactive.state.Explorer.signature">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Return the canonical signature of the selected row.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Command name or an empty string for an empty selection.</td></tr></table></div>
+
+  </div>
+</div>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-27 22:39:35.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

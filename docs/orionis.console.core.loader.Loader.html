@@ -324,6 +324,26 @@
 
 
 
+            <div class="itemName"><code><a href="#__register" class="internal-link" title="orionis.console.core.loader.Loader.__register">__register</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__registerClass" class="internal-link" title="orionis.console.core.loader.Loader.__registerClass">__register<wbr></wbr>Class</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#_commandLabels" class="internal-link" title="orionis.console.core.loader.Loader._commandLabels">_command<wbr></wbr>Labels</a></code>
             </div>
 
@@ -345,6 +365,16 @@
 
 
             <div class="itemName"><code><a href="#all" class="internal-link" title="orionis.console.core.loader.Loader.all">all</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#commandOrigin" class="internal-link" title="orionis.console.core.loader.Loader.commandOrigin">command<wbr></wbr>Origin</a></code>
             </div>
 
 
@@ -495,7 +525,7 @@
 
 
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId4707">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId4718">
 
                 </input>
 
@@ -685,6 +715,26 @@
 
 
 
+            <div class="itemName"><code><a href="#__register" class="internal-link" title="orionis.console.core.loader.Loader.__register">__register</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__registerClass" class="internal-link" title="orionis.console.core.loader.Loader.__registerClass">__register<wbr></wbr>Class</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#_commandLabels" class="internal-link" title="orionis.console.core.loader.Loader._commandLabels">_command<wbr></wbr>Labels</a></code>
             </div>
 
@@ -706,6 +756,16 @@
 
 
             <div class="itemName"><code><a href="#all" class="internal-link" title="orionis.console.core.loader.Loader.all">all</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#commandOrigin" class="internal-link" title="orionis.console.core.loader.Loader.commandOrigin">command<wbr></wbr>Origin</a></code>
             </div>
 
 
@@ -893,6 +953,16 @@
 
 
 
+            <div class="itemName"><code><a href="orionis.console.core.loader.html#_LOADER_PATH" class="internal-link" title="orionis.console.core.loader._LOADER_PATH">_LOADER<wbr></wbr>_PATH</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="orionis.console.core.loader.html#_MISSING_TYPE" class="internal-link" title="orionis.console.core.loader._MISSING_TYPE">_MISSING<wbr></wbr>_TYPE</a></code>
             </div>
 
@@ -956,11 +1026,13 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Loader</span>(<a href="orionis.console.core.contracts.loader.ILoader.html" class="internal-link" title="orionis.console.core.contracts.loader.ILoader">ILoader</a>): <a href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L79" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.console.core.loader.Loader.__init__">Loader(app)</a></code></p><p><a href="classIndex.html#orionis.console.core.loader.Loader">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Loader</span>(<a href="orionis.console.core.contracts.loader.ILoader.html" class="internal-link" title="orionis.console.core.contracts.loader.ILoader">ILoader</a>): <a href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L94" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.console.core.loader.Loader.__init__">Loader(app)</a></code></p><p><a href="classIndex.html#orionis.console.core.loader.Loader">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
-          <div><p>Discover command classes and prepare their runtime registrations.</p></div>
+          <div><p>Discover command classes and prepare their runtime registrations.</p>
+<p>Load argument metadata separately from executable handlers.</p>
+</div>
         </div>
 
         <div id="split-tables">
@@ -1049,6 +1121,16 @@
     <td>Load command metadata from cache or discover commands.</td>
   </tr><tr class="method">
 
+    <td>Method</td>
+    <td><code><a href="#__register" class="internal-link" title="orionis.console.core.loader.Loader.__register">__register</a></code></td>
+    <td>Record the winning command and any registration it replaced.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#__registerClass" class="internal-link" title="orionis.console.core.loader.Loader.__registerClass">__register<wbr></wbr>Class</a></code></td>
+    <td>Register a discovered class with a path relative to its own package.</td>
+  </tr><tr class="method">
+
     <td>Async Method</td>
     <td><code><a href="#_commandLabels" class="internal-link" title="orionis.console.core.loader.Loader._commandLabels">_command<wbr></wbr>Labels</a></code></td>
     <td>Read command labels without resolving handlers or argument types.</td>
@@ -1064,6 +1146,11 @@
     <td>Return all loaded commands.</td>
   </tr><tr class="method">
 
+    <td>Method</td>
+    <td><code><a href="#commandOrigin" class="internal-link" title="orionis.console.core.loader.Loader.commandOrigin">command<wbr></wbr>Origin</a></code></td>
+    <td>Read the effective registration behind an already loaded label.</td>
+  </tr><tr class="method">
+
     <td>Async Method</td>
     <td><code><a href="#get" class="internal-link" title="orionis.console.core.loader.Loader.get">get</a></code></td>
     <td>Retrieve a command instance by its signature.</td>
@@ -1076,17 +1163,17 @@
 
     <td>Instance Variable</td>
     <td><code><a href="#__all_loaded" class="internal-link" title="orionis.console.core.loader.Loader.__all_loaded">__all<wbr></wbr>_loaded</a></code></td>
-    <td>All loaded flag used by <tt class="rst-docutils rst-literal">Loader</tt>.</td>
+    <td>Track whether all command handlers have been loaded.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
     <td><code><a href="#__app" class="internal-link" title="orionis.console.core.loader.Loader.__app">__app</a></code></td>
-    <td>The application instance providing configuration and paths.</td>
+    <td>Read configuration and paths from the current application.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
     <td><code><a href="#__commands" class="internal-link" title="orionis.console.core.loader.Loader.__commands">__commands</a></code></td>
-    <td>Discovered console commands indexed by their command signature.</td>
+    <td>Index discovered commands by signature.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
@@ -1096,22 +1183,22 @@
 
     <td>Instance Variable</td>
     <td><code><a href="#__imported_modules" class="internal-link" title="orionis.console.core.loader.Loader.__imported_modules">__imported<wbr></wbr>_modules</a></code></td>
-    <td>Modules already imported during command discovery.</td>
+    <td>Track modules already imported during discovery.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
     <td><code><a href="#__metadata" class="internal-link" title="orionis.console.core.loader.Loader.__metadata">__metadata</a></code></td>
-    <td>Compiled metadata used to describe and invoke the registered operation.</td>
+    <td>Store compiled registration metadata.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
     <td><code><a href="#__metadata_loaded" class="internal-link" title="orionis.console.core.loader.Loader.__metadata_loaded">__metadata<wbr></wbr>_loaded</a></code></td>
-    <td>Metadata loaded flag used by <tt class="rst-docutils rst-literal">Loader</tt>.</td>
+    <td>Track whether command metadata has been loaded.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
     <td><code><a href="#__persistence" class="internal-link" title="orionis.console.core.loader.Loader.__persistence">__persistence</a></code></td>
-    <td>Persistence produced by <tt class="rst-docutils rst-literal">self.__getCachePersistence</tt>.</td>
+    <td>Keep the configured metadata cache.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
@@ -1138,7 +1225,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__argFromDict</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">d: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></span>) -&gt; <code>Argument</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L654">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L775">
 
       (source)
     </a>
@@ -1169,7 +1256,7 @@ properties.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><t
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__argToDict</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">arg: <code>Argument</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L607">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L728">
 
       (source)
     </a>
@@ -1199,7 +1286,7 @@ properties into a dictionary suitable for caching or transport.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__buildArgumentParser</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">arguments: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>]</code>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">description: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser" class="intersphinx-link">argparse.ArgumentParser</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L696">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L817">
 
       (source)
     </a>
@@ -1230,7 +1317,7 @@ if no arguments are present.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__buildCommand</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">meta: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></span>) -&gt; <code>Command</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L745">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L866">
 
       (source)
     </a>
@@ -1256,8 +1343,8 @@ if no arguments are present.</td></tr></table></div>
   <div class="functionHeader">
 
 
-    <span class="py-keyword">def</span>&#160;<span class="py-defname">__getArguments</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">obj: <code><a href="orionis.console.base.contracts.command.IBaseCommand.html" class="internal-link" title="orionis.console.base.contracts.command.IBaseCommand">IBaseCommand</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L560">
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">__getArguments</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">obj: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="orionis.console.base.contracts.command.IBaseCommand.html" class="internal-link" title="orionis.console.base.contracts.command.IBaseCommand">IBaseCommand</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L681">
 
       (source)
     </a>
@@ -1269,7 +1356,7 @@ if no arguments are present.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Retrieve and validate Argument inputs for a command class.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">obj:</span><code><a href="orionis.console.base.contracts.command.IBaseCommand.html" class="internal-link">orionis.console.base.contracts.command.IBaseCommand</a></code></td><td class="fieldArgDesc">Command class instance to validate.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">List of Argument instances as dictionaries. Returns an empty list
+    <div><p>Retrieve and validate Argument inputs for a command class.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">obj:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.console.base.contracts.command.IBaseCommand.html" class="internal-link">orionis.console.base.contracts.command.IBaseCommand</a>]</code></td><td class="fieldArgDesc">Command class to validate.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">List of Argument instances as dictionaries. Returns an empty list
 if no inputs are present.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If the 'inputs' method does not return a list or contains non-
 Argument instances.</td></tr></table></div>
   </div>
@@ -1285,8 +1372,8 @@ Argument instances.</td></tr></table></div>
   <div class="functionHeader">
 
 
-    <span class="py-keyword">def</span>&#160;<span class="py-defname">__getCachePersistence</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code>IFileBasedCache | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L118">
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">__getCachePersistence</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code>FileBasedCache | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L155">
 
       (source)
     </a>
@@ -1313,8 +1400,8 @@ configuration is available.</td></tr></table></div>
   <div class="functionHeader">
 
 
-    <span class="py-keyword">def</span>&#160;<span class="py-defname">__getDescription</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">obj: <code><a href="orionis.console.base.contracts.command.IBaseCommand.html" class="internal-link" title="orionis.console.base.contracts.command.IBaseCommand">IBaseCommand</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L511">
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">__getDescription</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">obj: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="orionis.console.base.contracts.command.IBaseCommand.html" class="internal-link" title="orionis.console.base.contracts.command.IBaseCommand">IBaseCommand</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L632">
 
       (source)
     </a>
@@ -1330,7 +1417,7 @@ configuration is available.</td></tr></table></div>
 <p>Ensure the command class has a non-empty string 'description' attribute.
 If missing, set a default description. Raise an error if the attribute
 is not a string or is empty.</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">obj:</span><code><a href="orionis.console.base.contracts.command.IBaseCommand.html" class="internal-link">orionis.console.base.contracts.command.IBaseCommand</a></code></td><td class="fieldArgDesc">Command class instance to validate.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">The validated and stripped description string.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the 'description' attribute is empty.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If the 'description' attribute is not a string.</td></tr></table></div>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">obj:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.console.base.contracts.command.IBaseCommand.html" class="internal-link">orionis.console.base.contracts.command.IBaseCommand</a>]</code></td><td class="fieldArgDesc">Command class to validate.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">The validated and stripped description string.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the 'description' attribute is empty.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If the 'description' attribute is not a string.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1344,8 +1431,8 @@ is not a string or is empty.</p>
   <div class="functionHeader">
 
 
-    <span class="py-keyword">def</span>&#160;<span class="py-defname">__getSignature</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">obj: <code><a href="orionis.console.base.contracts.command.IBaseCommand.html" class="internal-link" title="orionis.console.base.contracts.command.IBaseCommand">IBaseCommand</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L418">
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">__getSignature</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">obj: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="orionis.console.base.contracts.command.IBaseCommand.html" class="internal-link" title="orionis.console.base.contracts.command.IBaseCommand">IBaseCommand</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L539">
 
       (source)
     </a>
@@ -1357,7 +1444,7 @@ is not a string or is empty.</p>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Validate and return the 'signature' attribute of a command class.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">obj:</span><code><a href="orionis.console.base.contracts.command.IBaseCommand.html" class="internal-link">orionis.console.base.contracts.command.IBaseCommand</a></code></td><td class="fieldArgDesc">Command class instance to validate.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">The validated signature string.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the class lacks a 'signature' attribute, if the signature is empty,
+    <div><p>Validate and return the 'signature' attribute of a command class.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">obj:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.console.base.contracts.command.IBaseCommand.html" class="internal-link">orionis.console.base.contracts.command.IBaseCommand</a>]</code></td><td class="fieldArgDesc">Command class to validate.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">The validated signature string.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the class lacks a 'signature' attribute, if the signature is empty,
 or if the signature does not match the required pattern.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If the 'signature' attribute is not a string.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
@@ -1372,8 +1459,8 @@ or if the signature does not match the required pattern.</td></tr><tr><td class=
   <div class="functionHeader">
 
 
-    <span class="py-keyword">def</span>&#160;<span class="py-defname">__getTimestamps</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">obj: <code><a href="orionis.console.base.contracts.command.IBaseCommand.html" class="internal-link" title="orionis.console.base.contracts.command.IBaseCommand">IBaseCommand</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L475">
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">__getTimestamps</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">obj: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="orionis.console.base.contracts.command.IBaseCommand.html" class="internal-link" title="orionis.console.base.contracts.command.IBaseCommand">IBaseCommand</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L596">
 
       (source)
     </a>
@@ -1385,7 +1472,7 @@ or if the signature does not match the required pattern.</td></tr><tr><td class=
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Retrieve the 'timestamps' attribute from a command class.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">obj:</span><code><a href="orionis.console.base.contracts.command.IBaseCommand.html" class="internal-link">orionis.console.base.contracts.command.IBaseCommand</a></code></td><td class="fieldArgDesc">Command class instance to inspect.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True if the 'timestamps' attribute exists and is a boolean, otherwise
+    <div><p>Retrieve the 'timestamps' attribute from a command class.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">obj:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.console.base.contracts.command.IBaseCommand.html" class="internal-link">orionis.console.base.contracts.command.IBaseCommand</a>]</code></td><td class="fieldArgDesc">Command class to inspect.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True if the 'timestamps' attribute exists and is a boolean, otherwise
 False.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If the 'timestamps' attribute exists but is not a boolean.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
@@ -1400,8 +1487,8 @@ False.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td cla
   <div class="functionHeader">
 
 
-    <span class="py-keyword">def</span>&#160;<span class="py-defname">__importFluentCommandRoutes</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L346">
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">__importFluentCommandRoutes</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="orionis.console.fluent.contracts.command.ICommand.html" class="internal-link" title="orionis.console.fluent.contracts.command.ICommand">ICommand</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L457">
 
       (source)
     </a>
@@ -1417,7 +1504,7 @@ False.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td cla
 <p>Load and import all route modules defined in the application's console
 routing configuration. Convert file paths to module names and import
 them to register fluent commands.</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Imports route modules without returning a value.</td></tr></table></div>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<a href="orionis.console.fluent.contracts.command.ICommand.html" class="internal-link" title="orionis.console.fluent.contracts.command.ICommand">ICommand</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Commands registered during each import and their route paths.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1432,7 +1519,7 @@ them to register fluent commands.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">app: <code>IApplication</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L82">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L101">
 
       (source)
     </a>
@@ -1459,7 +1546,7 @@ them to register fluent commands.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__load</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L813">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L934">
 
       (source)
     </a>
@@ -1487,7 +1574,7 @@ return a value.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__loadCoreCommands</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L274">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L403">
 
       (source)
     </a>
@@ -1518,7 +1605,7 @@ registry.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__loadCustomCommands</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L303">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L423">
 
       (source)
     </a>
@@ -1549,7 +1636,7 @@ validate command structure before registration.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__loadFluentCommands</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L382">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L498">
 
       (source)
     </a>
@@ -1579,7 +1666,7 @@ their structure and metadata before adding them to the internal registry.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__loadMetadata</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L781">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L902">
 
       (source)
     </a>
@@ -1599,6 +1686,60 @@ metadata exists, discovers all command types and optionally saves to cache.</p>
 </div><div class="basemethod">
 
 
+  <a name="orionis.console.core.loader.Loader.__register">
+
+  </a>
+  <a name="__register">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">__register</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">metadata: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">origin: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">source: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L333">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#__register" title="orionis.console.core.loader.Loader.__register">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Record the winning command and any registration it replaced.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">metadata:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Serializable handler and argument information.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">origin:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Discovery stage that provided the command.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">source:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Relative path of the registration when known.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Retain only provenance for earlier definitions.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.console.core.loader.Loader.__registerClass">
+
+  </a>
+  <a name="__registerClass">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">__registerClass</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">obj: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>BaseCommand]</code>, </span><span class="rst-sig-param">origin: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">root: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L365">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#__registerClass" title="orionis.console.core.loader.Loader.__registerClass">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Register a discovered class with a path relative to its own package.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">obj:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.console.base.BaseCommand.html" class="internal-link" title="orionis.console.base.BaseCommand">BaseCommand</a>]</code></td><td class="fieldArgDesc">Command class defined by the discovered module.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">origin:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Framework or application class registration.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">root:</span><code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">pathlib.Path</a></code></td><td class="fieldArgDesc">Directory containing the framework or application package.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Keep the source empty for modules outside the expected root.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
   <a name="orionis.console.core.loader.Loader._commandLabels">
 
   </a>
@@ -1609,7 +1750,7 @@ metadata exists, discovers all command types and optionally saves to cache.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_commandLabels</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" class="intersphinx-link">Iterable</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L172">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L209">
 
       (source)
     </a>
@@ -1636,7 +1777,7 @@ metadata exists, discovers all command types and optionally saves to cache.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">addFluentCommand</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">handler: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>]</code></span>) -&gt; <code><a href="orionis.console.fluent.contracts.command.ICommand.html" class="internal-link" title="orionis.console.fluent.contracts.command.ICommand">ICommand</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L216">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L272">
 
       (source)
     </a>
@@ -1667,7 +1808,7 @@ types and conventions. Return the created ICommand instance.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">all</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr>Command]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L186">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L242">
 
       (source)
     </a>
@@ -1684,6 +1825,34 @@ types and conventions. Return the created ICommand instance.</p>
 </div><div class="basemethod">
 
 
+  <a name="orionis.console.core.loader.Loader.commandOrigin">
+
+  </a>
+  <a name="commandOrigin">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">commandOrigin</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L224">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#commandOrigin" title="orionis.console.core.loader.Loader.commandOrigin">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Read the effective registration behind an already loaded label.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">signature:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Exact signature in the command catalogue.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Registration kind and relative source path. Older metadata may
+supply neither value.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
   <a name="orionis.console.core.loader.Loader.get">
 
   </a>
@@ -1694,7 +1863,7 @@ types and conventions. Return the created ICommand instance.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">get</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code>Command | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L154">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L191">
 
       (source)
     </a>
@@ -1721,7 +1890,7 @@ types and conventions. Return the created ICommand instance.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">load</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L199">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L255">
 
       (source)
     </a>
@@ -1753,7 +1922,7 @@ return a value.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">__all_loaded</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L107">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L136">
 
       (source)
     </a>
@@ -1765,7 +1934,7 @@ return a value.</td></tr></table></div>
   </div>
   <div class="functionBody">
 
-    <div><p>All loaded flag used by <tt class="rst-docutils rst-literal">Loader</tt>.</p></div>
+    <div><p>Track whether all command handlers have been loaded.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -1780,7 +1949,7 @@ return a value.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">__app</span>: <code>IApplication</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L105">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L132">
 
       (source)
     </a>
@@ -1792,7 +1961,7 @@ return a value.</td></tr></table></div>
   </div>
   <div class="functionBody">
 
-    <div><p>The application instance providing configuration and paths.</p></div>
+    <div><p>Read configuration and paths from the current application.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -1807,7 +1976,7 @@ return a value.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">__commands</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr>Command]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L99">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L120">
 
       (source)
     </a>
@@ -1819,7 +1988,7 @@ return a value.</td></tr></table></div>
   </div>
   <div class="functionBody">
 
-    <div><p>Discovered console commands indexed by their command signature.</p></div>
+    <div><p>Index discovered commands by signature.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -1834,7 +2003,7 @@ return a value.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">__fluent_commands</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="orionis.console.fluent.contracts.command.ICommand.html" class="internal-link" title="orionis.console.fluent.contracts.command.ICommand">ICommand</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L97">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L116">
 
       (source)
     </a>
@@ -1861,7 +2030,7 @@ return a value.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">__imported_modules</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L103">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L128">
 
       (source)
     </a>
@@ -1873,7 +2042,7 @@ return a value.</td></tr></table></div>
   </div>
   <div class="functionBody">
 
-    <div><p>Modules already imported during command discovery.</p></div>
+    <div><p>Track modules already imported during discovery.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -1888,7 +2057,7 @@ return a value.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">__metadata</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L101">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L124">
 
       (source)
     </a>
@@ -1900,7 +2069,7 @@ return a value.</td></tr></table></div>
   </div>
   <div class="functionBody">
 
-    <div><p>Compiled metadata used to describe and invoke the registered operation.</p></div>
+    <div><p>Store compiled registration metadata.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -1915,7 +2084,7 @@ return a value.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">__metadata_loaded</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L109">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L140">
 
       (source)
     </a>
@@ -1927,7 +2096,7 @@ return a value.</td></tr></table></div>
   </div>
   <div class="functionBody">
 
-    <div><p>Metadata loaded flag used by <tt class="rst-docutils rst-literal">Loader</tt>.</p></div>
+    <div><p>Track whether command metadata has been loaded.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -1941,8 +2110,8 @@ return a value.</td></tr></table></div>
   </a>
   <div class="functionHeader">
 
-    <span class="py-defname">__persistence</span>: <code>IFileBasedCache | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L115">
+    <span class="py-defname">__persistence</span>: <code>FileBasedCache | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L150">
 
       (source)
     </a>
@@ -1954,7 +2123,7 @@ return a value.</td></tr></table></div>
   </div>
   <div class="functionBody">
 
-    <div><p>Persistence produced by <tt class="rst-docutils rst-literal">self.__getCachePersistence</tt>.</p></div>
+    <div><p>Keep the configured metadata cache.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -1969,7 +2138,7 @@ return a value.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">__use_cache</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/console/core/loader.py#L113">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/console/core/loader.py#L146">
 
       (source)
     </a>
@@ -1995,7 +2164,7 @@ return a value.</td></tr></table></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-27 15:13:41.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-27 22:39:35.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

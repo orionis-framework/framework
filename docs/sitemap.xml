@@ -1420,6 +1420,60 @@
     <loc>https://api.orionis-framework.com/orionis.console.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.__main__.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.arguments.Field.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.arguments.Form.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.arguments.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.catalog.Catalog.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.catalog.Entry.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.catalog.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.launcher.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.policy.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.runner.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.session.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.state.Explorer.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.state.Record.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.state.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.terminal.Terminal.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.terminal.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.interactive.view.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.console.kernel.KernelCLI.html</loc>
   </url>
   <url>

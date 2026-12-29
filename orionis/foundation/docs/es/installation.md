@@ -66,7 +66,9 @@ Configura el servicio correspondiente y aprovisiona sus recursos de base de dato
 
 ## Preparar la configuración local
 
-Consulta el `.env.reference` del proyecto generado para conocer los ajustes opcionales. Algunas plantillas antiguas incluyen `.env.example` o `env.example` en su lugar. Las asignaciones cargadas de `.env` prevalecen sobre los valores del proceso que tengan la misma clave. Mantén privados el archivo y la clave generada. Conserva una clave estable para los workers que leen los mismos datos cifrados y coordina su reemplazo con los consumidores de datos existentes. [Referencia de entorno del checkout](../../../../.env.reference) · [Precedencia del entorno](../../../environment/docs/es/operations-and-reference.md) · [Configuración de la clave](../../../encrypter/docs/es/README.md)
+Consulta todas las opciones de Orionis en el archivo `.env.reference` del framework. Copia solo los ajustes de aplicación que necesites al `.env` privado de tu proyecto y deja comentada la sección de procesos y workers.
+
+Las asignaciones cargadas de `.env` prevalecen sobre los valores del proceso que tengan la misma clave. Mantén privados el archivo y la clave generada. Conserva una clave estable para los workers que leen los mismos datos cifrados y coordina su reemplazo con los consumidores de datos existentes. [Referencia de entorno del checkout](../../../../.env.reference) · [Precedencia del entorno](../../../environment/docs/es/operations-and-reference.md) · [Configuración de la clave](../../../encrypter/docs/es/README.md)
 
 | Síntoma | Comprobación |
 | --- | --- |

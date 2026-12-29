@@ -1,4 +1,4 @@
-# Orionis Queues
+# orionis.queues
 
 > `orionis.queues` submits explicit job data to sync, SQL or Redis drivers.
 > A connection selects storage; a queue is a named channel within it.
@@ -92,10 +92,18 @@ tuple of such delays and stores a tuple. Await checks `timeout < retry_after`.
   status polling, batches, `afterCommit`, custom driver registration, or APIs
   from other queue frameworks. Do not use private driver scripts or metadata.
 
-## Documentation map
+## English guides
 
+- [Overview](en/README.md)
 - [Jobs and dispatch](en/jobs-and-dispatch.md): field types, discovery, serialization, DI and pending cancellation.
 - [Drivers and configuration](en/drivers-and-configuration.md): environment keys, defaults, namespace isolation, transactions and cleanup.
 - [Workers and failures](en/workers-and-failures.md): lease ownership, retry eligibility, cooperative timeouts and Reactor commands.
 - [API reference](en/api-reference.md): public entry points, contract modules, message types, returns and exception hierarchy.
-- [Manual en español](es/README.md): equivalent guides in Spanish.
+
+## Español
+
+- [Índice en español](es/README.md)
+- [Escribir y enviar jobs](es/jobs-and-dispatch.md)
+- [Elegir y configurar un backend](es/drivers-and-configuration.md)
+- [Workers, reintentos y fallos](es/workers-and-failures.md)
+- [Referencia de API de colas](es/api-reference.md)

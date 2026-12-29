@@ -1,107 +1,132 @@
 # Working on an Orionis application
 
-## Establish context before editing
+## Identify the installed API
 
-1. Follow the project's instructions. Start with the affected registration
-   and test. Use a focused `--find` query from [the source map](INDEX.md)
-   if needed. Its header identifies the installed release and package root.
-   Check only the Orionis entry of the manifest or lockfile when comparing
-   versions. Use the matching source for signatures and examples.
-2. Trace the feature from its registered entry point through the affected
-   configuration, services and tests. Check whether it runs in an HTTP request,
-   a command, a scheduler, a worker or another runtime. Read only the component
-   guides on that path. For injected request bodies, see
-   [Requests and validation](../http/docs/en/requests-and-validation.md) and
-   [Validation and errors](../schemas/docs/en/validation-and-errors.md).
-   For page actions declared through `withRouting(inertia=...)`, see the
-   [Inertia guide](../inertia/docs/en/README.md).
-   For transactional model writes, see [Querying](../orm/docs/en/querying.md)
-   and [Transactions](../database/docs/en/transactions.md).
-3. Check the documented signature, whether to await it, its return and error
-   behavior, and the scope or configuration it requires. Use the project's
-   established public imports and patterns where they agree with the selected
-   release. State any unresolved mismatch rather than inventing an API.
+Start at the application's root. Follow its instructions, dependency lock and
+existing tests. With a prepared uv environment, choose one language per lookup.
+
+```sh
+uv run --no-sync python -I -B -m orionis.guidelines --find withRouting --module foundation --lang en
+uv run --no-sync python -I -B -m orionis.guidelines --find withRouting --module foundation --lang es
+```
+
+Check the version and package path in the header against the project's Orionis
+dependency. `-I` excludes the working directory and `PYTHONPATH` from this
+lookup. For a framework checkout follow [Core](CORE.md). If the reader or a
+flag is missing, inspect the installed package or the exact release's source.
+Avoid upgrading a dependency just to read its documentation.
+
+1. Find the project's registration, the active configuration and a nearby test.
+   Identify which runtime executes the code, such as HTTP, console or a worker.
+2. Use [the source map](INDEX.md) for the relevant module. Check the public
+   import, its implementation and any facade stub under `support/facades/`.
+   Verify arguments, return type, when to await, exceptions and required scope.
+3. Treat examples as conditional on their imports and setup. A search miss
+   can mean a different spelling, language or release. Check the export and
+   implementation before proposing a name. If evidence conflicts, report the
+   version, files and unresolved behavior. Avoid guessing a familiar API from
+   another framework.
 
 ## Bootstrap and configuration
 
-Read the application's `bootstrap/app.py` to find its registered route files,
-providers, middleware and scheduler. Extend the registrations used by that
-application. For example, a worker skeleton registers console routes, while a
-web application may register both API and browser routes. Use `app.path(...)`
-when a component needs an application directory that bootstrap can override.
-Use checked-in config and fixtures to understand the application's defaults.
-Verify driver, route and provider availability in the project. See
-[Application lifecycle](../foundation/docs/en/application-lifecycle.md) and
-[Configuration](../foundation/docs/en/configuration.md).
+Inspect `bootstrap/app.py` or the project's actual entry point. Check its
+providers, middleware, drivers and scheduler. Extend the existing
+`withRouting()` call before `create()`. A new call replaces earlier route
+registrations. After creation, `app.routingPaths()` reports configured routes
+and `app.path("config")` resolves the config directory. See
+[Application lifecycle](../foundation/docs/en/application-lifecycle.md)
+and [Configuration](../foundation/docs/en/configuration.md).
 
-Use the application's typed configuration for service options. The stock
-`config/app.py` resolves the IANA timezone into `app.timezone`. In booted
-application code, `from orionis.support.facades import DateTime` and
-`DateTime.now()` use that zone. Preserve offsets on incoming instants and let
-the framework convert them. A calendar date or a timeout has its own meaning
-independent of the local timezone. The bootstrap and temporal examples in the
-core are `tests/foundation/test_application_config.py` and
-`tests/support/facades/test_datetime.py`.
+The slim worker registers `app.withScheduler(Scheduler)` and calls
+`app.create()` without a console route file. Import `BaseCommand` from
+`orionis.console.base`. The loader discovers its subclasses defined under
+`app.path("app_console_commands")`.
+Use `withRouting(console=...)` for
+[fluent command registrations](../console/docs/en/commands-and-arguments.md).
 
-## Routes, validation and service injection
+In `config/`, import `Env` from `orionis.environment` and follow the project's
+typed settings. Reads such as `Env.get("APP_TIMEZONE", "UTC")` perform
+[native conversion](../environment/docs/en/typed-configuration.md).
+An absent key uses the default. Empty strings and explicit null markers can
+produce `None`. Avoid `typing.cast` in application config. Use checked-in
+defaults and fixtures, keeping secrets out of prompts and logs.
 
-In a registered HTTP route file, a controller action can be declared as
-`Route.get("/health", [HomeController, "health"])`. Inside a request, the
-kernel can inject a typed payload and the current `Request` into an action.
-Keep injectable annotations available at runtime. For explicit validation,
-import `Schema as Validator` from `orionis.schemas.validator` and call
-`await Validator.validate(payload, MySchema)`, where `MySchema` is the
-application's schema class. Constructing a struct directly trusts its inputs.
-The core examples are `routes/api.py`, `app/http/controllers/auth/register_controller.py`
-and `tests/schemas/test_validator.py`.
+In a booted application, import `DateTime` from `orionis.support.facades`.
+`DateTime.now()` uses the zone configured through `app.config("app.timezone")`.
+Preserve offsets on incoming instants. Keep calendar dates and elapsed
+durations separate from timezone conversion.
 
-Use a service provider's synchronous `register()` to declare bindings and its
-asynchronous `boot()` for initialization after registration. Choose the lifetime
-for the data the service owns. Resolve request-scoped services in the active
-scope and keep them out of process-wide singletons. See
-[Providers and facades](../container/docs/en/providers-and-facades.md) and
-[Scopes and concurrency](../container/docs/en/scopes-and-concurrency.md).
+## Routes, validation and injection
+
+- Import `Route` from `orionis.support.facades`. In a registered HTTP file,
+  `Route.get("/health", [HomeController, "health"])` requires an imported
+  application controller with that action. Match route parameter names to
+  handler arguments. Check the [routing rules](../http/docs/en/routing.md)
+  and the project's middleware before exposing a handler.
+- Keep injected types importable at runtime. An action can receive `Request`
+  from `orionis.http` and a body annotated with an application subclass of
+  `orionis.schemas.Schema`. The container validates the body before invocation.
+  For [explicit validation](../http/docs/en/requests-and-validation.md),
+  use `from orionis.schemas.validator import Schema as Validator` and
+  `await Validator.validate(payload, MySchema)`. A direct struct constructor
+  trusts input. Check [validation errors](../schemas/docs/en/validation-and-errors.md)
+  and test malformed input as well as successful requests.
+- For [Inertia](../inertia/docs/en/README.md), verify `withRouting(inertia=...)`
+  and the project's Vue, React or Svelte component resolver. In a page action,
+  inject `inertia: IInertia` from `orionis.inertia` and use
+  `await inertia.render(...)`, or import `Inertia` from `orionis.support.facades`
+  and use `await Inertia.render(...)`. Both share one request-scoped instance.
+  After authorization, render once with a component the client can resolve.
+  Calls to `flash()` and `redirect()` are synchronous.
+- [Swagger UI](../http/docs/en/openapi.md) is opt-in. Setting `docs="/docs"`
+  in `withRouting()` enables the page and `/openapi.json`. Review access to
+  both routes. Interactive requests can modify application data.
+- In a [service provider](../container/docs/en/providers-and-facades.md),
+  declare bindings in synchronous `register()` and initialize after registration
+  in asynchronous `boot()`. Resolve request-scoped services in the
+  [active scope](../container/docs/en/scopes-and-concurrency.md). Keep them
+  out of process-wide singletons.
 
 ## Persistence and queued work
 
-- Compose ORM queries synchronously and await execution. In a booted app with
-  a mapped `User` model, `await User.query().where("active", True).get()`
-  returns model instances. The equivalent `DB.table(...)` query returns rows.
-  Use builder parameters for input values. Run operations that share a
-  transaction in its owning task and on its connection.
-- Use the installed `make:database-migration` and `make:database-seeder`
-  commands for new files. They generate sortable timestamps. Keep an applied
-  filename stable because discovery and history use the file's name. Confirm
-  backend support for DDL, rollback and seeder tracking before running data
-  changes. See [Migrations and seeders](../database/docs/en/migrations-and-seeders.md).
-- For a queued job, store serializable arguments such as a record ID on the
-  `BaseJob` and accept services as parameters of `async def handle(...)`.
-  Await `Queue.dispatch(job)` to submit it. The configured driver determines
-  whether it runs inline or in a worker. Use a persistent queue connection
-  for work that must survive a process restart. To keep one active job per
-  record, use `await Queue.dispatch(job, unique_id=record_id)`. A duplicate
-  returns the active ID. Strings and integers are distinct and the scope
-  includes the connection, queue and job class. Use
-  `.uniqueUntilProcessing(record_id)` to release on first reservation.
-  Upgrade consumers before sending unique jobs and prepare SQL tables with
-  `orionis queue:migrate`. Keep job effects idempotent. See
-  [Jobs and dispatch](../queues/docs/en/jobs-and-dispatch.md) and the core
-  generator stub `orionis/console/templates/job.stub`.
-
-Enable [Swagger UI](../http/docs/en/openapi.md) by adding `docs="/docs"`
-to the existing `withRouting()` call. The page requests `/openapi.json`
-from the application. Omit `docs` to disable both endpoints. Review
-visibility and protect access to both routes. Interactive submissions use
-the application's actual middleware and may change data.
+- Compose [queries](../orm/docs/en/querying.md) synchronously. Given a mapped
+  `User` model with an `active` column, `await User.query().where("active", True).get()`
+  returns a collection of models. For a table named `users`, import `DB` from
+  `orionis.support.facades`. The call
+  `await DB.table("users").where("active", True).get()` returns a collection
+  of dictionaries. Bind input values. Keep a
+  [transaction](../database/docs/en/transactions.md) on its owning task and
+  connection.
+- Check `make:database-migration` and `make:database-seeder` for generating
+  timestamped files. Keep applied filenames stable. Confirm the target
+  database, history and rollback support before applying
+  [migrations or seeders](../database/docs/en/migrations-and-seeders.md).
+- For a [queued job](../queues/docs/en/jobs-and-dispatch.md), subclass
+  `BaseJob` from `orionis.queues`. Store serializable arguments such as IDs
+  and inject services into `async def handle(...)`. Import `Queue` from
+  `orionis.support.facades`. `Queue.dispatch(job)` builds a pending dispatch.
+  Await it to submit. Check whether the driver runs inline or in a worker.
+  Use a persistent connection for durable work and keep effects idempotent.
+- `await Queue.dispatch(job, unique_id=record_id)` returns the active job ID
+  on duplicate submission. Connection, queue, job class and ID type matter.
+  To release the key on first reservation, use
+  `await Queue.dispatch(job).uniqueUntilProcessing(record_id)`. Check worker
+  compatibility before enabling unique jobs. `queue:migrate` prepares tables
+  across configured database queues and failed-job storage. Verify all targets
+  before running it.
 
 ## Verify in the consuming project
 
-Run the affected checks in the project's own environment. Run application-aware
-`orionis.test.TestCase` cases through `uv run orionis tests` from the project
-root so the runner starts the application. If the application registered its
-own `tests` command, use `uv run orionis test` for the built-in runner. Inspect the test
-configuration and fixtures before running cases that access services. An
-isolated test loop can still share application services and database state.
-Use fixtures whose data and cleanup the test owns.
-See [Writing and running tests](../test/docs/en/writing-and-running-tests.md).
-Report the checks you ran and any integrations or behavior left unverified.
+Check [command names and options](../console/docs/en/built-in-commands.md)
+with `uv run --no-sync orionis list` and a specific command's `--help` in
+a safe environment. Application startup hooks can run. Use
+`uv run orionis reactor` for interactive browsing. Keep schema changes,
+queue operations, cache clearing and deployment within the requested scope.
+
+Run [application tests](../test/docs/en/writing-and-running-tests.md)
+through `uv run --no-sync orionis tests` from the project root. Use
+`--start-dir` with an existing test file or directory to focus the run.
+If the application owns `tests`, use `uv run --no-sync orionis test` for the
+built-in runner. An isolated event loop can still share services and data.
+Use test-owned fixtures and cleanup. Report checks run, outcomes and any
+untested integrations or assumptions.

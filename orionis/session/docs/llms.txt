@@ -1,4 +1,4 @@
-# Orionis HTTP Sessions
+# orionis.session
 
 > Server-side per-browser state, one-request flash and cookie lifecycle.
 > The cookie holds an opaque ID, not serialized application state.
@@ -58,10 +58,18 @@ reads the notice. Both calls are synchronous. No explicit save is needed.
   action. Page requests preserve web flash. See [guarded sessions](en/stores-and-concurrency.md#applications-with-page-routes)
   for driver support, renewal, delivery storage and deployment requirements.
 
-## Documentation map
+## English guides
 
+- [Overview](en/README.md)
 - [State and flash](en/state-and-flash.md): request binding, forms, flash aging and navigation.
 - [Configuration and security](en/configuration-and-security.md): settings, defaults, renewals, rotation and exceptional exits.
 - [Stores and concurrency](en/stores-and-concurrency.md): expiry, cleanup, conditional updates and SQL preparation.
 - [API reference](en/api-reference.md): public signatures, sync/async boundaries, ownership and errors.
-- [Manual en español](es/README.md): equivalent guides in Spanish.
+
+## Español
+
+- [Índice en español](es/README.md)
+- [Estado de usuario y formularios con flash](es/state-and-flash.md)
+- [Cookies, renovación y ciclo seguro](es/configuration-and-security.md)
+- [Elegir almacenamiento y entender concurrencia](es/stores-and-concurrency.md)
+- [Referencia de API de sesiones](es/api-reference.md)

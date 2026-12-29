@@ -568,6 +568,9 @@
     <loc>https://api.orionis-framework.com/orionis.cache.stores.memory.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.cache.stores.redis._RedisCache.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.cache.stores.redis.html</loc>
   </url>
   <url>
@@ -3305,6 +3308,12 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.http.WebSocketState.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http._schema_response.SchemaResponseOptions.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http._schema_response.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.http.adapters.html</loc>

@@ -133,11 +133,9 @@ Add `--lang es` to search in Spanish or omit `--module queues` to search across 
 
 ## HTTP Benchmarks
 
-The [HTTP comparison suite](https://github.com/orionis-framework/framework/blob/1.x/benchmarks/http_compare/README.md) sends `GET /` over 100 connections to each server on the same Ubuntu runner. Each handler returns an 11-byte `Hello World` response.
+The [HTTP comparison](https://github.com/orionis-framework/framework/blob/1.x/benchmarks/http_compare/README.md) measures Orionis on Granian (RSGI and ASGI) and FastAPI, Litestar and Starlette on Uvicorn (ASGI). Each application serves `Hello World` at `GET /`.
 
-Orionis runs on Granian with RSGI or ASGI and receives a two-second warm-up. FastAPI, Litestar and Starlette run on Uvicorn without a warm-up.
-
-The charts show the median number of HTTP 200 responses per second across three 10-second runs. Select a chart to enlarge it.
+The charts show median HTTP 200 responses per second with 1–4 workers.
 
 <table>
   <tr>
@@ -170,9 +168,7 @@ The charts show the median number of HTTP 200 responses per second across three 
   </tr>
 </table>
 
-Successful runs on `1.x` refresh these charts. This benchmark measures routing and response handling on GitHub-hosted hardware. Measure your own workload to account for database queries, authentication and other application costs.
-
-[Throughput and latency](https://github.com/orionis-framework/framework/blob/benchmark-results/http-compare/summary.md) · [Environment](https://github.com/orionis-framework/framework/blob/benchmark-results/http-compare/environment.json) · [Workflow runs](https://github.com/orionis-framework/framework/actions/workflows/compare-http.yml)
+[Methodology](https://github.com/orionis-framework/framework/blob/1.x/benchmarks/http_compare/METHODOLOGY.md) · [Throughput and latency](https://github.com/orionis-framework/framework/blob/benchmark-results/http-compare/summary.md) · [Environment](https://github.com/orionis-framework/framework/blob/benchmark-results/http-compare/environment.json) · [Workflow runs](https://github.com/orionis-framework/framework/actions/workflows/compare-http.yml)
 
 ## Repositories
 
@@ -182,7 +178,7 @@ Successful runs on `1.x` refresh these charts. This benchmark measures routing a
 
 ## Contributing
 
-From the framework checkout, run a focused suite in a temporary application.
+See the [repository layout](https://github.com/orionis-framework/framework/blob/1.x/orionis/guidelines/CORE.md#repository-layout) to locate the code, tests and tools. From the framework checkout, run a focused suite in a temporary application.
 
 ```bash
 uv sync --locked --extra jwt --extra oracle --extra redshift --group docs --group benchmark

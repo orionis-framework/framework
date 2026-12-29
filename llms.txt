@@ -1,0 +1,25 @@
+# Orionis Framework
+
+> Async-first Python framework. Match the project revision before generating code.
+> The component manuals ship with the package in English and Spanish.
+
+## Start here
+
+- [Source map](orionis/guidelines/INDEX.md) — Find a task, component, source file and manual in either language.
+- [Application guide](orionis/guidelines/APPLICATION.md) — Trace the application's bootstrap, dependency scopes, HTTP handlers, persistence and jobs.
+- [Core guide](orionis/guidelines/CORE.md) — Change the framework, verify public contracts and run focused tests.
+- [Assistant setup](orionis/guidelines/AGENT_SETUP.md) — Connect project instructions and verify the selected installation.
+- [Repository instructions](AGENTS.md) — Apply the checkout's conventions when contributing here.
+
+## Verify a call
+
+In an application, run `uv run --no-sync python -I -B -m orionis.guidelines`.
+In this checkout, omit `-I`. Add `--find Route.get --module support` to locate
+the facade declaration. Cross-check the public export, implementation, caller
+and relevant tests. A search result alone cannot prove a call is valid.
+If the version or behavior is uncertain, identify the gap before generating code.
+
+- [HTTP](orionis/http/docs/llms.txt) — Routes, request injection, middleware and responses.
+- [Console](orionis/console/docs/llms.txt) — Commands, Reactor and scheduling.
+- [Support](orionis/support/docs/llms.txt) — Facades and service resolution.
+- [Foundation](orionis/foundation/docs/llms.txt) — Bootstrap, registration and configuration.

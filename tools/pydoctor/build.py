@@ -1,6 +1,10 @@
 # ruff: noqa: S603, T201
 # Stream trusted repository commands and progress to the terminal.
-"""Build and validate the API reference for the current checkout."""
+"""
+Build the API reference for the current checkout.
+
+Validate the staged site before replacing the local documentation directory.
+"""
 
 from __future__ import annotations
 
@@ -24,7 +28,7 @@ from uuid import uuid4
 from tools.pydoctor.validate import missing_artifacts
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable, Generator
     from typing import IO
 
 if os.name == "nt":
@@ -33,17 +37,30 @@ else:
     import fcntl
 
 ROOT = Path(__file__).resolve().parents[2]
+"""
+Resolve build inputs and staging paths from the framework checkout root.
+"""
+
 DEFAULT_SITE_URL = "https://api.orionis-framework.com/"
+"""
+Use this public base URL for crawler files unless ``--site-url`` overrides it.
+"""
 
 
 @contextmanager
-def checkout_lock() -> Iterator[None]:
-    """Serialize maintenance operations on this checkout.
+def checkout_lock() -> Generator[None]:
+    """
+    Acquire the checkout's maintenance lock without waiting.
 
     Yields
     ------
     None
-        Exclusive access until the process exits or releases the lock.
+        Hold exclusive access until the context exits.
+
+    Raises
+    ------
+    RuntimeError
+        If the operating system refuses the lock.
     """
     key = hashlib.sha256(os.fsencode(os.path.normcase(ROOT))).hexdigest()
     lock_path = Path(tempfile.gettempdir()) / f"orionis-maintenance-{key}.lock"
@@ -61,20 +78,23 @@ def checkout_lock() -> Iterator[None]:
 
 
 def docs_source_ref() -> str | None:
-    """Select a Git revision for the generated source links.
+    """
+    Choose a Git revision for links to framework source files.
 
     Returns
     -------
     str or None
-        URL-escaped branch for pending source changes, otherwise the HEAD
-        commit ID. Return None when the revision is unavailable.
+        URL-escaped branch name for pending changes under ``orionis/``
+        when available, otherwise the current commit ID. Return None if
+        the commit cannot be determined.
     """
     executable = shutil.which("git")
     if not executable:
         return None
 
     def git(*args: str) -> str:
-        """Read optional Git metadata as UTF-8.
+        """
+        Read Git metadata from the checkout without optional locks.
 
         Parameters
         ----------
@@ -84,7 +104,8 @@ def docs_source_ref() -> str | None:
         Returns
         -------
         str
-            Command output without trailing line breaks, or an empty string on failure.
+            UTF-8 output without trailing line breaks, or an empty string
+            for a nonzero exit status.
         """
         result = subprocess.run(
             [executable, "--no-optional-locks", *args],
@@ -108,17 +129,23 @@ def docs_source_ref() -> str | None:
 
 
 def docs_site_prefix(site_url: str) -> str:
-    """Normalize the HTTPS base URL used in sitemap and robots entries.
+    """
+    Normalize the public HTTPS URL for the sitemap and crawler rules.
 
     Parameters
     ----------
     site_url : str
-        Public HTTPS URL of the documentation site or its subdirectory.
+        Absolute site URL with an optional path prefix.
 
     Returns
     -------
     str
-        Base URL with an escaped path and a final slash.
+        Base URL with a percent-encoded path and a trailing slash.
+
+    Raises
+    ------
+    ValueError
+        If the URL is invalid or includes credentials, a query or a fragment.
     """
     parts = urlsplit(site_url)
     if (
@@ -137,12 +164,13 @@ def docs_site_prefix(site_url: str) -> str:
 
 
 def docs_is_link(info: os.stat_result) -> bool:
-    """Detect symbolic links and Windows reparse points without following them.
+    """
+    Identify symbolic links and Windows reparse points from file metadata.
 
     Parameters
     ----------
     info : os.stat_result
-        Metadata returned by lstat for the directory entry.
+        Directory entry metadata obtained with ``lstat()``.
 
     Returns
     -------
@@ -155,7 +183,8 @@ def docs_is_link(info: os.stat_result) -> bool:
 
 
 def docs_check_link(link: Path, regular: set[Path], *, portable: bool) -> None:
-    """Validate a direct file link and keep staged aliases portable.
+    """
+    Verify that a link points directly to a regular file in the site.
 
     Parameters
     ----------
@@ -164,11 +193,17 @@ def docs_check_link(link: Path, regular: set[Path], *, portable: bool) -> None:
     regular : set of pathlib.Path
         Regular files found while walking the same tree.
     portable : bool
-        Copy the target over aliases that would break when the tree moves.
+        Replace the link with a copy unless it uses the relative target path.
 
     Returns
     -------
     None
+        Validate the link and apply any requested replacement in place.
+
+    Raises
+    ------
+    RuntimeError
+        If the target is outside the file set or resolves to a different path.
     """
     raw_target = link.readlink()
     # Normalize this already-absolute path without resolving an intermediate link.
@@ -191,19 +226,25 @@ def docs_check_link(link: Path, regular: set[Path], *, portable: bool) -> None:
 
 
 def docs_files(directory: Path, *, portable: bool = False) -> set[Path]:
-    """Inspect the tree and allow only direct links to regular files within it.
+    """
+    Collect site files and validate links before publication.
 
     Parameters
     ----------
     directory : pathlib.Path
-        Root of the published or staged documentation tree.
+        Absolute path to the staged or published site.
     portable : bool, optional
         Convert aliases that depend on the staging location into regular files.
 
     Returns
     -------
     set of pathlib.Path
-        Absolute paths to regular files and validated file aliases.
+        Paths to regular files and validated file aliases.
+
+    Raises
+    ------
+    RuntimeError
+        If the root is invalid or the tree contains an unsupported entry.
     """
     root_info = directory.lstat()
     if docs_is_link(root_info) or not stat.S_ISDIR(root_info.st_mode):
@@ -233,18 +274,19 @@ def docs_files(directory: Path, *, portable: bool = False) -> set[Path]:
 
 
 def _trim_template_whitespace(files: set[Path]) -> None:
-    """Remove trailing indentation from the generated HTML templates.
+    """
+    Trim trailing template whitespace in generated HTML pages.
 
     Parameters
     ----------
-    files : set[pathlib.Path]
-        Files checked by ``docs_files`` in the temporary site.
+    files : set of pathlib.Path
+        Validated files in the staged site.
 
     Returns
     -------
     None
-        Rewrite changed pages before site validation. Keep the original line
-        endings and all whitespace in code, input and embedded assets.
+        Rewrite changed pages in place. Preserve line endings, literal
+        blocks, form input and embedded scripts and styles.
     """
     # Pydoctor emits blank indented lines and spaces after closing brackets.
     # Match entire literal blocks first to keep their contents byte-for-byte.
@@ -263,16 +305,23 @@ def _trim_template_whitespace(files: set[Path]) -> None:
 
 
 def docs_retry(operation: Callable[[], object]) -> None:
-    """Retry transient Windows sharing and locking errors.
+    """
+    Retry a filesystem operation after a Windows sharing or lock violation.
 
     Parameters
     ----------
     operation : callable
-        Filesystem operation to repeat after a transient lock error.
+        Zero-argument operation to retry up to five times.
 
     Returns
     -------
     None
+        Stop after the first successful attempt.
+
+    Raises
+    ------
+    OSError
+        If the error is unrelated to locking or the final attempt fails.
     """
     for delay in range(1, 6):
         try:
@@ -287,16 +336,25 @@ def docs_retry(operation: Callable[[], object]) -> None:
 
 
 def docs_remove_stage(stage: Path) -> None:
-    """Remove the temporary build tree while respecting links and read-only files.
+    """
+    Remove a temporary documentation tree from the checkout root.
 
     Parameters
     ----------
     stage : pathlib.Path
-        Temporary build directory created in the project root.
+        Build directory whose name starts with ``.docs-build-``.
 
     Returns
     -------
     None
+        Delete the verified staging directory and its contents.
+
+    Raises
+    ------
+    RuntimeError
+        If the path is linked, outside the checkout root or incorrectly named.
+    OSError
+        If inspection or removal fails.
     """
     if (
         stage.parent != ROOT
@@ -312,12 +370,13 @@ def docs_remove_stage(stage: Path) -> None:
         name: str,
         error: BaseException,
     ) -> None:
-        """Retry deletion of a read-only Windows file owned by this tree.
+        """
+        Retry removal of a read-only Windows entry after enabling writes.
 
         Parameters
         ----------
         operation : callable
-            Removal operation reported by shutil.rmtree.
+            Removal operation reported by ``shutil.rmtree``.
         name : str
             Path where the removal failed.
         error : BaseException
@@ -326,6 +385,12 @@ def docs_remove_stage(stage: Path) -> None:
         Returns
         -------
         None
+            Retry the original operation on the writable entry.
+
+        Raises
+        ------
+        BaseException
+            If the original failure does not qualify for a retry.
         """
         path = Path(name)
         info = path.lstat()
@@ -345,12 +410,13 @@ def docs_remove_stage(stage: Path) -> None:
 
 
 def docs_write_crawlers(site: Path, files: set[Path], prefix: str) -> None:
-    """Write the sitemap and crawler rules for a complete staged site.
+    """
+    Generate a sitemap and crawler rules for the staged site.
 
     Parameters
     ----------
     site : pathlib.Path
-        Staging directory that receives sitemap.xml and robots.txt.
+        Directory that receives ``sitemap.xml`` and ``robots.txt``.
     files : set of pathlib.Path
         Validated files from which to select HTML pages.
     prefix : str
@@ -359,6 +425,12 @@ def docs_write_crawlers(site: Path, files: set[Path], prefix: str) -> None:
     Returns
     -------
     None
+        Write sorted page URLs and a public sitemap reference.
+
+    Raises
+    ------
+    RuntimeError
+        If the file set contains no HTML pages.
     """
     pages = sorted(
         file.relative_to(site).as_posix() for file in files if file.suffix == ".html"
@@ -396,18 +468,25 @@ def docs_write_crawlers(site: Path, files: set[Path], prefix: str) -> None:
 
 
 def docs_logged(command: list[str], log: IO[str]) -> None:
-    """Stream one documentation command to the console and the shared build log.
+    """
+    Run a documentation command and stream its output to the console and log.
 
     Parameters
     ----------
     command : list of str
-        uv command line for Pydoctor or the HTML validator.
+        Argument list for running Pydoctor or the HTML validator through uv.
     log : text stream
         Open build log that receives combined standard output and error.
 
     Returns
     -------
     None
+        Wait for the command to finish after forwarding its output.
+
+    Raises
+    ------
+    RuntimeError
+        If the command exits with a nonzero status.
     """
     with subprocess.Popen(
         command,
@@ -428,16 +507,23 @@ def docs_logged(command: list[str], log: IO[str]) -> None:
 
 
 def docs_check_artifacts(site: Path) -> None:
-    """Require every search index, inventory and crawler file before publishing.
+    """
+    Check that the site contains every required publication artifact.
 
     Parameters
     ----------
     site : pathlib.Path
-        Generated site whose required files must exist and contain data.
+        Root of the generated documentation site.
 
     Returns
     -------
     None
+        Confirm that each required file is readable and nonempty.
+
+    Raises
+    ------
+    RuntimeError
+        If any required file is missing, empty or unreadable.
     """
     if missing := missing_artifacts(site):
         msg = f"Missing, empty or unreadable files in {site}: {', '.join(missing)}"
@@ -445,18 +531,26 @@ def docs_check_artifacts(site: Path) -> None:
 
 
 def docs_preserve_cname(docs: Path, site: Path) -> None:
-    """Validate the previous tree and copy its custom domain byte for byte.
+    """
+    Preserve the previous site's custom domain in the staged site.
 
     Parameters
     ----------
     docs : pathlib.Path
-        Previous site containing the optional CNAME file.
+        Previous site containing the optional ``CNAME`` file.
     site : pathlib.Path
         Staging directory that receives the domain file.
 
     Returns
     -------
     None
+        Validate the previous tree and copy the domain file if present.
+
+    Raises
+    ------
+    RuntimeError
+        If the previous tree is invalid, its domain entry is not a file
+        or the staged domain entry is a link.
     """
     old_files = docs_files(docs)
     cname = docs / "CNAME"
@@ -474,7 +568,8 @@ def docs_preserve_cname(docs: Path, site: Path) -> None:
 
 
 def build_docs(site_url: str) -> None:
-    """Build, validate, and publish the Orionis API documentation.
+    """
+    Build and validate the API reference before replacing the local site.
 
     Parameters
     ----------
@@ -484,6 +579,16 @@ def build_docs(site_url: str) -> None:
     Returns
     -------
     None
+        Install the validated site in ``docs/`` and preserve its custom domain.
+
+    Raises
+    ------
+    ValueError
+        If the site URL or project metadata is invalid.
+    RuntimeError
+        If generation, site validation or a staging safety check fails.
+    OSError
+        If a filesystem operation or process launch fails.
     """
     prefix = docs_site_prefix(site_url)
     config = ROOT / "pyproject.toml"
@@ -564,12 +669,18 @@ def build_docs(site_url: str) -> None:
 
 
 def main() -> int:
-    """Build the validated Pages site in the checkout's docs directory.
+    """
+    Parse build options and rebuild the site under the maintenance lock.
 
     Returns
     -------
     int
-        Zero after replacing the site or one when the build fails.
+        Zero on success or one for a handled build failure.
+
+    Raises
+    ------
+    SystemExit
+        If the parser displays help or rejects the command line.
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(

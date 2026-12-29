@@ -1,0 +1,16 @@
+name: Orionis Framework - Optional macOS Tests
+
+on:
+  push:
+    branches: ['1.x']
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    # A job cancelled before runner assignment must not affect the main suite.
+    if: vars.ORIONIS_TEST_MACOS == 'true'
+    uses: ./.github/workflows/test-platforms.yml
+    with:
+      macos: true

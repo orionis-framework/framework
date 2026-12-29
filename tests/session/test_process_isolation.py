@@ -32,7 +32,7 @@ from tests.session import test_guarded
 from tests.session.test_guarded import _request, _seed, _stack
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import AsyncGenerator
     from threading import Barrier
     from orionis.session.contracts import ISessionStore
 
@@ -59,8 +59,9 @@ def _cached(backend: object) -> CacheSessionStore:
 
 
 @asynccontextmanager
-async def _store(driver: str, settings: dict) -> AsyncIterator[ISessionStore]:
-    """Open an independent session store and close its database or cache client.
+async def _store(driver: str, settings: dict) -> AsyncGenerator[ISessionStore]:
+    """
+    Open an independent session store and close its database or cache client.
 
     Parameters
     ----------
@@ -221,8 +222,9 @@ async def _service(
     port: int,
     readiness: tuple[str, ...],
     **environment: str,
-) -> AsyncIterator[int]:
-    """Start a disposable service on a dynamically assigned loopback port.
+) -> AsyncGenerator[int]:
+    """
+    Start a disposable service on a dynamically assigned loopback port.
 
     Parameters
     ----------

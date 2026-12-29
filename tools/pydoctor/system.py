@@ -1,6 +1,11 @@
 # ruff: noqa: N815, SLF001
 # Keep established public and external protocol names and signatures.
-"""Adapt pydoctor's source model to the Python syntax used by Orionis."""
+"""
+Build the Orionis API reference with pydoctor.
+
+Normalize type declarations, check documentation coverage and keep links
+portable across filesystems.
+"""
 
 from __future__ import annotations
 import ast
@@ -17,16 +22,22 @@ if TYPE_CHECKING:
 
 
 class _PortableUrls:
-    """Resolve documentation links without case-sensitive filename collisions."""
+    """
+    Resolve links to pages renamed for case-insensitive filesystems.
+
+    Members share the URL of their containing page and use an encoded anchor.
+    """
 
     @property
     def url(self) -> str:
-        """Return the unique page URL and optional member anchor.
+        """
+        Return the relative URL for this object.
 
         Returns
         -------
         str
-            Portable relative URL for the documented object.
+            Assigned page URL with an optional member anchor, or pydoctor's
+            default URL when the page name is unchanged.
         """
         page = self.page_object
         page_url = self.system.pageUrls.get(page.fullName())
@@ -38,25 +49,27 @@ class _PortableUrls:
 
 
 def _stabilize_toc(parsed: ParsedDocstring, depth: int) -> None:
-    """Keep repeated sidebar rendering from creating dangling section backlinks.
+    """
+    Cache sidebar navigation and remove backlinks to temporary entries.
 
     Parameters
     ----------
-    parsed : pydoctor.epydoc.markup.ParsedDocstring
-        Parsed documentation whose headings are shared by multiple sidebars.
+    parsed : ``pydoctor.epydoc.markup.ParsedDocstring``
+        Docstring shared by the page and its sidebars.
     depth : int
-        Configured depth of the sidebar table of contents.
+        Heading depth to cache immediately.
 
     Returns
     -------
     None
-        Cache forward navigation while leaving section titles unlinked.
+        Replace the docstring's table-of-contents builder in place.
     """
     original = parsed.get_toc
 
     @cache
     def get_toc(depth: int) -> ParsedDocstring | None:
-        """Build one stable table of contents for each requested depth.
+        """
+        Build a reusable table of contents for the requested depth.
 
         Parameters
         ----------
@@ -65,8 +78,8 @@ def _stabilize_toc(parsed: ParsedDocstring, depth: int) -> None:
 
         Returns
         -------
-        pydoctor.epydoc.markup.ParsedDocstring or None
-            Forward links to section headings, without duplicate entry IDs.
+        ``pydoctor.epydoc.markup.ParsedDocstring`` or None
+            Links to section headings, or None when no contents are available.
         """
         toc = original(depth)
         if toc is not None:
@@ -81,17 +94,19 @@ def _stabilize_toc(parsed: ParsedDocstring, depth: int) -> None:
 
 
 def _copy_syntax[T](value: T) -> T:
-    """Copy syntax fields without copying pydoctor's parent-reference graphs.
+    """
+    Copy syntax fields without following parent references.
 
     Parameters
     ----------
-    value : object
-        Syntax node, field list or scalar belonging to the parsed source tree.
+    value : ``T``
+        Syntax node, field list or scalar from the source tree.
 
     Returns
     -------
-    object
-        Independent syntax data with source locations preserved.
+    ``T``
+        Copy of the node or list with source locations preserved, or the
+        original scalar.
     """
     if isinstance(value, ast.AST):
         copied = type(value)(
@@ -104,20 +119,25 @@ def _copy_syntax[T](value: T) -> T:
 
 
 class _TypeAliasNormalizer(ast.NodeTransformer):
-    """Expose PEP 695 aliases to pydoctor's existing type-alias processor."""
+    """
+    Translate PEP 695 aliases into annotated assignments for pydoctor.
+
+    Each assignment retains the alias name, value and source location.
+    """
 
     def visitTypeAlias(self, node: ast.TypeAlias) -> ast.AnnAssign:
-        """Translate an alias only in the documentation syntax tree.
+        """
+        Mark an alias with the ``typing.TypeAlias`` annotation.
 
         Parameters
         ----------
         node : ast.TypeAlias
-            Source alias with its original value and location.
+            Alias declaration in the documentation tree.
 
         Returns
         -------
         ast.AnnAssign
-            Equivalent declaration recognized by pydoctor 25.10.
+            Assignment that pydoctor can index as a type alias.
         """
         return ast.copy_location(
             ast.AnnAssign(
@@ -137,20 +157,30 @@ class _TypeAliasNormalizer(ast.NodeTransformer):
 
 
 class _AnnotationParser(astutils._AnnotationStringParser):
-    """Preserve literal validation metadata while resolving forward references."""
+    """
+    Resolve forward references while preserving schema metadata.
+
+    Handle ``Field`` and ``Choice`` like ``Annotated`` and ``Literal``, respectively.
+    """
 
     def visitSubscript(self, node: ast.Subscript) -> ast.Subscript:
-        """Parse only type positions in Annotated and Literal declarations.
+        """
+        Parse strings in type positions of a subscripted annotation.
 
         Parameters
         ----------
         node : ast.Subscript
-            Type expression, including the framework's Field and Choice aliases.
+            Annotation that may include literal values or field metadata.
 
         Returns
         -------
         ast.Subscript
-            Annotation with metadata strings and validation messages preserved.
+            Annotation with literal choices and metadata left intact.
+
+        Raises
+        ------
+        SyntaxError
+            If a quoted type cannot be parsed as a single expression.
         """
         name = ast.unparse(node.value).rsplit(".", 1)[-1]
         if name in {"Literal", "Choice"}:
@@ -165,10 +195,17 @@ class _AnnotationParser(astutils._AnnotationStringParser):
 
 
 class _ModuleVisitor(astbuilder.ModuleVistor):
-    """Build attribute documentation without interpreting metadata as type names."""
+    """
+    Collect documentation for annotated attributes and explicit type aliases.
+
+    Keep an alias in the model even when it refers to a single imported name.
+    """
 
     def visitAnnAssign(self, node: ast.AnnAssign) -> None:
-        """Process an annotated assignment with metadata-aware string parsing.
+        """
+        Parse an annotated assignment and attach its documentation.
+
+        Report invalid type expressions and fall back to the original annotation.
 
         Parameters
         ----------
@@ -178,7 +215,7 @@ class _ModuleVisitor(astbuilder.ModuleVistor):
         Returns
         -------
         None
-            Record the attribute, its documentation and any genuine parse errors.
+            Update the current model object unless pydoctor skips the assignment.
         """
         current = self.builder.current
         try:
@@ -225,24 +262,29 @@ class _ModuleVisitor(astbuilder.ModuleVistor):
 
 
 class _ASTBuilder(astbuilder.ASTBuilder):
-    """Normalize documentation trees without modifying framework runtime code."""
+    """
+    Prepare a copy of each module's syntax tree for pydoctor.
+
+    Use the Orionis visitor to process annotated assignments.
+    """
 
     ModuleVistor = _ModuleVisitor
 
     def processModuleAST(self, mod_ast: ast.Module, mod: model.Module) -> None:
-        """Build documentation from a normalized copy of the source tree.
+        """
+        Normalize aliases and restore parent links before visiting the module.
 
         Parameters
         ----------
         mod_ast : ast.Module
             Parsed source module.
-        mod : pydoctor.model.Module
+        mod : ``pydoctor.model.Module``
             Documentation object receiving the parsed definitions.
 
         Returns
         -------
         None
-            Populate the model with functions, classes and modern type aliases.
+            Populate the module's documentation model.
         """
         normalized = _TypeAliasNormalizer().visit(_copy_syntax(mod_ast))
         ast.fix_missing_locations(normalized)
@@ -251,22 +293,30 @@ class _ASTBuilder(astbuilder.ASTBuilder):
 
 
 class DocumentationSystem(model.System):
-    """Document Orionis with support for its type aliases and schema metadata."""
+    """
+    Build and validate the Orionis documentation model.
+
+    Attributes
+    ----------
+    pageUrls : dict[str, str]
+        Replacement page URLs keyed by fully qualified object name.
+    """
 
     defaultBuilder = _ASTBuilder  # pydoctor System protocol
 
     def __init__(self, options: Options | None = None) -> None:
-        """Initialize a model with portable URLs for every documentable kind.
+        """
+        Initialize the model and register portable URL handling.
 
         Parameters
         ----------
-        options : pydoctor.options.Options or None, optional
-            Generator options, or None to use pydoctor defaults.
+        options : ``pydoctor.options.Options`` or None, optional
+            Generator settings. Use pydoctor defaults when omitted.
 
         Returns
         -------
         None
-            Register URL handling before the source model is populated.
+            Prepare the URL mapping before processing modules.
         """
         super().__init__(options)
         self.pageUrls: dict[str, str] = {}
@@ -274,12 +324,14 @@ class DocumentationSystem(model.System):
             self._factory.add_mixin(kind, _PortableUrls)
 
     def _assignPageUrls(self) -> None:
-        """Disambiguate page names that would overwrite each other on Windows.
+        """
+        Assign unique filenames to pages whose URLs differ only in case.
 
         Returns
         -------
         None
-            Retain public class URLs and suffix conflicting module filenames.
+            Record replacement URLs in ``pageUrls``, giving classes priority
+            over modules when their names collide.
         """
         groups = defaultdict(list)
         for obj in self.allobjects.values():
@@ -306,13 +358,16 @@ class DocumentationSystem(model.System):
                 self.pageUrls[obj.fullName()] = candidate
 
     def postProcess(self) -> None:  # NOSONAR
-        """Recognize NumPy attribute descriptions in documentation coverage.
+        """
+        Finalize page links and check documentation coverage.
+
+        Count NumPy attribute descriptions, stabilize sidebar links and check
+        annotated functions for return or yield descriptions.
 
         Returns
         -------
         None
-            Retain parsed field markup while making its text available to
-            pydoctor's undocumented-object index.
+            Update the model and report missing descriptions through pydoctor.
         """
         super().postProcess()
         self._assignPageUrls()

@@ -38,6 +38,8 @@ Omitting the argument uses `strptime` with that date-only format; **pass
 `None` explicitly** to parse an ISO timestamp. A supplied offset is
 preserved; naive input uses the application timezone. There is no `tz`
 argument on `Stringable.toDate`. Invalid text raises `ValueError`.
+Formats with a day of the month and no year use 1900. Include a leap year
+in the input and format to parse February 29.
 
 `Stringable.split()` and `split(None, limit)` use native whitespace splitting, including empty input and consecutive whitespace. A string pattern keeps regex splitting; a positive integer keeps fixed-length chunks. Chunk mode retains every chunk regardless of `limit`. Invalid chunk sizes and non-integer limits raise explicit errors rather than silently discarding input.
 

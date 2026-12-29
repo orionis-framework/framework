@@ -3,7 +3,11 @@
 """Build every kind of HTTP response from a single entry-point."""
 
 from __future__ import annotations
+from collections.abc import Mapping  # noqa: TC003 - Resolve schema() at runtime.
 from typing import TYPE_CHECKING, Any
+from orionis.background.task import BackgroundTask  # noqa: TC001 - Runtime type hints.
+from orionis.http._schema_response import SchemaResponseOptions
+from orionis.http.enums.status import HTTPStatus  # noqa: TC001 - Runtime type hints.
 from orionis.http.responses import (
     EventStreamResponse,
     FileResponse,
@@ -14,13 +18,12 @@ from orionis.http.responses import (
     Response,
     StreamingResponse,
 )
+from orionis.schemas.schema import Schema
 from orionis.support.facades.view import View
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterable, Iterable, Mapping
+    from collections.abc import AsyncIterable, Iterable
     from pathlib import Path
-    from orionis.background.task import BackgroundTask
-    from orionis.http.enums.status import HTTPStatus
     from orionis.http.sse import ServerSentEvent
     from orionis.view.pending import PendingView
 
@@ -127,6 +130,49 @@ class ResponseFactory:
             headers=headers,
             background=background,
         )
+
+    def schema[T: Schema](
+        self,
+        content: T,
+        *,
+        status_code: HTTPStatus | int = 200,
+        headers: Mapping[str, str] | None = None,
+        background: BackgroundTask | None = None,
+    ) -> T:
+        """
+        Configure a direct schema result without bypassing output validation.
+
+        Return this value directly from the controller. The HTTP kernel validates
+        it before creating the JSON response. Options belong to this request
+        and never become fields of the schema.
+
+        Parameters
+        ----------
+        content : orionis.schemas.Schema
+            Schema instance to return.
+        status_code : orionis.http.enums.HTTPStatus or int, optional
+            Final status permitting a JSON body, defaulting to 200.
+        headers : collections.abc.Mapping[str, str] or None, optional
+            Additional response headers, copied at the time of the call.
+        background : orionis.background.BackgroundTask or None, optional
+            Task to run after the validated response is sent.
+
+        Returns
+        -------
+        orionis.schemas.Schema
+            The original instance with its concrete schema type preserved.
+
+        Raises
+        ------
+        RuntimeError
+            If called outside an active HTTP request.
+        TypeError
+            If the content or an option has an unsupported type.
+        ValueError
+            If the status forbids a JSON body or a header is invalid.
+        """
+        SchemaResponseOptions.bind(content, status_code, headers, background)
+        return content
 
     def json(
         self,

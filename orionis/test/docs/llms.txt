@@ -1,4 +1,4 @@
-# Orionis Test
+# orionis.test
 
 > Application-aware `unittest` cases, configurable discovery, structured
 > outcomes and an in-process MCP client. The root `orionis.test` exports
@@ -17,7 +17,7 @@ class TestApplication(TestCase):
 ```
 
 Save as `tests/test_application.py` and run
-`orionis tests --start-dir tests/test_application.py --no-panel`.
+`uv run orionis tests --start-dir tests/test_application.py --no-panel`.
 In an application with its own `tests` command, use `orionis test` for the built-in runner. At the framework checkout root, `uv run orionis tests` runs the public suite in a temporary application.
 Both sync and async selected methods run through the booted application's
 `Application.invoke`; keep injectable annotations importable at runtime.
@@ -26,7 +26,7 @@ Do not call `asyncio.run()` inside an async test.
 
 ## Engine and result boundaries
 
-- Reactor's `test` command resolves `ITestingEngine` from
+- The built-in `test` command resolves `ITestingEngine` from
   `orionis.test.contracts.engine`. The deferred provider binds a singleton
   and pins `Test` from `orionis.support.facades`. Fluent setters mutate
   the engine synchronously; `setFailFast(fail_fast=True)` is keyword-only.
@@ -61,9 +61,16 @@ check and neither assertion returns the response. For subscriptions consume
 `contextlib.aclosing` on early exit. Requests use real dispatch and scoped DI,
 not sockets. They can still execute real application side effects.
 
-## Documentation map
+## English guides
 
+- [Overview](en/README.md)
 - [Writing and running tests](en/writing-and-running-tests.md): case lifecycle, dependency injection, discovery, CLI flags and environment defaults.
 - [MCP testing](en/mcp-testing.md): client signatures, metadata overrides, result assertions and scoped subscription example.
 - [Results and API reference](en/results-and-reference.md): engine contract, status mapping, report shape, runner and caching.
-- [Manual en español](es/README.md): the same guides in Spanish.
+
+## Español
+
+- [Índice en español](es/README.md)
+- [Escribir y ejecutar pruebas](es/writing-and-running-tests.md)
+- [Probar herramientas MCP dentro del proceso](es/mcp-testing.md)
+- [Resultados, configuración y referencia](es/results-and-reference.md)

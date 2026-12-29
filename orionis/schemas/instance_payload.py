@@ -2,7 +2,7 @@
 
 from collections.abc import Collection, Mapping
 import types
-from typing import Annotated, Union, get_args, get_origin
+from typing import Annotated, get_args, get_origin
 from weakref import WeakKeyDictionary
 import msgspec
 
@@ -29,7 +29,7 @@ def matching_type(annotation: object, value: object) -> object | None:
     origin = get_origin(annotation)
     if origin is Annotated:
         return matching_type(get_args(annotation)[0], value)
-    if origin is Union or origin is types.UnionType:
+    if origin is types.UnionType:
         return next(
             (
                 match

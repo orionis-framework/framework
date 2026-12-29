@@ -15,7 +15,15 @@ valida entradas tipadas y salidas estructuradas, incluidos resultados en
 streaming. Cada integración controla la respuesta de transporte; el validador
 no devuelve respuestas HTTP.
 
-En HTTP, una instancia `Schema` devuelta directamente por el controlador se valida antes de crear la respuesta JSON. Esto comprueba también instancias construidas o modificadas en Python y sus schemas anidados. Una salida inválida produce estado `500`; no es un error `422` del cliente. La anotación de retorno por sí sola no convierte un diccionario en un schema. Las respuestas que no son instancias `Schema` no ejecutan este proceso; envolver previamente un schema en `JSONResponse` tampoco activa esta validación automática.
+El kernel HTTP valida cada `Schema` devuelto directamente antes de generar
+el JSON, incluidas las instancias modificadas y anidadas. El estado predeterminado
+es 200. Para cambiarlo, añadir cabeceras o programar una tarea en segundo plano,
+importa `response` desde `orionis.http` y usa
+[`return response.schema(result, status_code=201)`](../../../http/docs/es/responses.md)
+en el controlador. El método conserva la instancia y su tipo. Una salida
+inválida produce un error de servidor (`500`) sin aplicar las opciones indicadas.
+La anotación de retorno por sí sola no convierte un diccionario en un esquema.
+Envolver la instancia en `JSONResponse` omite la validación automática de salida.
 
 La metadata documental alimenta compiladores JSON Schema/OpenAPI sin formar parte de la validación de instancia.
 

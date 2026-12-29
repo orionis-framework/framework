@@ -1,24 +1,41 @@
 # Orionis source map
 
-Start with a literal API, setting or phrase. Use one language per lookup.
-In a consuming app run the following from its root. In the framework checkout
-omit `-I` to use the current branch. Use the selected interpreter directly
-if the project does not use uv.
+- **Building an app** — Start with [Application](APPLICATION.md), the project's
+  `bootstrap/app.py` and a relevant test. Use the installed package.
+- **Changing Orionis** — Use [Core](CORE.md) and the checkout's public tests.
+  **Omit `-I`** in the commands below to read the current branch.
+- **Configuring an assistant** — See [Agent setup](AGENT_SETUP.md) for Codex,
+  Claude Code, GitHub Copilot and clients without shell access.
+
+## Verify before generating code
+
+Run a focused lookup from the project root. If the project uses another
+environment manager, replace `uv run --no-sync python` with its interpreter.
 
 ```sh
+uv run --no-sync python -I -B -m orionis.guidelines --find Route.get --module support
 uv run --no-sync python -I -B -m orionis.guidelines --find unique_id --module queues --lang es
-```
-
-The header identifies the release and root. Hits give package-relative files
-and one-based lines. Drop `--module queues` to search all manuals. With a module,
-also check the listed case-sensitive Python matches. For flags use `--find=--hot`.
-The default language is English. Use a short term if a phrase misses.
-
-If needed, select a range around a match (up to 80 lines, inclusive).
-
-```sh
 uv run --no-sync python -I -B -m orionis.guidelines queues/docs/es/jobs-and-dispatch.md --lines 175:204
 ```
+
+1. Check the release and path in the header against the intended project.
+   Read `MODULE/docs/llms.txt` for vocabulary and links. Search manuals with
+   `--find TERM` (English by default, `--lang es` for Spanish). Use
+   `--find=--hot` for a flag. Omit `--module` to discover relevant components.
+   Historical plans and audits remain readable by path outside search results.
+2. Follow a package-relative result with `--lines FIRST:LAST`. Numbers start
+   at one and both ends count toward the 80-line limit. Read the surrounding
+   prerequisites and failure behavior before reusing an example.
+3. With `--module`, check case-sensitive Python locations too. For `Class.method`
+   look for a signature beside the source path. The reader shows up to three
+   direct declarations from Python files and typing stubs. A trailing `…`
+   marks a shortened signature. Confirm the public import,
+   parameters, whether the result needs awaiting and the active scope against
+   the implementation and a test or caller. Search hits may be mere mentions.
+4. If a name is missing, shorten the query, check spelling, exports, base
+   classes and the bound service. Use sources for the exact release if the
+   reader or document is missing. Report conflicting or unsupported behavior.
+   Never fill gaps with conventions from another framework.
 
 ## Find a starting file
 
@@ -30,16 +47,18 @@ For example, `Route.get` maps to `support/facades/router.pyi`.
 | Task | Module | Source | Topic |
 | --- | --- | --- | --- |
 | Bootstrap, paths, config | [foundation](../foundation/docs/llms.txt) | `application.py` | `configuration` |
-| Environment values | [environment](../environment/docs/llms.txt) | `functions.py` | `typed-configuration` |
+| Environment values | [environment](../environment/docs/llms.txt) | `facade.py` | `typed-configuration` |
 | Framework version | [metadata](../metadata/docs/llms.txt) | `framework.py` | `runtime-and-release` |
 | Dependency injection | [container](../container/docs/llms.txt) | `container.py` | `bindings-and-invocation` |
 | Reflection | [introspection](../introspection/docs/llms.txt) | `reflection.py` | `dependencies-and-discovery` |
 | Facades and utilities | [support](../support/docs/llms.txt) | `facades/` | `facades-and-runtime-utilities` |
-| Routes, requests, WebSockets | [http](../http/docs/llms.txt) | `routes/router.py` | `routing` |
+| Routes and groups | [http](../http/docs/llms.txt) | `routes/router.py` | `routing` |
+| Request injection, payloads | [http](../http/docs/llms.txt) | `request.py` | `requests-and-validation` |
+| WebSockets | [http](../http/docs/llms.txt) | `websocket.py` | `websockets` |
 | Swagger UI, /openapi.json | [http](../http/docs/llms.txt) | `openapi/` | `openapi` |
 | Outbound HTTP | [http](../http/docs/llms.txt) | `client/` | `http-client` |
 | Schemas, validation | [schemas](../schemas/docs/llms.txt) | `validator.py` | `validation-and-errors` |
-| Inertia pages, forms, SSR | [inertia](../inertia/docs/llms.txt) | `inertia.py` | `README` |
+| Inertia pages, forms, SSR (React, Vue, Svelte) | [inertia](../inertia/docs/llms.txt) | `inertia.py` | `README` |
 | Vite, HMR, manifests | [vite](../vite/docs/llms.txt) | `vite.py` | `README` |
 | Jinja templates | [view](../view/docs/llms.txt) | `engine.py` | `rendering-templates` |
 | Auth, guards, tokens | [auth](../auth/docs/llms.txt) | `manager.py` | `authorization` |
@@ -54,6 +73,8 @@ For example, `Route.get` maps to `support/facades/router.pyi`.
 | After-response tasks | [background](../background/docs/llms.txt) | `tasks.py` | `response-tasks` |
 | Event loops | [aio](../aio/docs/llms.txt) | `loop.py` | `async-execution` |
 | Commands, generators | [console](../console/docs/llms.txt) | `cli.py` | `built-in-commands` |
+| `uv run orionis reactor` | [console](../console/docs/llms.txt) | `interactive/` | `built-in-commands` |
+| `Reactor.call` in a running app | [console](../console/docs/llms.txt) | `core/reactor.py` | `output-and-programmatic-execution` |
 | Hubs and streams | [realtime](../realtime/docs/llms.txt) | `hub.py` | `hubs-and-methods` |
 | MCP servers and tools | [mcp](../mcp/docs/llms.txt) | `dispatcher.py` | `servers-and-tools` |
 | Mail | [mail](../mail/docs/llms.txt) | `manager.py` | `sending-and-results` |
@@ -62,13 +83,13 @@ For example, `Route.get` maps to `support/facades/router.pyi`.
 | Exception policy | [failure](../failure/docs/llms.txt) | `runtime.py` | `handling-exceptions` |
 | Test discovery | [test](../test/docs/llms.txt) | `core/engine.py` | `writing-and-running-tests` |
 
-## Check context only where needed
+## Cross-component lookups
 
-- [Application](APPLICATION.md) covers consumer conventions. Confirm registrations
-  in the project's `bootstrap/app.py` and compare the installed release with
-  the relevant dependency entry. Never silently switch to a global interpreter.
-- [Core](CORE.md) covers contributions, tests and distribution checks.
-  Inspect the corresponding `tests/<module>/` in the checkout.
-- If the installed reader predates search, pass the document path alone.
-  If a document or the reader is missing, use sources for that exact release
-  and report anything unverified. Keep `CLAUDE.md` pointing to `@AGENTS.md`.
+| Question | First check | Follow through |
+| --- | --- | --- |
+| How do I register a route? | `Route.get` in `support` | `Route.get` in `http`, then the project's registered route file |
+| Where is a form validated? | `pageForm` in `inertia` or `http` | `Schema.validate` in `schemas` resolves to `orionis.schemas.validator.Schema`. Declare payload types with `orionis.schemas.Schema`. |
+| Where does configuration get its type? | `Env.get` in `environment` | The actual `config/` file and `foundation/core_config.py` |
+| When is a job submitted? | `Queue.dispatch` in `support` | `PendingDispatch` in `queues` and the configured driver |
+| How does a page action respond? | `Inertia.render` in `support` | Check `IInertia` in `inertia`. Await rendering. Call `flash` and `redirect` synchronously. |
+| Is this an interactive command? | `orionis reactor` in `console` | Inspect `Reactor.call` in `support` for programmatic dispatch |

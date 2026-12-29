@@ -3,7 +3,7 @@
 from collections.abc import Collection, Iterable, Mapping
 from functools import lru_cache
 import types
-from typing import Annotated, Union, get_args, get_origin
+from typing import Annotated, get_args, get_origin
 import msgspec
 from orionis.schemas.constraint_plan import constraint_plan
 from orionis.schemas.instance_payload import (
@@ -378,7 +378,7 @@ def _coerce_value(
             args[0],
             enabled=enabled or any(isinstance(item, Coerce) for item in args[1:]),
         )
-    if origin is Union or origin is types.UnionType:
+    if origin is types.UnionType:
         return _coerce_union(value, annotation, enabled=enabled)
     if isinstance(annotation, type) and issubclass(annotation, msgspec.Struct):
         return coerce_payload(value, annotation, enabled=enabled)

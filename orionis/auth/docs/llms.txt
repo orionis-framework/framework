@@ -46,6 +46,7 @@ async def sign_in(email: str, password: str) -> bool:
 ## Documentation
 
 - [Module index](README.md): Architecture and bilingual navigation.
+- [English guide](en/README.md)
 - [Configuration and storage](en/configuration.md): Bootstrap, defaults, environment variables and SQL setup.
 - [Identity and sessions](en/identity-and-session.md): Model requirements, guards, login and request ownership.
 - [Authorization](en/authorization.md): Assignments, route enforcement, snapshots and resource policies.

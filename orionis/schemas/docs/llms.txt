@@ -1,4 +1,4 @@
-# Orionis Schemas
+# orionis.schemas
 
 > Typed Python input and output records backed by `msgspec.Struct`. Orionis
 > compiles structural constraints, prepares explicitly coercible values and
@@ -64,16 +64,29 @@ asyncio.run(main())
   `errors[path]`, not parsed message text; `error()` returns the summary
   and grouped details. Do not mask declaration errors, cancellation, or
   service failures as invalid input.
+- HTTP controllers can return a `Schema` directly for validated JSON 200.
+  For custom status, headers or a background task, import `response` from
+  `orionis.http` and use `return response.schema(result, status_code=201)`
+  during the request. Keep the concrete schema return type. Invalid output
+  yields 500. `response.json(result)` bypasses this validation.
 - There is no global schema configuration. `Unique` queries the selected
   SQL connection; enforce database uniqueness separately. `ActiveUrl` does
   DNS resolution only. Upload rules borrow files and do not close them.
   Do not assume Pydantic validators, synchronous validation, or JSON Schema
   enforcement of Python rules. Do not call internal planners or collectors.
 
-## Documentation map
+## English guides
 
+- [Overview](en/README.md)
 - [Declaration](en/declaring-schemas.md): types, aliases, optionality and `Coerce`.
 - [Public API and constraints](en/constraints-and-reference.md): imports, signatures, codes, metadata and implementation map.
 - [Application rules](en/application-rules.md): catalog, external dependencies and custom async rules.
 - [Validation and errors](en/validation-and-errors.md): nested failures, revalidation, HTTP, MCP and realtime integration.
-- [Manual en español](es/README.md): the same topics in Spanish.
+
+## Español
+
+- [Índice en español](es/README.md)
+- [Declarar schemas y convertir datos](es/declaring-schemas.md)
+- [Constraints, metadatos y referencia](es/constraints-and-reference.md)
+- [Reglas de aplicación y validación con I/O](es/application-rules.md)
+- [Validación, errores e integración](es/validation-and-errors.md)

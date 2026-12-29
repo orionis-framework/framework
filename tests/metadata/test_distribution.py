@@ -150,6 +150,7 @@ class TestDistributionContents(TestCase):
                 "tools/pydoctor/source.py",
                 "tests/inertia/fixtures/v3/reference.json",
                 "benchmarks/http_compare/run.py",
+                "benchmarks/openapi/run.py",
                 "benchmark-results/summary.json",
                 "benchmark-report/results.csv",
                 "benchmark-artifacts/package.whl",

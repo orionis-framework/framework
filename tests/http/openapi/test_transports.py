@@ -94,6 +94,29 @@ class PreviewController(BaseController):
         self.calls.append(company_id)
         return PreviewOut(company_id=company_id, display_name=payload.display_name)
 
+    async def create(self, company_id: int, payload: PreviewIn) -> PreviewOut:
+        """
+        Return a typed preview with its creation status and resource location.
+
+        Parameters
+        ----------
+        company_id : int
+            Identifier converted from the request path.
+        payload : PreviewIn
+            Validated input injected by the container.
+
+        Returns
+        -------
+        PreviewOut
+            Preview to validate and encode with the configured HTTP metadata.
+        """
+        preview = await self.preview(company_id, payload)
+        return response.schema(
+            preview,
+            status_code=201,
+            headers={"Location": f"/v1/companies/{company_id}"},
+        )
+
 
 def preview_table(*, documented: bool) -> dict:
     """Register the same grouped action with and without route metadata.
@@ -684,6 +707,62 @@ class TestDocumentationTransports(TestCase):
                     )
                     self.assertEqual(status, 415)
             self.assertEqual(PreviewController.calls, [*before, 7, 7, 7, 7])
+
+    async def testCreatedSchemaMatchesDocumentedStatusAndHeaders(self) -> None:
+        """
+        Infer the created response from the controller's schema annotation.
+
+        Returns
+        -------
+        None
+            Compare the public contract and both transports with and without
+            a route cache round trip.
+        """
+        router = make_router()
+        router._setKind("api")
+        router.post(
+            "/v1/companies/{company_id:int}/preview",
+            [PreviewController, "create"],
+        ).document(
+            visibility="public",
+            security=(),
+            responses={201: ResponseSpec("Created", headers={"Location": str})},
+        )
+        cold = compile_router(router)
+        cache = RouteCache()
+        warm, _ = cache.fromCache(json.loads(json.dumps(cache.toCache(cold, None))))
+        for cached, table in ((False, cold), (True, warm)):
+            result = build_document(
+                table,
+                app=None,
+                audience="public",
+                api_version="1.0.0",
+            )
+            self.assertFalse(result.has_errors, result.report)
+            operation = result.document["paths"][_TEMPLATE]["post"]
+            definitions = result.document["components"]["schemas"]
+            self.assertEqual(set(operation["responses"]), {"201", "422"})
+            created = operation["responses"]["201"]
+            self.assertEqual(created["headers"]["Location"]["schema"]["type"], "string")
+            schema = created["content"][_JSON]["schema"]
+            self.assertEqual(schema["$ref"], "#/components/schemas/PreviewOut")
+            kernel = await self._boot(table)
+            for interface in ("asgi", "rsgi"):
+                with self.subTest(interface=interface, cached=cached):
+                    status, headers, raw = await _exchange(
+                        kernel,
+                        interface,
+                        "POST",
+                        _PATH,
+                        _VALID,
+                    )
+                    self.assertEqual(status, HTTPStatus.CREATED, raw)
+                    self.assertEqual(headers["location"], "/v1/companies/7")
+                    self.assertTrue(headers["content-type"].startswith(_JSON))
+                    payload = json.loads(raw)
+                    self.assertEqual(payload, {"companyId": 7, "displayName": "Ana"})
+                    validate_example(payload, schema, definitions)
+        self.assertEqual(PreviewController.calls, [7, 7, 7, 7])
 
     async def testRangeHeadOptionsAndPreflightPreserveWireBehavior(self) -> None:
         """Describe a file without synthesizing operations or changing delivery.

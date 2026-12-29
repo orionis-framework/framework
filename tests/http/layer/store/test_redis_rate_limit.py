@@ -69,7 +69,8 @@ class TestRedisRateLimitStore(TestCase):
     """Verify command boundaries and resource ownership using explicit doubles."""
 
     async def testBuildsLazyClientFromConnectionFields(self) -> None:
-        """Pass IPv6 and literal credentials directly to the real Redis client.
+        """
+        Configure the Redis client with IPv6, literal credentials and no retries.
 
         Returns
         -------
@@ -96,6 +97,7 @@ class TestRedisRateLimitStore(TestCase):
             self.assertEqual(options["password"], credential)
             self.assertEqual(options["socket_connect_timeout"], 2)
             self.assertEqual(options["socket_timeout"], 2)
+            self.assertEqual(options["retry"].get_retries(), 0)
             self.assertEqual(pool.max_connections, 100)
             self.assertFalse(pool._available_connections)
             self.assertFalse(pool._in_use_connections)

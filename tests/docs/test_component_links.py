@@ -14,6 +14,30 @@ from tests.docs.test_agent_guidelines import component_documents
 class TestComponentLinks(unittest.TestCase):
     """Keep component links usable from installed distributions."""
 
+    def testComponentIndexesCoverBothLanguages(self) -> None:
+        """
+        Verify the entry points shared by all component manuals.
+
+        Returns
+        -------
+        None
+            Require both localized guides, their indexes and the agent summary.
+        """
+        documents = component_documents()
+        components = {path.split("/", 1)[0] for path in documents}
+        entries = (
+            "README.md",
+            "README.es.md",
+            "en/README.md",
+            "es/README.md",
+            "llms.txt",
+        )
+        required = {
+            f"{component}/docs/{entry}" for component in components for entry in entries
+        }
+        if missing := required - documents:
+            self.fail("Missing component indexes: " + ", ".join(sorted(missing)))
+
     def testLocalLinksResolveToBundledDocuments(self) -> None:
         """Resolve manual links against the package's case-sensitive inventory.
 

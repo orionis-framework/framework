@@ -859,14 +859,13 @@ class TestMailComposerStorageAttachments(TestCase):
         self.assertEqual(self.storage.metadata_calls, 0)
 
     async def testMetadataThenNameThenBinaryFallback(self) -> None:
-        """Fall back from backend metadata to inference and octet-stream.
-
-        Validates the documented MIME resolution order.
+        """
+        Prefer backend metadata, then the filename extension, then octet-stream.
 
         Returns
         -------
         None
-            Assertions verify the behavior described above.
+            Verify the MIME type of each prepared attachment.
         """
         self.storage.mime_type = "image/png"
         prepared = await self.prepareAttachment()
@@ -877,6 +876,13 @@ class TestMailComposerStorageAttachments(TestCase):
         )
 
         self.storage.mime_type = "unsupported"
+        prepared = await self.prepareAttachment(name="report.pdf")
+        parsed = BytesParser(policy=policy.default).parsebytes(prepared.mime)
+        self.assertEqual(
+            next(parsed.iter_attachments()).get_content_type(),
+            "application/pdf",
+        )
+
         prepared = await self.prepareAttachment(name="unknown.extension-unregistered")
         parsed = BytesParser(policy=policy.default).parsebytes(prepared.mime)
         self.assertEqual(

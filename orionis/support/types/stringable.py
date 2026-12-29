@@ -34,6 +34,8 @@ _RE_SQUISH = re.compile(r"\s+")
 """Whitespace runs collapsed by squish."""
 _RE_NUMBERS = re.compile(r"\D")
 """Characters excluded by numeric-character extraction."""
+_RE_DATE_DIRECTIVE = re.compile(r"%[-_0-9^#]*([dYyGcx])")
+"""Day and year directives, including optional padding and width modifiers."""
 _RE_HEADLINE = re.compile(r"\b\w+\b")
 """Word tokens used to construct headline case."""
 _RE_UCSPLIT = re.compile(r"[A-Z][a-z]*|[a-z]+|\d+")
@@ -3931,12 +3933,13 @@ class Stringable(str):
 
     def toDate(self: Self, format_str: str | None = "%Y-%m-%d") -> datetime:
         """
-        Convert string to a datetime object.
+        Parse the string as a date or ISO timestamp.
 
         Parameters
         ----------
         format_str : str or None, optional
-            Format string for parsing. Defaults to "%Y-%m-%d". None uses ISO syntax.
+            Use ``%Y-%m-%d`` by default or ``None`` for ISO syntax.
+            A day of the month without a year uses 1900.
 
         Returns
         -------
@@ -3949,19 +3952,17 @@ class Stringable(str):
         ValueError
             If the input does not match the format or ISO syntax.
         """
-        # Import necessary modules
         from orionis.support.facades.datetime import DateTime
 
-        # Get the string representation
         s = str(self)
-
-        # If format_str is None, use fromisoformat
         try:
-            parsed = (
-                datetime.fromisoformat(s)
-                if format_str is None
-                else datetime.strptime(s, format_str)
-            )
+            if format_str is None:
+                parsed = datetime.fromisoformat(s)
+            elif _RE_DATE_DIRECTIVE.findall(format_str.replace("%%", "")) == ["d"]:
+                # Make strptime's historical default explicit for yearless dates.
+                parsed = datetime.strptime(f"1900-{s}", f"%Y-{format_str}")
+            else:
+                parsed = datetime.strptime(s, format_str)
             if parsed.tzinfo is None:
                 local = DateTime.fromDatetime(parsed)
                 return datetime.combine(local.date(), local.timetz())

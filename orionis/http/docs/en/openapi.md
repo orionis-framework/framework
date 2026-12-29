@@ -76,6 +76,8 @@ With `app.env="development"` and `app.debug=True`, the interface includes intern
 Put the declarations in an importable API route module registered at [startup](routing.md).
 
 ```python
+from orionis.http import response
+from orionis.http.openapi import ResponseSpec
 from orionis.schemas import Schema
 from orionis.support.facades import Route
 
@@ -91,17 +93,30 @@ class PreviewOut(Schema, rename="camel"):
 
 
 async def preview(company_id: int, payload: PreviewIn) -> PreviewOut:
-    return PreviewOut(company_id=company_id, display_name=payload.display_name)
+    result = PreviewOut(company_id=company_id, display_name=payload.display_name)
+    return response.schema(
+        result,
+        status_code=201,
+        headers={"Location": f"/companies/{company_id}/preview"},
+    )
 
 
-Route.post("/companies/{company_id:int}/preview", preview).name("companies.preview")
+(
+    Route.post("/companies/{company_id:int}/preview", preview)
+    .name("companies.preview")
+    .document(responses={201: ResponseSpec("Created", headers={"Location": str})})
+)
 ```
 
-The contract describes `POST /companies/{company_id}/preview`, its required integer parameter, a JSON object with `displayName` and `note`, a JSON 200 success and the native API 422 error. The client must supply `note` and can send `null`. Fields use the encoded HTTP names. Model docstrings and default values are omitted. Explicit field descriptions and examples are published. Review the entire nested model before sharing it.
+The contract describes `POST /companies/{company_id}/preview`, its required integer parameter, a JSON object with `displayName` and `note`, a JSON 201 response with a `Location` header and the native API 422 error. The client must supply `note` and can send `null`. Fields use the encoded HTTP names. Model docstrings and default values are omitted. Explicit field descriptions and examples are published. Review the entire nested model before sharing it.
+
+[`response.schema()`](responses.md) sets the actual status and headers. The generator reads the return annotation and `.document()` without executing the handler. Omit `content` from `ResponseSpec` to infer the JSON body from `PreviewOut`. For a direct `Schema`, the generator defaults to 200 when no success is declared. If the handler can return both 200 and 201, declare both.
 
 When a request and its response share a model, the generator checks which fields are required in each direction. For example, a client can omit a field with a default. The serializer usually includes it in the response unless you use `omit_defaults=True` or assign `msgspec.UNSET` to a field that accepts it. If the requirements differ, the contract has two schemas and updates nested references as well.
 
-Only schemas injected by the container imply request bodies. For multiple injected schemas, declare a single struct covering every reader’s encoded fields, types and requirements across all media. Test the request against both models. Incompatible models prevent publication of a public contract. A default scalar does not create a query parameter. `QUERY` is a separate HTTP method and can carry a body. Confirm GET and DELETE bodies explicitly with `body` and test client support. A return annotation guides inference. A direct dictionary or struct becomes JSON 200. Only a direct `Schema` triggers output revalidation. Specify constructed `JSONResponse` statuses, web redirects and custom policy errors explicitly.
+Only schemas injected by the container imply request bodies. For multiple injected schemas, declare a single struct covering every reader’s encoded fields, types and requirements across all media. Test the request against both models. Incompatible models prevent publication of a public contract. A default scalar does not create a query parameter. `QUERY` is a separate HTTP method and can carry a body. Confirm GET and DELETE bodies explicitly with `body` and test client support.
+
+A direct dictionary or plain `msgspec.Struct` becomes JSON 200. Only a direct `Schema` triggers output revalidation. Specify constructed `JSONResponse` statuses, web redirects and custom policy errors explicitly.
 
 ## Document manual reads
 

@@ -6,7 +6,7 @@ from contextlib import suppress
 from email import policy
 from email.message import EmailMessage
 from email.utils import format_datetime, make_msgid
-from mimetypes import guess_type
+from mimetypes import guess_file_type
 from orionis.aio import Loop
 from orionis.mail.entities.attachment import Attachment
 from orionis.mail.entities.content import Content
@@ -319,7 +319,7 @@ class MailComposer:
             mime_type = media_type(
                 declaration.mime_type
                 or storage_type
-                or guess_type(name)[0]
+                or guess_file_type(name)[0]
                 or _DEFAULT_MEDIA_TYPE,
             )
             main_type, sub_type = mime_type.split("/")

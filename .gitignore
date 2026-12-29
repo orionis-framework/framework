@@ -7,7 +7,11 @@
 /resources/
 /routes/
 /storage/
-/.docs-build-*/
+
+# Ignore local settings at any depth. Publish only the root reference.
+.env
+.env.*
+!/.env.reference
 
 # ========================
 # Orionis utilities
@@ -16,7 +20,7 @@
 /orionis.sh
 
 # ========================
-# Python
+# Python and local dependencies
 # ========================
 __pycache__/
 *.py[cod]
@@ -24,9 +28,12 @@ __pycache__/
 *.so
 !*.pyi
 .venv/
+.venv-*/
 venv/
 env/
-.env
+node_modules/
+.uv-cache/
+.uv-cache-task
 
 # ========================
 # Testing and coverage
@@ -34,9 +41,13 @@ env/
 /tests/real_database/
 .coverage
 .coverage.*
+/coverage.xml
+/coverage.json
 htmlcov/
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
+/.ruff_*
 /benchmark-results/
 /benchmark-artifacts/
 /benchmark-report/
@@ -49,25 +60,26 @@ dist/
 *.egg-info/
 .eggs/
 
+# GitHub Pages publishes the tracked docs/ directory.
+/.docs-build-*/
+
 # ========================
 # IDEs
 # ========================
 .vscode/
 .idea/
-.ruff_cache/
-/.ruff_*
 
 # ========================
 # Local GitHub configuration
 # ========================
 .github/*.md
+!.github/copilot-instructions.md
 
 # ========================
 # Logs and caches
 # ========================
 *.log
 *.cache
-.uv-cache-task
 
 # ========================
 # Operating system

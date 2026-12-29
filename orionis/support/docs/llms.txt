@@ -1,4 +1,4 @@
-# Orionis Support
+# orionis.support
 
 > Shared value types, dataclass serialization, process utilities, bounded
 > thread offloading and the facade namespace. Support is not itself a
@@ -37,9 +37,11 @@ assert config.get("page", MISSING) is MISSING
   `orionis.support.structures.freezer.FreezeThaw` freezes dict/list/tuple
   graphs, not arbitrary objects. A mapping proxy is not recursively inspected.
 - `orionis.support.facades` exposes service proxies, not service implementations.
-  `await SomeFacade.resolve()` resolves the target; a synchronous selector
-  generally needs a pinned facade or a resolved target. Check the owning
-  module and the matching stub before choosing `await`. `Session` requires
+  For example, `from orionis.support.facades import Log` uses the logger
+  provider. After boot, `await Log.resolve()` returns the instance and
+  `Log.info("Ready")` writes synchronously. Check the owning provider and
+  matching stub (here `orionis/support/facades/logger.pyi`) before choosing
+  `await`. `Session` requires
   an active bound scope. `Inertia` requires an active page request.
   `DateTime` is standalone with application-configured timezone/locale.
   Do not retain scoped services globally.
@@ -52,10 +54,18 @@ assert config.get("page", MISSING) is MISSING
   not mutation. `Singleton` constructors are synchronous and per concrete class.
   Use the public modules listed below, not private indexes or cache internals.
 
-## Documentation map
+## English guides
 
+- [Overview](en/README.md)
 - [Collections and strings](en/collections-and-strings.md): signatures, aliasing, grouping, serialization and parsing.
 - [Entities and structures](en/entities-and-structures.md): constructors, metadata, copying and graph preservation.
 - [Facades and runtime utilities](en/facades-and-runtime-utilities.md): complete facade catalog, import paths, clock, diagnostics, metaclasses and sizing.
 - [Concurrency and cancellation](en/concurrency.md): execution budgets, ownership, cancellation and shutdown.
-- [Manual en español](es/README.md): equivalent guides in Spanish.
+
+## Español
+
+- [Índice en español](es/README.md)
+- [Transformar colecciones y cadenas](es/collections-and-strings.md)
+- [Entidades y estructuras de datos](es/entities-and-structures.md)
+- [Facades, fechas y utilidades del runtime](es/facades-and-runtime-utilities.md)
+- [Trabajo acotado y cancelación](es/concurrency.md)

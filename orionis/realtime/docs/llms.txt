@@ -1,4 +1,4 @@
-# Orionis Realtime
+# orionis.realtime
 
 > Typed RPC, server events, streams and client results over an Orionis
 > WebSocket route. The built-in manager keeps live connections and group
@@ -60,10 +60,18 @@ ID for correlation, not `ready.connection_id`.
   backplane, offline queue, acknowledgement of client effects, or replay.
   Do not assume compatibility with APIs from other hub libraries.
 
-## Documentation map
+## English guides
 
+- [Overview](en/README.md)
 - [Hubs and methods](en/hubs-and-methods.md): routing, naming, injection, validation and lifecycle hooks.
 - [Wire protocol](en/protocol-and-streaming.md): directional envelopes, correlation, cancellation, terminals and close behavior.
 - [Groups and deployment](en/groups-and-deployment.md): recipient selection, configuration defaults, backpressure and worker boundaries.
 - [API reference](en/api-reference.md): exported symbols, manager and codec signatures, errors and return types.
-- [Índice en español](es/README.md): equivalent guides in Spanish.
+
+## Español
+
+- [Índice en español](es/README.md)
+- [Crear un hub con operaciones tipadas](es/hubs-and-methods.md)
+- [Protocolo, streams y resultados bidireccionales](es/protocol-and-streaming.md)
+- [Grupos, broadcasts y despliegue](es/groups-and-deployment.md)
+- [Referencia de API de realtime](es/api-reference.md)

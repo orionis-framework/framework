@@ -289,7 +289,7 @@ class AzureStorageDriver(IStorageDriver):
             ``ContentSettings`` with the guessed MIME type, or ``None``
             when no type could be guessed.
         """
-        mime = mimetypes.guess_type(normalized)[0]
+        mime = mimetypes.guess_file_type(normalized)[0]
         if not mime:
             return None
         return self._sdk.ContentSettings(content_type=mime)
@@ -736,7 +736,7 @@ class AzureStorageDriver(IStorageDriver):
             asyncio.to_thread(self.__propsSync, normalized),
         )
         stored = getattr(props.content_settings, "content_type", None)
-        return stored or mimetypes.guess_type(normalized)[0]
+        return stored or mimetypes.guess_file_type(normalized)[0]
 
     async def lastModified(self: Self, path: str) -> datetime:
         """
@@ -975,7 +975,7 @@ class AzureStorageDriver(IStorageDriver):
                 visibility=(
                     Visibility.PUBLIC.value if is_public else Visibility.PRIVATE.value
                 ),
-                mimeType=stored_type or mimetypes.guess_type(normalized)[0],
+                mimeType=stored_type or mimetypes.guess_file_type(normalized)[0],
                 createdAt=props.creation_time,
                 etag=str(props.etag or "").strip('"') or None,
                 checksum=bytes(stored_md5).hex() if stored_md5 else None,

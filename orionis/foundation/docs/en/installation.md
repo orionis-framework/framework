@@ -66,7 +66,9 @@ Configure the matching service and provision its database or storage resources a
 
 ## Prepare local configuration
 
-Consult the generated project's `.env.reference` for optional settings. Some older skeletons supply `.env.example` or `env.example` instead. File assignments loaded from `.env` override matching process values. Keep the file and generated key private. Use a stable key across workers that read the same encrypted data and coordinate its replacement with readers of existing ciphertext. [Checkout environment reference](../../../../.env.reference) · [Environment precedence](../../../environment/docs/en/operations-and-reference.md) · [Application key setup](../../../encrypter/docs/en/README.md)
+Use the framework's `.env.reference` to find all Orionis settings. Copy only the application settings you need to your project's private `.env` and leave the process and worker section commented.
+
+File assignments loaded from `.env` override matching process values. Keep the file and generated key private. Use a stable key across workers that read the same encrypted data and coordinate its replacement with readers of existing ciphertext. [Checkout environment reference](../../../../.env.reference) · [Environment precedence](../../../environment/docs/en/operations-and-reference.md) · [Application key setup](../../../encrypter/docs/en/README.md)
 
 | Symptom | Check |
 | --- | --- |

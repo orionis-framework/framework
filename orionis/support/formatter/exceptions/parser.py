@@ -35,9 +35,7 @@ class ExceptionParser(IExceptionParser):
         )
         self._tb = tb
         """Tb supplied through ``tb``."""
-        self._exc_type: str = (
-            tb.exc_type.__name__ if tb.exc_type else type(exception).__name__
-        )
+        self._exc_type: str = type(exception).__name__
         """Type of the exception being formatted."""
         self._error_code: Any = getattr(exception, "code", None)
         """Error code produced by ``getattr``."""

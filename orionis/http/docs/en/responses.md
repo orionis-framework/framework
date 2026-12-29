@@ -2,7 +2,7 @@
 
 Describe the status, media and headers of constructed responses with [ResponseSpec](openapi.md).
 
-Import `response` from `orionis.http`. The shared factory creates a separate response on each call. Return it from a controller and let the ASGI or RSGI adapter handle delivery.
+Import `response` from `orionis.http`. Return the result from a controller and let the ASGI or RSGI adapter handle delivery.
 
 ## Choosing a response
 
@@ -18,6 +18,39 @@ assert result.getHeader("x-request-id") == ["docs-example"]
 ```
 
 Use `html()` or `text()` for text or bytes. Escape untrusted data before inserting it into raw HTML, or pass it as a template variable with escaping enabled. `json()` serializes values and supports options such as `indent`, `ensure_ascii`, `separators` and `default`. `make()` creates a generic response with an optional media type. `noContent()` defaults to 204.
+
+## Returning a validated schema
+
+Returning a `Schema` directly produces JSON with status 200. To change the status, supply headers or schedule a `BackgroundTask`, call `response.schema()` inside the HTTP handler. Keep the concrete return annotation.
+
+```python
+from orionis.http import response
+from orionis.schemas import Schema
+
+
+class PreviewInput(Schema):
+    title: str
+
+
+class PreviewResult(Schema):
+    document_id: int
+    heading: str
+
+
+async def preview(document_id: int, payload: PreviewInput) -> PreviewResult:
+    result = PreviewResult(document_id=document_id, heading=payload.title.strip())
+    return response.schema(
+        result,
+        status_code=201,
+        headers={"Location": f"/documents/{document_id}"},
+    )
+```
+
+`response.schema()` is synchronous and requires an active HTTP request. It returns the same instance unchanged. The options apply only when the handler returns that instance directly. The kernel validates it before serializing the JSON. If validation fails, the server returns 500 without applying the custom headers or running the optional `background` task. Wrapping the result in `response.json()` bypasses automatic output validation.
+
+Use a status from 200 through 599 except 204, 205 and 304. Use `response.noContent()` for an empty response. Declare the status and headers separately in [OpenAPI](openapi.md).
+
+`response.schema()` copies the headers immediately. It rejects invalid values, duplicate names even when the casing differs, and explicit `Content-Length` or `Transfer-Encoding`. If you set `Content-Type`, use `application/json` with an optional UTF-8 charset.
 
 ## Rendering templates
 

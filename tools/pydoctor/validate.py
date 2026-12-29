@@ -1,4 +1,8 @@
-"""Reject incomplete API pages and broken local links before publication."""
+"""
+Validate generated API pages and their local links.
+
+Use ``--published`` to check the final site artifacts as well.
+"""
 
 from __future__ import annotations
 import argparse
@@ -12,7 +16,19 @@ from urllib.parse import unquote, urlsplit
 
 
 def missing_artifacts(directory: Path) -> list[str]:
-    """Return required publication files that are missing, empty or unreadable."""
+    """
+    Find missing, empty or unreadable publication files.
+
+    Parameters
+    ----------
+    directory : pathlib.Path
+        Root of the generated documentation site.
+
+    Returns
+    -------
+    list[str]
+        Names of required files that fail the readability or content check.
+    """
     missing = []
     for name in (
         "index.html",
@@ -40,15 +56,29 @@ def missing_artifacts(directory: Path) -> list[str]:
 
 
 class _Page(HTMLParser):
-    """Collect navigation targets and documentation diagnostics from one page."""
+    """
+    Collect links, anchors and documentation diagnostics from one HTML page.
+
+    Attributes
+    ----------
+    identifiers : set[str]
+        Element IDs and named anchors available as fragment targets.
+    links : set[str]
+        Distinct link destinations found in anchor elements.
+    problems : set[str]
+        CSS classes marking missing or malformed documentation.
+    field_tables : int
+        Number of rendered documentation field tables.
+    """
 
     def __init__(self) -> None:
-        """Initialize the HTML parser and per-page validation state.
+        """
+        Initialize the HTML parser and per-page validation state.
 
         Returns
         -------
         None
-            Prepare anchor, link and documentation-field collections.
+            Start with empty collections and a zero field-table count.
         """
         super().__init__(convert_charrefs=True)
         self.identifiers: set[str] = set()
@@ -57,19 +87,20 @@ class _Page(HTMLParser):
         self.field_tables = 0
 
     def handleStarttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        """Read anchors, local references and visible documentation errors.
+        """
+        Record navigation targets and Pydoctor markers from an opening tag.
 
         Parameters
         ----------
         tag : str
             HTML element name.
-        attrs : list[tuple[str, str or None]]
-            Attributes supplied by the standard HTML parser.
+        attrs : list[tuple[str, str | None]]
+            Attribute names and values supplied by the HTML parser.
 
         Returns
         -------
         None
-            Record identifiers, links and incomplete documentation markers.
+            Update the page collections and count any field table.
         """
         attributes = dict(attrs)
         identifier = attributes.get("id")
@@ -98,7 +129,8 @@ class _Page(HTMLParser):
 
 @cache
 def _local_target(directory: str, href: str) -> tuple[str, str] | None:
-    """Normalize a local URL without repeated filesystem operations.
+    """
+    Resolve a local link relative to its source page or the site root.
 
     Parameters
     ----------
@@ -110,7 +142,8 @@ def _local_target(directory: str, href: str) -> tuple[str, str] | None:
     Returns
     -------
     tuple[str, str] or None
-        Relative path and fragment, or None for an external reference.
+        Decoded site-relative path and fragment, or None for an external URL.
+        An empty path refers to the current page.
     """
     url = urlsplit(href)
     if url.scheme or url.netloc:
@@ -132,19 +165,21 @@ def validate_site(  # NOSONAR
     *,
     published: bool = False,
 ) -> dict[str, object]:
-    """Inspect the complete generated site before replacing published files.
+    """
+    Check generated pages for broken links and documentation errors.
 
     Parameters
     ----------
     directory : pathlib.Path
         Root of a completed pydoctor HTML build.
     published : bool, optional
-        Also require the final search, inventory and crawler files.
+        Also require the final publication artifacts. Defaults to False.
 
     Returns
     -------
     dict[str, object]
-        Page and API counts, plus any broken links or incomplete fields.
+        Counts of HTML pages, API objects and NumPy field tables, plus a
+        list of validation errors.
     """
     files = {
         path.relative_to(directory).as_posix(): path
@@ -201,12 +236,13 @@ def validate_site(  # NOSONAR
 
 
 def main() -> int:
-    """Validate a generated site passed on the command line.
+    """
+    Validate the requested site and write its JSON report to standard output.
 
     Returns
     -------
     int
-        Zero for a complete site, or one when any validation check fails.
+        Zero if all checks pass, or one if the report contains errors.
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)

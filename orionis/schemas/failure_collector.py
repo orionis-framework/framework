@@ -3,7 +3,7 @@
 from __future__ import annotations
 import types
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Annotated, Union, get_args, get_origin
+from typing import TYPE_CHECKING, Annotated, get_args, get_origin
 import msgspec
 import msgspec.structs
 from orionis.schemas.entities.failure import ValidationFailure
@@ -49,7 +49,7 @@ def _nested_schema(tp: object) -> type[msgspec.Struct] | None:
         return _nested_schema(get_args(tp)[0])
 
     # Unions may declare the schema in any member.
-    if origin is Union or origin is types.UnionType:
+    if origin is types.UnionType:
         for arg in get_args(tp):
             found = _nested_schema(arg)
             if found is not None:

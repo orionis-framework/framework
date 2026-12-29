@@ -25,7 +25,7 @@
 - Each transient resolution creates a new instance. Singleton instances are cached per container and scoped instances per active scope. `instance()` writes into the current scope when present, otherwise it registers a singleton. A scoped instance can shadow a global binding.
 - Keep child work inside its scope. Child tasks may inherit the same scope and retain a closed reference after exit. The scope clears cached values and closes stored unstarted native coroutines. Manage resource cleanup and externally supplied tasks in their owner.
 - Use `Application` to discover and boot providers. Check `areProvidersBooted` for eager hook completion or await `app.boot()` in a headless entry point. A deferred binding starts through resolution. An independent resolver can wait for that provider's boot.
-- Use `await SomeFacade.method(...)` for ordinary unpinned facade calls. Reserve `pin()` for a service whose instance may persist on the facade class. `ScopedFacade` accesses an already published value in an active scope. Resolve a lazy scoped binding within the scope before using its scoped facade.
+- Await calls on an unpinned facade. For example, after creation use `from orionis.support.facades import Application` and `await Application.config("app.name")`. Pinning a regular facade retains its instance on the class. Use `await Cache.pin()` for direct cache selectors only as described in the [cache guide](../../cache/docs/llms.txt). `ScopedFacade` accesses an already published value in an active scope. Resolve a lazy scoped binding within the scope before using its scoped facade.
 
 ### Minimal example
 

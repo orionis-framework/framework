@@ -23,16 +23,20 @@
 
 ### Record an event in a booted app
 
+Call `log_report()` from an action after the logging provider pins `Log`.
+
 ```python
 from orionis.support.facades import Log
 
-Log.info("event=report_ready report_id=42")
-assert Log.getLogger().name == "__orionis__"
+
+def log_report() -> None:
+    Log.info("event=report_ready report_id=42")
+    assert Log.getLogger().name == "__orionis__"
 ```
 
 ### Own startup and shutdown for queued delivery
 
-Pass a fresh application and a writable log path to this coroutine before boot.
+Pass a fresh application and a writable path ending in `.log` to this coroutine before boot.
 
 ```python
 from pathlib import Path

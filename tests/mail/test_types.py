@@ -6,6 +6,7 @@
 import subprocess
 import sys
 import typing
+from collections.abc import Callable
 from inspect import isfunction
 from orionis.mail import types as mail_types
 from orionis.mail.composer import MailComposer
@@ -76,12 +77,7 @@ class TestMailTypes(TestCase):
         """
         for name in ("MessageCallback", "Delivery", "TransportFactory"):
             value = getattr(mail_types, name).__value__
-            self.assertIs(
-                typing.get_origin(value),
-                typing.get_origin(
-                    typing.Callable[[int], int],
-                ),
-            )
+            self.assertIs(typing.get_origin(value), Callable)
 
     def testPublicAnnotationsResolveWithoutCallerNamespaces(self) -> None:
         """Resolve public mail annotations for runtime dependency inspection.

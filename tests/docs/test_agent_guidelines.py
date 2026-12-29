@@ -1,12 +1,18 @@
 # ruff: noqa: PT009, PT027, S603
 # Use native unittest assertions and run the active interpreter without a shell.
-"""Verify the bundled guides and manuals and their read-only entry point."""
+"""
+Verify the bundled guides and manuals and their read-only entry point.
 
+Exercise the CLI separately from the public API checks.
+"""
+
+import ast
 import re
 import subprocess
 import sys
 import unittest
 from contextlib import redirect_stderr
+from importlib import import_module
 from importlib.metadata import version
 from importlib.resources import files
 from io import StringIO
@@ -17,7 +23,7 @@ from urllib.parse import urlsplit
 
 from markdown import markdown
 from orionis.guidelines import __main__ as reader
-from orionis.guidelines.search import find
+from orionis.guidelines.search import HISTORICAL_DOCS, find
 
 _ROOT = Path(__file__).resolve().parents[2]
 _SOURCE_PACKAGE = _ROOT / "orionis"
@@ -106,7 +112,11 @@ def read_guide(*arguments: str) -> subprocess.CompletedProcess[bytes]:
 
 
 class TestAgentGuidelines(unittest.TestCase):
-    """Keep the checkout entry points and the installed reading contract in sync."""
+    """
+    Keep the checkout entry points and the installed reading contract in sync.
+
+    Check navigation, API evidence and isolated command behavior.
+    """
 
     def testSourceMapCoversEveryComponentInBothLanguages(self) -> None:
         """Verify the starting files and manual names listed in the task map.
@@ -134,6 +144,181 @@ class TestAgentGuidelines(unittest.TestCase):
                     self.assertTrue(
                         (root / "docs" / language / f"{topic}.md").is_file(),
                     )
+
+    def testAgentSummariesCoverCurrentTopicsInBothLanguages(self) -> None:
+        """
+        Check the component identity, localized coverage and archive boundaries.
+
+        Returns
+        -------
+        None
+            Flag missing summaries, orphaned topics and obsolete guidance.
+        """
+        self.assertLessEqual(HISTORICAL_DOCS, component_documents())
+        for docs in _SOURCE_PACKAGE.glob("*/docs"):
+            with self.subTest(module=docs.parent.name):
+                text = (docs / "llms.txt").read_text(encoding="utf-8")
+                self.assertTrue(text.startswith(f"# orionis.{docs.parent.name}\n"))
+                links = set(re.findall(r"\]\(([^)#]+)", text))
+                topics = {
+                    path.relative_to(docs).as_posix()
+                    for lang in ("en", "es")
+                    for path in (docs / lang).rglob("*.md")
+                    if path.relative_to(_SOURCE_PACKAGE).as_posix()
+                    not in HISTORICAL_DOCS
+                }
+                self.assertIn("en/README.md", topics)
+                self.assertLessEqual(topics, links)
+                self.assertSetEqual(
+                    {path[3:] for path in topics if path.startswith("en/")},
+                    {path[3:] for path in topics if path.startswith("es/")},
+                )
+
+    def testSummaryImportsResolveAgainstThePublicAPI(self) -> None:
+        """
+        Parse Python samples and verify Orionis imports without running examples.
+
+        Returns
+        -------
+        None
+            Report invalid syntax, stale exports and misspelled import paths.
+        """
+        sample = re.compile(r"^```python\n(.*?)^```", re.MULTILINE | re.DOTALL)
+        for summary in _SOURCE_PACKAGE.glob("*/docs/llms.txt"):
+            text = summary.read_text(encoding="utf-8")
+            for block in sample.finditer(text):
+                line = text.count("\n", 0, block.start()) + 1
+                with self.subTest(summary=summary, line=line):
+                    tree = ast.parse(block[1], filename=str(summary))
+                    self._checkImports(tree)
+
+    def _checkImports(self, tree: ast.Module) -> None:
+        """
+        Resolve Orionis symbols referenced by a parsed sample.
+
+        Parameters
+        ----------
+        tree : ast.Module
+            Syntax tree of a single Python block.
+
+        Returns
+        -------
+        None
+            Check explicit exports where the package declares them.
+        """
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name.partition(".")[0] == "orionis":
+                        import_module(alias.name)
+            if not isinstance(node, ast.ImportFrom) or not node.module:
+                continue
+            if node.module.partition(".")[0] != "orionis":
+                continue
+            module = import_module(node.module)
+            for alias in node.names:
+                self.assertTrue(hasattr(module, alias.name), alias.name)
+                if hasattr(module, "__all__"):
+                    self.assertIn(alias.name, module.__all__)
+
+    def testSearchOmitsHistoricalDesignsAndAudits(self) -> None:
+        """
+        Exclude old proposals from lookups while retaining direct access.
+
+        Returns
+        -------
+        None
+            Verify that a historical title cannot become current guidance.
+        """
+        for path in HISTORICAL_DOCS:
+            with self.subTest(path=path):
+                module, _, language, _ = path.split("/", 3)
+                original = (_SOURCE_PACKAGE / path).read_text(encoding="utf-8")
+                heading = original.splitlines()[0]
+                self.assertNotIn(
+                    path,
+                    find(files("orionis"), heading, module, language),
+                )
+                self.assertIn(heading, read_guide(path).stdout.decode())
+
+    def testQualifiedSearchFindsRealMethodSignaturesWithoutBooting(self) -> None:
+        """
+        Match synchronous, asynchronous and awaitable-returning declarations.
+
+        Returns
+        -------
+        None
+            Check the owner, file, exact definition line and return annotation.
+        """
+        for module, symbol, path, declaration, annotation in (
+            ("support", "Route.get", "facades/router.pyi", "def get(", "FluentRoute"),
+            (
+                "support",
+                "Queue.dispatch",
+                "facades/queue.pyi",
+                "def dispatch(",
+                "PendingDispatch",
+            ),
+            (
+                "support",
+                "Inertia.render",
+                "facades/inertia.pyi",
+                "async def render(",
+                "Response",
+            ),
+            ("environment", "Env.get", "facade.py", "def get(", "Any"),
+            ("schemas", "Schema.validate", "validator.py", "async def validate[", "S"),
+        ):
+            with self.subTest(symbol=symbol):
+                result = read_guide("--find", symbol, "--module", module)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                hits = result.stdout.decode().partition("\n\n")[2].splitlines()
+                self.assertLessEqual(len(hits), 6)
+                source = hits[-1]
+                self.assertIn(f"Source | {module}/{path}:", source)
+                self.assertIn(f" | {symbol} | ", source)
+                self.assertIn(f" | {declaration}", source)
+                self.assertIn(f" -> {annotation}", source)
+                line = int(source.partition(":")[2].split()[0])
+                original = (_SOURCE_PACKAGE / module / path).read_text(encoding="utf-8")
+                self.assertIn(declaration, original.splitlines()[line - 1])
+
+    def testQualifiedSearchRejectsGuessesAndSkipsExecutableCode(self) -> None:
+        """
+        Distinguish methods from mentions, unrelated classes and nested functions.
+
+        Returns
+        -------
+        None
+            Check spelling, result bounds and static-only inspection.
+        """
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            component = root / "demo"
+            (component / "docs" / "en").mkdir(parents=True)
+            (component / "broken.py").write_text(
+                "class Page: def show(",
+                encoding="utf-8",
+            )
+            (component / "sample.py").write_text(
+                "raise RuntimeError('Do not import')\n"
+                "# Page.fake()\n"
+                "class Other:\n    def fake(self): ...\n"
+                "class Page:\n    def show(self, label='" + "x" * 1000 + "'):\n"
+                "        def fake(): ...\n        return 'private body'\n",
+                encoding="utf-8",
+            )
+            result = find(root, "Page.show", "demo", "en")
+            self.assertIn("demo/sample.py:6", result)
+            self.assertIn("def show(", result)
+            self.assertNotIn("private body", result)
+            self.assertTrue(result.endswith("…"))
+            self.assertLess(len(result), 500)
+            self.assertNotIn("def fake", find(root, "Page.fake", "demo", "en"))
+            self.assertIn("No matches", find(root, "Page.Show", "demo", "en"))
+            self.assertIn("INDEX.md", find(root, "Page.show", "typo", "en"))
+        missing = read_guide("--find", "Route.inventedOperation", "--module", "support")
+        self.assertIn(b"No matches", missing.stdout)
 
     def testSearchLocatesManualAndCodeWithoutBooting(self) -> None:
         """Resolve a dispatch option to exact line numbers in the selected module.
@@ -349,7 +534,8 @@ class TestAgentGuidelines(unittest.TestCase):
             self.assertSetEqual(set(result.stdout.splitlines()), expected)
 
     def testCoreEntryPointsLeadToTheCheckoutIndex(self) -> None:
-        """Keep the two root entry points anchored in the checkout.
+        """
+        Keep the root entry points anchored in the checkout.
 
         Returns
         -------
@@ -359,6 +545,25 @@ class TestAgentGuidelines(unittest.TestCase):
         agents = (_ROOT / "AGENTS.md").read_text(encoding="utf-8")
         claude = (_ROOT / "CLAUDE.md").read_text(encoding="utf-8")
         self.assertIn("orionis/guidelines/INDEX.md", agents)
+        copilot = (_ROOT / ".github/copilot-instructions.md").read_text(
+            encoding="utf-8",
+        )
+        self.assertIn("../AGENTS.md", copilot)
+        for content in (agents, copilot):
+            self.assertIn("uv run --no-sync python -B -m orionis.guidelines", content)
+            self.assertIn("--find Route.get --module support", content)
+        summary = (_ROOT / "llms.txt").read_text(encoding="utf-8")
+        for guide in (_SOURCE_PACKAGE / "guidelines").glob("*.md"):
+            self.assertIn(f"(orionis/guidelines/{guide.name})", summary)
+        for path in re.findall(r"\]\(([^)]+)\)", summary):
+            self.assertTrue((_ROOT / path).is_file(), path)
+        setup = read_guide("AGENT_SETUP.md")
+        self.assertEqual(setup.returncode, 0, setup.stderr)
+        self.assertIn(
+            b"uv run --no-sync python -I -B -m orionis.guidelines",
+            setup.stdout,
+        )
+        self.assertIn(b".github/copilot-instructions.md", setup.stdout)
         rendered = markdown(claude, extensions=["fenced_code"])
         prose = re.sub(r"<pre>.*?</pre>", "", rendered, flags=re.DOTALL)
         self.assertRegex(prose, r"(?m)(?:^|<p>)@AGENTS\.md(?:$|</p>)")

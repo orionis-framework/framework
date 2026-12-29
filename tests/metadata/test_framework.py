@@ -486,7 +486,7 @@ class TestFrameworkProjectManifest(TestCase):
             discovery = tomllib.load(source)["tool"]["setuptools"]["packages"]["find"]
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
-            for package in ("orionis/support", "tools/pydoctor"):
+            for package in ("orionis/support", "tools/pydoctor", "benchmarks/openapi"):
                 (root / package).mkdir(parents=True)
             selected = find_namespace_packages(
                 where=temporary,

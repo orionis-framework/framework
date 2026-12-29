@@ -38,6 +38,8 @@ estándar. Omitir el argumento usa `strptime` con ese formato de solo fecha;
 **pasa `None` explícitamente** para analizar una marca temporal ISO. Se
 conserva el desplazamiento explícito; sin él se usa la zona de la aplicación.
 `Stringable.toDate` no tiene parámetro `tz`. Un texto inválido lanza `ValueError`.
+Si el formato indica el día del mes y omite el año, se usa 1900. Para
+interpretar el 29 de febrero, incluye un año bisiesto en el texto y en el formato.
 
 `Stringable.split()` y `split(None, limit)` usan la separación nativa por espacios, incluida la entrada vacía y los espacios consecutivos. Un patrón textual mantiene la separación regex; un entero positivo conserva los fragmentos de longitud fija. El modo de fragmentos conserva todos los elementos independientemente de `limit`. Los tamaños inválidos y límites no enteros lanzan errores explícitos en vez de descartar la entrada silenciosamente.
 

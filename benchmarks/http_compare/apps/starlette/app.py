@@ -1,4 +1,8 @@
-"""Serve the benchmark response through Starlette's ASGI router."""
+"""
+Serve the benchmark response through Starlette's ASGI router.
+
+Register the root handler directly on the application router.
+"""
 
 from typing import TYPE_CHECKING
 from starlette.applications import Starlette  # pyright: ignore[reportMissingImports]

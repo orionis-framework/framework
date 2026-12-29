@@ -5,12 +5,13 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import Literal, Optional
+from typing import Literal
 import msgspec
 import orionis.http as http_module
 from orionis.auth.contracts.authenticatable import IAuthenticatable
 from orionis.auth.contracts.context import IAuthenticationContext
 from orionis.auth.context.functions import current_auth_context
+from orionis.schemas.fields import Nullable
 
 
 def freeze_json(value: object) -> object:
@@ -83,7 +84,7 @@ class McpRequest:
     authentication: IAuthenticationContext = field(default_factory=current_auth_context)
     """Authentication produced by ``field``."""
     # Python 3.15 dataclasses resolve dotted string annotations during decoration.
-    native_request: Optional["http_module.Request"] = None  # noqa: UP045
+    native_request: Nullable["http_module.Request"] = None
     """Underlying HTTP request when this call arrived over HTTP."""
 
     def __post_init__(self) -> None:

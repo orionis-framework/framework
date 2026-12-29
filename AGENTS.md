@@ -1,18 +1,25 @@
 # Orionis framework
 
-Use this checkout. Start with the symbol and its tests. Skip generated `docs/`,
-local apps, virtual environments and private `tests/real_database/`.
+This is the framework source. Work from this checkout. Skip generated `docs/`,
+local apps, virtual environments and private `tests/real_database/`. For a
+consuming project follow its own instructions and the installed release.
 
-- Know the API? Search `orionis/<module>/` and `tests/<module>/` for the
-  definition and callers. Check facade signatures in `orionis/support/facades/*.pyi`.
+- Check the public import in the package's `__init__.py`, then the declaration,
+  implementation and a caller in the public tests. Verify parameter names,
+  return type, how to await the result and which runtime scope is required.
+  Check facade signatures in `orionis/support/facades/*.pyi`.
 - Need a rule or example? Run one focused lookup from the root.
   `uv run --no-sync python -B -m orionis.guidelines --find unique_id --module queues --lang es`
   returns manual and code locations. Drop `--module queues` to discover a module,
   or see [the map](orionis/guidelines/INDEX.md). Read only the relevant lines,
   e.g. `orionis/queues/docs/es/jobs-and-dispatch.md` near the reported match.
+  For an exact method try `--find Route.get --module support`.
 - Use [Core](orionis/guidelines/CORE.md) for the specific conventions or
   release checks you need and [Application](orionis/guidelines/APPLICATION.md)
   for consumer behavior. Skip unrelated chapters and translations.
+- If evidence conflicts, trace the running code and record the mismatch.
+  Never infer an import, command, option or directory from another framework.
+  If you cannot verify a claim, say what is missing before proposing a change.
 
 Preserve local edits, optional imports and runtime annotations. Keep secrets
 out of logs. Use camelCase methods, snake_case functions and NumPy docstrings.

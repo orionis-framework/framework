@@ -9,7 +9,7 @@ from collections import OrderedDict
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from threading import RLock
-from typing import TYPE_CHECKING, Annotated, Union, get_args, get_origin
+from typing import TYPE_CHECKING, Annotated, get_args, get_origin
 import msgspec.structs
 from orionis.schemas.meta.validation import ValidationMetadata
 from orionis.schemas.rule import Rule
@@ -87,7 +87,7 @@ def _type_contains_nested(tp: object, *, rules_only: bool = False) -> bool:
     origin = get_origin(tp)
 
     # Unions may contain nested schemas in any member, so check all members.
-    if origin is Union or origin is types.UnionType:
+    if origin is types.UnionType:
         return any(
             _type_contains_nested(a, rules_only=rules_only) for a in get_args(tp)
         )
@@ -136,7 +136,7 @@ def _warm_child_plan(tp: object) -> None:
         return
 
     # Unions may contain nested schemas in any member, so check all members.
-    if origin is Union or origin is types.UnionType:
+    if origin is types.UnionType:
         for arg in get_args(tp):
             _warm_child_plan(arg)
 
@@ -451,7 +451,7 @@ def _visit_schema_plan(
     while get_origin(hint) is Annotated:
         hint = get_args(hint)[0]
     origin = get_origin(hint)
-    if origin in {Union, types.UnionType} or (
+    if origin is types.UnionType or (
         isinstance(origin, type) and issubclass(origin, Collection)
     ):
         for item in get_args(hint):

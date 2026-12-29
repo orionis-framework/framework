@@ -88,9 +88,14 @@ containing private values out of CI.
 
 ## Additional browser checks
 
-The framework's `.github/workflows/test.yml` runs the browser suite for
-each adapter on Linux, Windows and macOS. The Linux web integration job checks
-Swagger UI, Live and the DevTools extension separately.
+On pushes to `1.x`, `.github/workflows/test.yml` runs each adapter's browser
+suite on Linux and Windows. The Linux web integration job checks Swagger UI,
+Live and the DevTools extension separately.
+
+Set the repository Actions variable `ORIONIS_TEST_MACOS` to `true` to include
+all three adapters in the independent `test-macos.yml` run on subsequent
+pushes to `1.x`. Leaving it unset skips macOS. Both workflows use the same
+browser steps in `test-platforms.yml`.
 
 To reproduce the Vue job, set `ADAPTER` to `vue` in your shell and run the
 following commands from this directory. Replace `vue` with `react` or

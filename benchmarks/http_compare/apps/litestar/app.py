@@ -1,4 +1,8 @@
-"""Serve the benchmark response through Litestar's ASGI router."""
+"""
+Serve the benchmark response through Litestar's ASGI router.
+
+Register the plain-text handler without generating an OpenAPI schema.
+"""
 
 from litestar import Litestar, MediaType, Response, get  # pyright: ignore[reportMissingImports]
 

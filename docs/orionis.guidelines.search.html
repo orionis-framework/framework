@@ -184,6 +184,16 @@
 
 
 
+            <div class="itemName"><code><a href="#_methods" class="internal-link" title="orionis.guidelines.search._methods">_methods</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#_passages" class="internal-link" title="orionis.guidelines.search._passages">_passages</a></code>
             </div>
 
@@ -257,6 +267,26 @@
             </div>
 
 
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_SIGNATURE" class="internal-link" title="orionis.guidelines.search._SIGNATURE">_SIGNATURE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#HISTORICAL_DOCS" class="internal-link" title="orionis.guidelines.search.HISTORICAL_DOCS">HISTORICAL<wbr></wbr>_DOCS</a></code>
+            </div>
+
+
     </li>
 </ul>
 
@@ -282,7 +312,7 @@
 
 
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11603">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11605">
 
                 </input>
 
@@ -332,6 +362,16 @@
 
 
 
+            <div class="itemName"><code><a href="#_methods" class="internal-link" title="orionis.guidelines.search._methods">_methods</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#_passages" class="internal-link" title="orionis.guidelines.search._passages">_passages</a></code>
             </div>
 
@@ -405,6 +445,26 @@
             </div>
 
 
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_SIGNATURE" class="internal-link" title="orionis.guidelines.search._SIGNATURE">_SIGNATURE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#HISTORICAL_DOCS" class="internal-link" title="orionis.guidelines.search.HISTORICAL_DOCS">HISTORICAL<wbr></wbr>_DOCS</a></code>
+            </div>
+
+
     </li>
 </ul>
 
@@ -424,11 +484,11 @@
 
 
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11604">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11606">
 
                 </input>
 
-                <label class="lbl-toggle" for="expandableItemId11604">
+                <label class="lbl-toggle" for="expandableItemId11606">
 
 
                 </label>
@@ -612,27 +672,34 @@
         </div>
 
         <div class="extrasDocstring">
-          <a href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/guidelines/search.py" class="sourceLink">(source)</a>
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/search.py" class="sourceLink">(source)</a>
         </div>
 
         <div class="moduleDocstring">
-          <div><p>Locate relevant manual passages and source files without loading components.</p></div>
+          <div><p>Locate relevant manual passages and source files without loading components.</p>
+<p>Keep documentation examples separate from statically declared Python methods.</p>
+</div>
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id1088">
+          <table class="children sortable" id="id1089">
 
 
   <tr class="function">
 
     <td>Function</td>
     <td><code><a href="#_locations" class="internal-link" title="orionis.guidelines.search._locations">_locations</a></code></td>
-    <td>Locate literal Python matches within a single requested component.</td>
+    <td>Locate Python declarations and literal matches in one component.</td>
   </tr><tr class="function">
 
     <td>Function</td>
     <td><code><a href="#_manual_matches" class="internal-link" title="orionis.guidelines.search._manual_matches">_manual<wbr></wbr>_matches</a></code></td>
     <td>Search the current manuals for a single component and language.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_methods" class="internal-link" title="orionis.guidelines.search._methods">_methods</a></code></td>
+    <td>Read direct method declarations without importing or evaluating the source.</td>
   </tr><tr class="function">
 
     <td>Function</td>
@@ -668,6 +735,16 @@
     <td>Constant</td>
     <td><code><a href="#_MAX_HITS" class="internal-link" title="orionis.guidelines.search._MAX_HITS">_MAX<wbr></wbr>_HITS</a></code></td>
     <td>Limit the number of distinct manual sections in one response.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_SIGNATURE" class="internal-link" title="orionis.guidelines.search._SIGNATURE">_SIGNATURE</a></code></td>
+    <td>Limit each declaration to a single short line.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#HISTORICAL_DOCS" class="internal-link" title="orionis.guidelines.search.HISTORICAL_DOCS">HISTORICAL<wbr></wbr>_DOCS</a></code></td>
+    <td>Keep past audits and design proposals available only by explicit path.</td>
   </tr>
 </table>
 
@@ -689,7 +766,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_locations</span><span class="function-signature">(<span class="rst-sig-param">component: <code><a href="https://docs.python.org/3/library/importlib.resources.abc.html#importlib.resources.abc.Traversable" class="intersphinx-link">Traversable</a></code>, </span><span class="rst-sig-param">term: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/guidelines/search.py#L138">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/search.py#L209">
 
       (source)
     </a>
@@ -701,7 +778,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Locate literal Python matches within a single requested component.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">component:</span><code><tt class="rst-docutils rst-literal">Traversable</tt></code></td><td class="fieldArgDesc">Package selected by the caller.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">term:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Case-sensitive spelling of a symbol, flag or other literal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Up to three source locations, with definitions first.</td></tr></table></div>
+    <div><p>Locate Python declarations and literal matches in one component.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">component:</span><code><tt class="rst-docutils rst-literal">Traversable</tt></code></td><td class="fieldArgDesc">Package selected by the caller.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">term:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Case-sensitive spelling of a symbol, flag or other literal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Up to three direct method signatures or ranked literal matches.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -716,7 +793,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_manual_matches</span><span class="function-signature long-signature">(<span class="rst-sig-param">folder: <code><a href="https://docs.python.org/3/library/importlib.resources.abc.html#importlib.resources.abc.Traversable" class="intersphinx-link">Traversable</a></code>, </span><span class="rst-sig-param">prefix: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">needle: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" class="intersphinx-link">Iterator</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/guidelines/search.py#L169">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/search.py#L254">
 
       (source)
     </a>
@@ -733,6 +810,33 @@
 </div><div class="basefunction">
 
 
+  <a name="orionis.guidelines.search._methods">
+
+  </a>
+  <a name="_methods">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_methods</span><span class="function-signature">(<span class="rst-sig-param">text: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">owner: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">member: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" class="intersphinx-link">Iterator</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/search.py#L167">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_methods" title="orionis.guidelines.search._methods">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Read direct method declarations without importing or evaluating the source.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">text:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Python source or typing stub.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">owner:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Exact top-level class name.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">member:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Exact method name.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Yields</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a> and <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Declaration line and normalized signature, including decorators.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
   <a name="orionis.guidelines.search._passages">
 
   </a>
@@ -743,7 +847,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_passages</span><span class="function-signature">(<span class="rst-sig-param">text: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">term: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" class="intersphinx-link">Iterator</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/guidelines/search.py#L101">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/search.py#L129">
 
       (source)
     </a>
@@ -770,7 +874,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_snippet</span><span class="function-signature">(<span class="rst-sig-param">line: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">offset: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">heading: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/guidelines/search.py#L70">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/search.py#L97">
 
       (source)
     </a>
@@ -797,7 +901,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_walk</span><span class="function-signature long-signature">(<span class="rst-sig-param">folder: <code><a href="https://docs.python.org/3/library/importlib.resources.abc.html#importlib.resources.abc.Traversable" class="intersphinx-link">Traversable</a></code>, </span><span class="rst-sig-param">prefix: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">suffixes: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" class="intersphinx-link">Iterator</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/importlib.resources.abc.html#importlib.resources.abc.Traversable" class="intersphinx-link">Traversable</a>]]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/guidelines/search.py#L37">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/search.py#L63">
 
       (source)
     </a>
@@ -824,7 +928,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">find</span><span class="function-signature">(<span class="rst-sig-param">root: <code><a href="https://docs.python.org/3/library/importlib.resources.abc.html#importlib.resources.abc.Traversable" class="intersphinx-link">Traversable</a></code>, </span><span class="rst-sig-param">term: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">module: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">language: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/guidelines/search.py#L200">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/search.py#L286">
 
       (source)
     </a>
@@ -851,7 +955,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">safe_resource</span><span class="function-signature">(<span class="rst-sig-param">item: <code><a href="https://docs.python.org/3/library/importlib.resources.abc.html#importlib.resources.abc.Traversable" class="intersphinx-link">Traversable</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/guidelines/search.py#L21">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/search.py#L46">
 
       (source)
     </a>
@@ -877,7 +981,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_EXCERPT</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/guidelines/search.py#L17">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/search.py#L24">
 
       (source)
     </a>
@@ -904,7 +1008,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_MAX_HITS</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/0882b587210b1e18252e97cacd8d11d6a6355ec4/orionis/guidelines/search.py#L14">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/search.py#L19">
 
       (source)
     </a>
@@ -919,6 +1023,62 @@
     <div><p>Limit the number of distinct manual sections in one response.</p></div>
     <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>5</code></pre></td></tr></table>
   </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.guidelines.search._SIGNATURE">
+
+  </a>
+  <a name="_SIGNATURE">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_SIGNATURE</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/search.py#L29">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_SIGNATURE" title="orionis.guidelines.search._SIGNATURE">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Limit each declaration to a single short line.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>384</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.guidelines.search.HISTORICAL_DOCS">
+
+  </a>
+  <a name="HISTORICAL_DOCS">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">HISTORICAL_DOCS</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/search.py#L34">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#HISTORICAL_DOCS" title="orionis.guidelines.search.HISTORICAL_DOCS">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Keep past audits and design proposals available only by explicit path.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>(<wbr></wbr>set([<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">foundation/docs/en/documentation-audit.md</span><span class="rst-variable-quote">'</span>,
+               <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">foundation/docs/es/documentation-audit.md</span><span class="rst-variable-quote">'</span>,
+               <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">http/docs/es/outbound-client/README.md</span><span class="rst-variable-quote">'</span>]))</code></pre></td></tr></table>
+  </div>
 </div>
         </div>
 
@@ -930,7 +1090,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-27 22:39:35.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-29 10:31:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

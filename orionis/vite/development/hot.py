@@ -22,7 +22,7 @@ from orionis.vite.assets.paths import VitePaths
 from orionis.vite.development.toolchain import find_tool, tool_environment
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import AsyncGenerator
     from orionis.foundation.contracts.application import IApplication
 
 
@@ -405,8 +405,9 @@ async def hot_server(
     port: int,
     vite_port: int | None,
     stop: asyncio.Event,
-) -> AsyncIterator[str | None]:
-    """Start Vite once and keep it alive across Python worker reloads.
+) -> AsyncGenerator[str | None]:
+    """
+    Start Vite once and keep it alive across Python worker reloads.
 
     Parameters
     ----------

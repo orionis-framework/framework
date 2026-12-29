@@ -1,12 +1,16 @@
-# ruff: noqa: PT009, TC001
+# ruff: noqa: PT009, PT027, TC001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
 """Exercise schema responses."""
 
 import asyncio
 from dataclasses import replace
-from typing import ClassVar
+from typing import ClassVar, get_type_hints
 import msgspec
+from orionis.background.task import BackgroundTask
+from orionis.container.context.manager import ScopeManager
+from orionis.http import Request, response as factory
+from orionis.http.enums.status import HTTPStatus
 from orionis.http.exceptions.response_validation import ResponseValidationException
 from orionis.http.responses import JSONResponse, Response
 from orionis.schemas.constraints import GreaterThanOrEqual
@@ -21,6 +25,7 @@ from tests.http.test_kernel import (
     _StubRsgiScope,
     boot_kernel,
     dispatch,
+    make_request_double,
     make_route,
 )
 from tests.http.test_support import replace_attribute
@@ -158,8 +163,238 @@ def explicit_response() -> Response:
     return JSONResponse(_Output(quantity=0))
 
 
+class _NamedResult(Schema, rename="camel"):
+    """Expose fields whose names might conflict with HTTP options."""
+
+    status_code: int
+    headers: str
+
+
+_SHARED = _Output(quantity=5)
+_DELIVERIES: list[str] = []
+
+
+def created() -> _Output:
+    """
+    Configure a shared result and mutate the source headers before returning.
+
+    Returns
+    -------
+    _Output
+        Instance shared with other controllers to test request isolation.
+    """
+    headers = {"Location": "/output/5"}
+    result = factory.schema(
+        _SHARED,
+        status_code=HTTPStatus.CREATED,
+        headers=headers,
+        background=BackgroundTask(_DELIVERIES.append, "created"),
+    )
+    headers.clear()
+    return result
+
+
+def accepted() -> _Output:
+    """
+    Return the shared result with different response options.
+
+    Returns
+    -------
+    _Output
+        Result of an accepted operation.
+    """
+    return factory.schema(_SHARED, status_code=202, headers={"Retry-After": "1"})
+
+
+def unconfigured() -> _Output:
+    """
+    Return the shared result without setting response options.
+
+    Returns
+    -------
+    _Output
+        Result that must receive the default JSON response.
+    """
+    return _SHARED
+
+
+def equal_result() -> _Output:
+    """
+    Return a different schema with the same field values.
+
+    Returns
+    -------
+    _Output
+        Equal instance without the original response metadata.
+    """
+    created()
+    return _Output(quantity=_SHARED.quantity)
+
+
+def invalid_configured() -> _NestedOutput:
+    """
+    Attach success options to an invalid nested output.
+
+    Returns
+    -------
+    _NestedOutput
+        Result with a mutated child that must fail validation.
+    """
+    return factory.schema(
+        mutated_nested(),
+        status_code=201,
+        headers={"X-Success": "yes"},
+        background=BackgroundTask(_DELIVERIES.append, "invalid"),
+    )
+
+
 class TestSchemaResponses(TestCase):
     """Exercise schema output validation through HTTP transport entry points."""
+
+    async def testResponseOptionsFollowOnlyTheReturnedInstance(self) -> None:
+        """
+        Dispatch concurrent requests that return the same object.
+
+        Returns
+        -------
+        None
+            Check isolation, header snapshots, background work and output rules.
+        """
+        _Ready.calls.clear()
+        _DELIVERIES.clear()
+        routes = {
+            f"/{name}": replace(
+                make_route(f"/{name}", function=name),
+                action={"module": __name__, "function": name},
+            )
+            for name in ("created", "accepted", "equal_result", "unconfigured")
+        }
+        kernel, app, _, catch = await boot_kernel(
+            routes={"GET": {"static": routes, "dynamic": []}},
+        )
+        with replace_attribute(type(app), "beginScope", ScopeManager):
+            first, second, other = await asyncio.gather(
+                dispatch(kernel, "/created"),
+                dispatch(kernel, "/accepted"),
+                dispatch(kernel, "/equal_result"),
+            )
+            later = await dispatch(kernel, "/unconfigured")
+        self.assertEqual(catch.handled, [])
+        self.assertEqual(_Ready.calls, ["ready"] * 4)
+        self.assertEqual(first.getStatusCode(), 201)
+        self.assertEqual(first.getHeader("Location"), ["/output/5"])
+        self.assertFalse(first.hasHeader("Retry-After"))
+        self.assertEqual(second.getStatusCode(), 202)
+        self.assertEqual(second.getHeader("Retry-After"), ["1"])
+        self.assertFalse(second.hasHeader("Location"))
+        self.assertIsNone(second.background)
+        for result in (other, later):
+            self.assertEqual(result.getStatusCode(), 200)
+            self.assertFalse(result.hasHeader("Location"))
+            self.assertFalse(result.hasHeader("Retry-After"))
+            self.assertIsNone(result.background)
+        self.assertEqual(_DELIVERIES, [])
+        await first.runBackground()
+        self.assertEqual(_DELIVERIES, ["created"])
+
+    async def testInvalidResultDiscardsSuccessOptions(self) -> None:
+        """
+        Reject an invalid child before constructing the configured response.
+
+        Returns
+        -------
+        None
+            Check the original failure, clean headers and absent background work.
+        """
+        _DELIVERIES.clear()
+        route = replace(
+            make_route("/output", function="invalid_configured"),
+            action={"module": __name__, "function": "invalid_configured"},
+        )
+        kernel, app, _, catch = await boot_kernel(
+            routes={"GET": {"static": {"/output": route}, "dynamic": []}},
+        )
+        with replace_attribute(type(app), "beginScope", ScopeManager):
+            result = await dispatch(kernel, "/output")
+        self.assertEqual(result.getStatusCode(), 500)
+        self.assertFalse(result.hasHeader("X-Success"))
+        self.assertIsNone(result.background)
+        self.assertEqual(_DELIVERIES, [])
+        self.assertIsInstance(catch.handled[0], ResponseValidationException)
+        self.assertIsInstance(catch.handled[0].__cause__, ValidationException)
+
+    async def testSchemaFactoryPreservesConcreteTypeAndFields(self) -> None:
+        """
+        Keep schema fields independent of HTTP options with matching names.
+
+        Returns
+        -------
+        None
+            Verify instance identity, encoded field names and runtime type hints.
+        """
+        value = _NamedResult(status_code=7, headers="body")
+        hints = get_type_hints(factory.schema)
+        self.assertIs(hints["content"], hints["return"])
+        self.assertIs(hints["return"].__bound__, Schema)
+        async with ScopeManager() as scope:
+            scope[Request] = make_request_double("/output")
+            result = factory.schema(value, status_code=202, headers={"X-Item": "7"})
+            self.assertIs(result, value)
+            self.assertEqual(
+                msgspec.json.decode(msgspec.json.encode(result)),
+                {"statusCode": 7, "headers": "body"},
+            )
+
+    async def testSchemaFactoryRequiresAnHttpRequest(self) -> None:
+        """
+        Reject calls without an active HTTP request.
+
+        Returns
+        -------
+        None
+            Verify that a plain container scope cannot receive HTTP options.
+        """
+        async with ScopeManager():
+            with self.assertRaisesRegex(RuntimeError, "active HTTP request"):
+                factory.schema(_SHARED)
+
+    async def testSchemaFactoryRejectsInvalidOptions(self) -> None:
+        """
+        Validate response options before saving them in the request scope.
+
+        Returns
+        -------
+        None
+            Reject invalid content, status, framing, field values and background work.
+        """
+        async with ScopeManager() as scope:
+            scope[Request] = make_request_double("/output")
+            for status in (-1, 100, 199, 204, 205, 304, 600):
+                with self.subTest(status=status), self.assertRaises(ValueError):
+                    factory.schema(_SHARED, status_code=status)
+            for headers in (
+                {"invalid name": "1"},
+                {"X-Test": "ok\r\nX-Extra: 1"},
+                {"X-Test": "🚀"},
+                {"X-Test": "a", "x-test": "b"},
+                {"Content-Length": "0"},
+                {"transfer-ENCODING": "chunked"},
+                {"Content-Type": "text/html"},
+                {"Content-Type": "application/json; charset=ascii"},
+            ):
+                with self.subTest(headers=headers), self.assertRaises(ValueError):
+                    factory.schema(_SHARED, headers=headers)
+            invalid_options: tuple[dict, ...] = (
+                {"content": {"quantity": 1}},
+                {"status_code": True},
+                {"status_code": "201"},
+                {"headers": []},
+                {"headers": {"X-Item": 7}},
+                {"background": object()},
+            )
+            for options in invalid_options:
+                with self.subTest(options=options), self.assertRaises(TypeError):
+                    factory.schema(**{"content": _SHARED, **options})
 
     async def testControllerOutputRunsRulesBeforeSerialization(self) -> None:
         """

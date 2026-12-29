@@ -1,4 +1,4 @@
-# Orionis ORM
+# orionis.orm
 
 > `orionis.orm` is the Python 3.14+ Active Record and fluent query layer of
 > Orionis Framework. It maps attributes and relationships, assembles SQL
@@ -77,6 +77,7 @@ async def first_note():
 
 ## English guides
 
+- [Overview](en/README.md)
 - [API reference](en/api-reference.md): exports, signatures, connection ownership and errors.
 - [Models and attributes](en/models-and-attributes.md): declarations, assignments, casting, serialization and persistence.
 - [Queries](en/querying.md): clauses, SQL preview, pagination, chunks and bulk writes.
@@ -85,6 +86,13 @@ async def first_note():
 - [Factories](en/factories-and-testing.md): Faker, states, sequences and isolated persistence.
 - [Schema types](en/schema-and-type-reference.md): columns, defaults, constraints and migration integration.
 
-## Spanish guides
+## Español
 
-- [Índice del ORM](es/README.md): the same guides in Spanish.
+- [Índice en español](es/README.md)
+- [Referencia de API del ORM](es/api-reference.md)
+- [Modelos, atributos y persistencia](es/models-and-attributes.md)
+- [Consultar, actualizar y paginar](es/querying.md)
+- [Relacionar y cargar modelos](es/relationships.md)
+- [Eventos, scopes y soft deletes](es/events-and-scopes.md)
+- [Factories y pruebas](es/factories-and-testing.md)
+- [Tipos y restricciones del esquema](es/schema-and-type-reference.md)

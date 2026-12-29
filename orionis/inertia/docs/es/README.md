@@ -81,11 +81,11 @@ Desde un proyecto de confianza con Python 3.14, uv y Node 24 con npm, ejecuta
 uv run orionis serve
 ```
 
-Abre [la aplicación](http://127.0.0.1:8000/). Con rutas Inertia, `APP_ENV=development` y `APP_DEBUG=True`, Orionis prepara el cliente antes de iniciar los procesos HTTP. Busca en la raíz o en `INERTIA_CLIENT_PATH` el script `vite build` y tres dependencias directas, `vite`, `@inertiajs/vite` y `@orionis-framework/vite-plugin`. Cada una debe tener una entrada en `package-lock.json` con datos de integridad y sin enlaces locales.
+Abre la URL de la aplicación que muestra Orionis. Las plantillas de React, Vue y Svelte usan direcciones locales distintas. Con rutas Inertia, `APP_ENV=development` y `APP_DEBUG=True`, Orionis prepara el cliente antes de iniciar los procesos HTTP. Busca en la raíz o en `INERTIA_CLIENT_PATH` el script `vite build` y tres dependencias directas, `vite`, `@inertiajs/vite` y `@orionis-framework/vite-plugin`. Cada una debe tener una entrada en `package-lock.json` con datos de integridad y sin enlaces locales.
 
 Si falta `node_modules`, Orionis ejecuta `npm ci` con los scripts de instalación desactivados. Solo reinstala dependencias que haya gestionado antes. Si gestionas tu propia instalación, debes tener Vite disponible. El ejecutable local de Vite carga código del proyecto, incluidos sus plugins. Activa la compilación automática solo en proyectos de confianza. npm recibe la configuración del registro y la compilación hereda las variables públicas `VITE_*`. El código del proyecto sigue teniendo acceso a archivos locales como `.env`. Nunca guardes credenciales en `VITE_*`.
 
-El plugin obtiene el disco público y el directorio de compilación mediante `reactor vite:paths --json`. Con la configuración predeterminada, escribe los recursos del navegador en `storage/app/public/build/assets/` y el manifiesto privado en `storage/inertia/client/manifest.json`. El servidor de desarrollo sirve en `/build/assets/` solo los archivos declarados en el manifiesto y verificados en disco. Las rutas de la aplicación tienen prioridad. Durante el desarrollo con `--hot`, Vite sirve los módulos directamente.
+Con la configuración predeterminada, el plugin de Vite escribe los recursos del navegador en `storage/app/public/build/assets/` y el manifiesto privado en `storage/inertia/client/manifest.json`. El servidor de desarrollo sirve en `/build/assets/` solo los archivos declarados en el manifiesto y verificados en disco. Las rutas de la aplicación tienen prioridad. Durante el desarrollo con `--hot`, Vite sirve los módulos directamente.
 
 El disco público mantiene su URL propia, normalmente `/static/`. Todo archivo que se coloque allí puede quedar accesible desde el navegador. En producción, asigna `/build/assets/` al directorio de recursos compilados y mantén privados el manifiesto y el renderer SSR. Si personalizas el disco o `ORIONIS_VITE_BUILD_DIRECTORY`, utiliza la misma configuración al compilar y al ejecutar la aplicación.
 
@@ -109,7 +109,7 @@ Elige un solo modo de integración por proyecto Vite.
 
 ## Personalizar el documento y el diseño compartido
 
-El esqueleto 1.19 usa `resources/views/app.html`. Para activarlo en un proyecto existente, crea la vista y define `INERTIA_ROOT_VIEW=app` en el entorno que lee `config/inertia.py`. Con `root_view=None` Orionis conserva su documento integrado.
+Las plantillas de Inertia usan `resources/views/app.html`. Para activar esta vista en un proyecto existente, créala y define `INERTIA_ROOT_VIEW=app` en el entorno que lee `config/inertia.py`. Con `root_view=None` Orionis conserva su documento integrado.
 
 ```html
 <!doctype html>
@@ -131,7 +131,7 @@ Usa `resources/js/Layouts/AppLayout` para la navegación persistente y la estruc
 
 ## Configurar el plugin nativo de Vite
 
-El esqueleto 1.19 instala `@orionis-framework/vite-plugin@0.4.0` y `@inertiajs/vite@3.12.0` como dependencias de desarrollo. La entrada `/inertia` registra las transformaciones oficiales de Inertia una sola vez. Conserva el adaptador en `vite.config.ts`.
+Las plantillas de Inertia instalan como dependencias de desarrollo `@orionis-framework/vite-plugin@0.4.0` desde el archivo de `vendor/npm/` y `@inertiajs/vite@3.12.0`. La entrada `/inertia` registra las transformaciones oficiales de Inertia una sola vez. Conserva el adaptador en `vite.config.ts`.
 
 ```ts
 import { defineConfig } from 'vite'
@@ -143,7 +143,11 @@ export default defineConfig({
 })
 ```
 
-Para Svelte, reemplaza el plugin de Vue por `svelte()`. React usa `[orionis({ entry: 'resources/js/app.tsx' }), react()]`. Configura la misma entrada en Orionis. Si inicias Vite manualmente, indica su puerto en `server.port` o en la variable de proceso `VITE_PORT` y usa `BACKEND_ORIGIN` para permitir otro origen local del backend. Puedes compilar con Node sin instalar Python.
+Para Svelte, reemplaza el plugin de Vue por `svelte()`. React usa `[orionis({ entry: 'resources/js/app.tsx' }), react()]`. Configura la misma entrada en Orionis. Si inicias Vite manualmente, indica su puerto en `server.port` o en la variable de proceso `VITE_PORT` y usa `BACKEND_ORIGIN` para permitir otro origen local del backend.
+
+Al compilar para el navegador o para SSR, el plugin busca el script `reactor` en la raíz de la aplicación. Las tres plantillas lo incluyen. Ejecuta `uv sync` antes de compilar para que el plugin pueda invocar `python reactor vite:paths --json` y obtener el disco público y el directorio de compilación. El [explorador interactivo de comandos](../../../console/docs/es/built-in-commands.md) se abre con `uv run orionis reactor`.
+
+Si solo tienes el código del frontend y falta el script `reactor`, el plugin compila con Node y escribe los recursos del navegador en `storage/app/public/build/`. En ese caso no puede detectar la configuración personalizada del disco de Orionis.
 
 Si `INERTIA_CLIENT_PATH=frontend`, pasa `appRoot: '..'` a `orionis` en `frontend/vite.config.ts`. El marcador, el manifiesto y el disco público pertenecen a la aplicación. El renderer privado permanece en `frontend/storage/inertia/ssr` junto a sus dependencias.
 

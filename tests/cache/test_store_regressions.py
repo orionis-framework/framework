@@ -5,6 +5,7 @@
 import asyncio
 from contextlib import contextmanager
 import json
+import warnings
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -15,6 +16,7 @@ from unittest.mock import patch
 from orionis.cache.stores.database import DatabaseCacheBackend, build
 from orionis.cache.stores.file import FileCacheBackend
 from orionis.cache.stores.memory import build as build_memory
+from orionis.cache.stores.redis import build as build_redis
 from orionis.database.connection import Connection
 from orionis.database.exceptions import QueryException
 from orionis.test import TestCase
@@ -179,6 +181,25 @@ class TestStoreRegressions(TestCase):
             await backend.set("value", None)
             self.assertIsNone(await backend.get("value", "missing"))
             self.assertTrue(await backend.exists("value"))
+
+    async def testRedisCloseReleasesTheOwnedConnectionPool(self) -> None:
+        """
+        Close the Redis pool through the public cache API without a live server.
+
+        Returns
+        -------
+        None
+            Check that the client awaits pool shutdown without deprecated calls.
+        """
+        backend = build_redis()
+        pool = backend.client.connection_pool
+        with (
+            warnings.catch_warnings(),
+            patch.object(pool, "aclose", wraps=pool.aclose) as close_pool,
+        ):
+            warnings.simplefilter("error", DeprecationWarning)
+            await backend.close()
+        close_pool.assert_awaited_once_with()
 
     async def testMemoryClearCancelsObsoleteExpirationCallbacks(self) -> None:
         """Retire old TTL callbacks before a cleared key can be reused.

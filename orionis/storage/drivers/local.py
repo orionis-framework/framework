@@ -761,7 +761,7 @@ class LocalStorageDriver(IStorageDriver):
             size=stats.st_size,
             lastModified=DateTime.fromTimestamp(stats.st_mtime),
             visibility=self.__visibilityFromMode(stats.st_mode),
-            mimeType=mimetypes.guess_type(normalized)[0],
+            mimeType=mimetypes.guess_file_type(normalized)[0],
             createdAt=created_at,
             etag=etag.hexdigest(),
             checksum=checksum.hexdigest(),
@@ -1114,7 +1114,7 @@ class LocalStorageDriver(IStorageDriver):
         str | None
             MIME type, or ``None`` when it cannot be determined.
         """
-        return mimetypes.guess_type(normalizeFilePath(path))[0]
+        return mimetypes.guess_file_type(normalizeFilePath(path))[0]
 
     async def lastModified(self: Self, path: str) -> datetime:
         """

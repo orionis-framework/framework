@@ -4,13 +4,14 @@
 
 ### Public entry points
 
+- Run `uv run orionis list` and `uv run orionis make:http-controller --help` from the application root to check the registry and the controller generator options. Substitute another registered signature for its flags. Commands load the project's `bootstrap/app.py` and can run startup hooks. In an active environment, `orionis` is the same entry point.
+- Use `uv run orionis reactor` for the [interactive command browser](en/built-in-commands.md#reactor) ([guía en español](es/built-in-commands.md#reactor)). The interface defaults to English. `--lang es` changes the interface and preserves command descriptions. Redirecting input or output prints the list once and exits. For automation, invoke the verified signature directly.
 - Use `uv run orionis serve --hot` for local Vite HMR in trusted Jinja or Inertia projects with development and debug enabled. Save `APP_HOST`, `APP_PORT` and `VITE_PORT` in `.env` or override them with `--host`, `--port` and `--vite-port`. Only `--hot` reads `VITE_PORT`. With no Vite port set, Orionis searches from 5173. Open the application URL printed by Orionis. Press Ctrl+C to stop both servers.
 - The Orionis HTTP Server panel shows the actual Vite URL under Vite HMR. In hot mode, editing frontend assets or templates in `view.paths` keeps the HTTP worker running. Watched backend edits still restart it unless `--no-reload` is set.
-- Use `uv run orionis <signature> [arguments]` from an application root, or `orionis` in its active environment. Application commands require `bootstrap.app` to resolve inside that project's `bootstrap/` directory. `orionis list` shows the registered commands and `<signature> --help` describes their options.
 - Run `orionis tests` for the built-in test runner. An application-defined `tests` command takes precedence. `orionis test` retains its original signature. At the framework checkout root either spelling runs the public suite in a temporary application.
 - Import `Argument`, `Console`, `Dumper`, and `ProgressBar` from `orionis.console`. Import `BaseCommand`, `BaseScheduler`, and `BaseTaskListener` from `orionis.console.base`. `ISchedule` is in `orionis.console.contracts`.
 - Class-based commands declare a `signature` and a `handle()` method. For fluent registration, import `Reactor` from `orionis.support.facades` and call `Reactor.command(signature, [Handler, "method"])` during console route loading. Use an importable class. Add description, arguments and timestamp options before command metadata is loaded.
-- Await `Reactor.call(signature, args=None)` inside an initialized application for in-process dispatch. `args` contains just the argument tokens. `await app.handleCommand(args)` adds CLI startup and shutdown. Await `Reactor.hasCommand(signature)` and `Reactor.info()` for registry queries.
+- Await `Reactor.call(signature, args=None)` inside an initialized application for in-process dispatch. Pass only argument tokens in `args`, as in `await Reactor.call("vite:paths", ["--json"])`. To include CLI startup and shutdown, pass the command and tokens together to `await app.handleCommand(["vite:paths", "--json"])`. Await `Reactor.hasCommand(signature)` and `Reactor.info()` for registry queries.
 
 ### Runtime rules for agents
 
@@ -52,6 +53,7 @@ class CheckCommand(BaseCommand):
 ## Documentation
 
 - [Module index](README.md): Console architecture and bilingual navigation.
+- [English guide](en/README.md)
 - [Commands and arguments](en/commands-and-arguments.md): Class discovery, fluent definitions and parsing.
 - [Output and programmatic execution](en/output-and-programmatic-execution.md): Console output, interaction and Reactor dispatch.
 - [Task scheduling](en/task-scheduling.md): Triggers, events, persistence, configuration and lifecycle.

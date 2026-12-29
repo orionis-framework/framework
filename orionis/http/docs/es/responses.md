@@ -2,7 +2,7 @@
 
 Describe el estado, el medio y las cabeceras de respuestas construidas con [ResponseSpec](openapi.md).
 
-Importa `response` desde `orionis.http`. La fábrica compartida crea una respuesta independiente en cada llamada. Devuélvela desde un controlador y deja que el adaptador ASGI o RSGI se encargue de la entrega.
+Importa `response` desde `orionis.http`. Devuelve el resultado desde un controlador y deja que el adaptador ASGI o RSGI se encargue de la entrega.
 
 ## Elegir una respuesta
 
@@ -18,6 +18,39 @@ assert result.getHeader("x-request-id") == ["docs-example"]
 ```
 
 Usa `html()` o `text()` para texto o bytes. Escapa los datos no confiables antes de incorporarlos a HTML sin procesar o pásalos como variables de plantilla con el escape activado. `json()` serializa valores y admite opciones como `indent`, `ensure_ascii`, `separators` y `default`. `make()` crea una respuesta genérica con un tipo de medio opcional. `noContent()` usa 204 de forma predeterminada.
+
+## Devolver un esquema validado
+
+Al devolver un `Schema` directamente, el controlador responde con JSON y estado 200. Para cambiar el estado, añadir cabeceras o programar una tarea `BackgroundTask`, usa `response.schema()` dentro del controlador HTTP. Conserva la anotación de retorno con el tipo concreto.
+
+```python
+from orionis.http import response
+from orionis.schemas import Schema
+
+
+class PreviewInput(Schema):
+    title: str
+
+
+class PreviewResult(Schema):
+    document_id: int
+    heading: str
+
+
+async def preview(document_id: int, payload: PreviewInput) -> PreviewResult:
+    result = PreviewResult(document_id=document_id, heading=payload.title.strip())
+    return response.schema(
+        result,
+        status_code=201,
+        headers={"Location": f"/documents/{document_id}"},
+    )
+```
+
+`response.schema()` es síncrono y requiere una petición HTTP activa. Devuelve la misma instancia sin modificarla. Las opciones solo se aplican cuando el controlador devuelve esa instancia directamente. El kernel la valida antes de serializar el JSON. Si la validación falla, el servidor responde con 500 sin aplicar las cabeceras personalizadas ni ejecutar la tarea opcional `background`. Envolver el resultado en `response.json()` omite la validación automática de salida.
+
+Usa un estado del 200 al 599, excepto 204, 205 y 304. Para una respuesta vacía usa `response.noContent()`. Declara el estado y las cabeceras por separado en [OpenAPI](openapi.md).
+
+`response.schema()` copia las cabeceras al llamarlo. Rechaza valores inválidos, nombres duplicados aunque cambien las mayúsculas y cabeceras explícitas `Content-Length` o `Transfer-Encoding`. Si defines `Content-Type`, usa `application/json` y, si indicas la codificación, especifica UTF-8.
 
 ## Renderizar plantillas
 

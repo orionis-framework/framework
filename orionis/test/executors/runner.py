@@ -87,9 +87,7 @@ class TestRunner(unittest.TextTestRunner):
         """
         Display the test suite start panel using Rich.
 
-        Initializes and renders a Rich panel to indicate the start of the test
-        suite execution, including server status, start time, process ID, and
-        event loop policy.
+        Show the start time, process ID and active event loop, if any.
 
         Returns
         -------
@@ -106,26 +104,21 @@ class TestRunner(unittest.TextTestRunner):
         # Get the current process ID for display in the panel
         pid: int = os.getpid()
 
-        # Get the current event loop policy to display in the panel
-        policy_cls = asyncio.DefaultEventLoopPolicy
-        loop_name = (
-            f"{policy_cls.__module__}.{policy_cls.__name__}".title()
-            .replace("Asyncio", "AsyncIO")
-            .replace("_", "")
-            .replace("event", "Event")
-            .replace("proactor", "Proactor")
-            .replace("policy", "Policy")
-            .replace("loop", "Loop")
-        )
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop_name = "No running loop"
+        else:
+            loop_name = type(loop).__name__
 
-        # Build the panel content for server status
+        # Build the panel content for the test session.
         panel_content: Text = Text.assemble(
             (" 🚀 Orionis TestSuite \n\n", "bold white on green"),
             (f"🕒 Started at: {now}   ", "dim"),
             (f"🆔 PID: {pid}\n", "dim"),
-            ("⚡ Reactor Loop Policy: ", "cyan"),
+            ("⚡ Reactor Event Loop: ", "cyan"),
             (f"{loop_name}\n", "bold magenta"),
-            ("🛑 To stop the server, press ", "white"),
+            ("🛑 To stop the tests, press ", "white"),
             ("Ctrl+C", "bold yellow"),
         )
 

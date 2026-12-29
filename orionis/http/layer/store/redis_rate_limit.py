@@ -71,7 +71,6 @@ class RedisRateLimitStore:
                 password=connection["password"],
                 socket_connect_timeout=config.rate_limit_redis_timeout_seconds,
                 socket_timeout=config.rate_limit_redis_timeout_seconds,
-                retry_on_timeout=False,
                 retry=Retry(NoBackoff(), 0),
                 max_connections=100,
                 protocol=2,

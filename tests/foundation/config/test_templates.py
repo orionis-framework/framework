@@ -33,22 +33,23 @@ from tests.foundation.config.test_environment import (
     configuration_classes,
 )
 
+_ROOT = Path(__file__).resolve().parents[3]
+_REFERENCE = _ROOT / ".env.reference"
+
 
 class TestConfigurationTemplates(ConfigurationTestCase):
     """Test configuration templates."""
 
     def _environmentKeys(
         self,
-        filename: str,
         *,
         include_commented: bool = True,
     ) -> list[str]:
-        """Parse active declarations and optional commented overrides.
+        """
+        Parse active and commented declarations in the environment reference.
 
         Parameters
         ----------
-        filename : str
-            Environment template filename relative to the repository root.
         include_commented : bool, optional
             Include optional commented declarations, by default True.
 
@@ -57,8 +58,7 @@ class TestConfigurationTemplates(ConfigurationTestCase):
         list[str]
             Environment names in declaration order, retaining duplicates.
         """
-        template = Path(__file__).resolve().parents[3] / filename
-        content = template.read_text(encoding="utf-8")
+        content = _REFERENCE.read_text(encoding="utf-8")
         if include_commented:
             content = re.sub(
                 r"(?m)^#[ \t]*(?=[A-Z][A-Z0-9_]*[ \t]*=)",
@@ -73,28 +73,31 @@ class TestConfigurationTemplates(ConfigurationTestCase):
             )
         return [binding.key for binding in bindings if binding.key]
 
-    def testEnvironmentTemplatesDeclareEachVariableOnce(self) -> None:
-        """Reject duplicates across active and commented environment declarations.
+    def testEnvironmentReferenceIsTheOnlyTemplate(self) -> None:
+        """
+        Require a single reference with unique environment declarations.
 
         Returns
         -------
         None
-            Each template declares every parsed key at most once.
+            Check the checkout root and both active and optional settings.
         """
-        for filename in (".env.example", ".env.reference"):
-            with self.subTest(template=filename):
-                keys = self._environmentKeys(filename)
-                self.assertEqual(len(keys), len(set(keys)))
+        files = {path.name for path in _ROOT.glob(".env*") if path.is_file()}
+        self.assertEqual(files, {_REFERENCE.name})
+        keys = self._environmentKeys()
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertIn("APP_NAME", self._environmentKeys(include_commented=False))
 
     def testReferenceEnvironmentDocumentsEveryConfigurationVariable(self) -> None:
-        """Keep every consumed configuration variable visible in the reference.
+        """
+        Keep every consumed configuration variable visible in the reference.
 
         Returns
         -------
         None
             Active or commented declarations cover both configuration layers.
         """
-        documented = set(self._environmentKeys(".env.reference"))
+        documented = set(self._environmentKeys())
         required: set[str] = set()
         for module in self.modules:
             tree = ast.parse(Path(module.__file__).read_text(encoding="utf-8"))
@@ -127,34 +130,56 @@ class TestConfigurationTemplates(ConfigurationTestCase):
             "Document every Env.get key in .env.reference, including optional keys.",
         )
 
-    def testExampleEnvironmentContainsOnlyActiveReferenceVariables(self) -> None:
-        """Keep the starter example smaller than the complete reference.
+    def testReferenceDocumentsRuntimeSettings(self) -> None:
+        """
+        Cover dynamic serve options and process settings outside configuration.
 
         Returns
         -------
         None
-            The example contains documented active settings, not optional overrides.
+            Require documented runtime keys and keep process metadata inactive.
         """
-        example = self._environmentKeys(".env.example")
-        reference = self._environmentKeys(".env.reference")
-        self.assertTrue(example)
-        self.assertLess(len(example), len(reference))
-        self.assertLessEqual(set(example), set(reference))
-        self.assertEqual(
-            example,
-            self._environmentKeys(".env.example", include_commented=False),
-        )
+        process = {"BACKEND_ORIGIN", "CI", "NO_COLOR", "TERM", "WT_SESSION"}
+        serve: set[str] = set()
+        for relative in (
+            "console/commands/serve/launch.py",
+            "console/commands/serve/worker.py",
+            "console/startup.py",
+            "environment/core/dot_env.py",
+            "foundation/lifespan/startup.py",
+        ):
+            source = (_ROOT / "orionis" / relative).read_text(encoding="utf-8")
+            for node in ast.walk(ast.parse(source)):
+                if (
+                    isinstance(node, ast.Constant)
+                    and isinstance(node.value, str)
+                    and node.value.startswith(("ORIONIS_", "GRANIAN_"))
+                ):
+                    process.add(node.value)
+                if not isinstance(node, ast.Call) or not node.args:
+                    continue
+                key = node.args[0]
+                if not isinstance(key, ast.Constant) or not isinstance(key.value, str):
+                    continue
+                match ast.unparse(node.func):
+                    case "_environment":
+                        serve.add(key.value)
+                    case "os.environ.get" | "os.getenv":
+                        process.add(key.value)
+        self.assertEqual((process | serve) - set(self._environmentKeys()), set())
+        active = set(self._environmentKeys(include_commented=False))
+        self.assertEqual(process & active, set())
 
-    def testExampleEnvironmentBuildsEveryApplicationConfiguration(self) -> None:
-        """Construct real configuration defaults in an isolated child process.
+    def testReferenceBuildsEveryApplicationConfiguration(self) -> None:
+        """
+        Construct all application configurations from a temporary reference copy.
 
         Returns
         -------
         None
-            The shipped example can initialize every editable configuration module.
+            Check the development profile without persisting a generated key.
         """
-        root = Path(__file__).resolve().parents[3]
-        environment_keys = set(self._environmentKeys(".env.reference"))
+        environment_keys = set(self._environmentKeys())
         environment = {
             key: value
             for key, value in os.environ.items()
@@ -166,9 +191,6 @@ import json
 import os
 from pathlib import Path
 from dataclasses import is_dataclass
-from dotenv import dotenv_values
-for key in dotenv_values('.env'):
-    os.environ.pop(key, None)
 errors = []
 count = 0
 for path in sorted((Path(os.environ['ORIONIS_AUDIT_ROOT']) / 'config').glob('*.py')):
@@ -187,14 +209,14 @@ print(json.dumps({'configurations': count, 'errors': errors}))
 raise SystemExit(bool(errors) or count == 0)
 """
         with TemporaryDirectory() as directory:
-            (Path(directory) / ".env").write_bytes((root / ".env.example").read_bytes())
+            (Path(directory) / ".env").write_bytes(_REFERENCE.read_bytes())
             result = subprocess.run(
                 [sys.executable, "-B", "-c", script],
                 cwd=directory,
                 env={
                     **environment,
-                    "PYTHONPATH": str(root),
-                    "ORIONIS_AUDIT_ROOT": str(root),
+                    "PYTHONPATH": str(_ROOT),
+                    "ORIONIS_AUDIT_ROOT": str(_ROOT),
                 },
                 capture_output=True,
                 text=True,

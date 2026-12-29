@@ -1,0 +1,126 @@
+name: Orionis Framework - Platform Tests
+
+on:
+  workflow_call:
+    inputs:
+      macos:
+        description: Run the optional Apple Silicon and Intel suites.
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONIOENCODING: utf-8
+  UV_PYTHON: '3.14'
+
+jobs:
+  run-tests:
+    name: Public suites (${{ matrix.os }})
+    continue-on-error: ${{ inputs.macos }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: &python-platforms >-
+          ${{ fromJSON(inputs.macos && '["macos-15", "macos-15-intel"]' || '["ubuntu-latest", "windows-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - &checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - &uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.30'
+      - &node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - &intel-openssl
+        name: Locate OpenSSL for native Python dependencies on Intel Macs
+        if: runner.os == 'macOS' && runner.arch == 'X64'
+        run: |
+          prefix=$(brew --prefix openssl@3)
+          echo "OPENSSL_DIR=$prefix" >> "$GITHUB_ENV"
+      - name: Install the locked test dependencies
+        run: >-
+          uv sync --locked --extra jwt --extra oracle --extra redshift
+          --group docs --group benchmark
+      - name: Run every public suite and retain failures
+        run: >-
+          uv run --no-sync python -B .github/scripts/run_tests.py
+          --continue-on-error --windows-temp
+
+  core:
+    name: Without optional providers (${{ matrix.os }})
+    continue-on-error: ${{ inputs.macos }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: *python-platforms
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *uv
+      - *intel-openssl
+      - id: installed
+        run: uv sync --locked
+      - if: "!cancelled() && steps.installed.outcome == 'success'"
+        run: uv run --no-sync orionis tests --start-dir=tests/test_backend_lazy_imports.py
+      - if: "!cancelled() && steps.installed.outcome == 'success'"
+        run: uv run --no-sync orionis tests --start-dir=tests/database/test_connection.py
+      - if: "!cancelled() && steps.installed.outcome == 'success'"
+        run: uv run --no-sync orionis tests --start-dir=tests/inertia
+      - if: "!cancelled() && steps.installed.outcome == 'success'"
+        run: uv run --no-sync orionis tests --start-dir=tests/session
+      - if: "!cancelled() && steps.installed.outcome == 'success'"
+        run: uv run --no-sync orionis tests --start-dir=tests/http/test_kernel.py
+
+  browser:
+    name: Inertia ${{ matrix.adapter }} (${{ matrix.os }})
+    continue-on-error: ${{ inputs.macos }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: >-
+          ${{ fromJSON(inputs.macos && '["macos-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
+        adapter: [vue, react, svelte]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tests/inertia/browser
+    env:
+      ADAPTER: ${{ matrix.adapter }}
+    steps:
+      - *checkout
+      - *uv
+      - *node
+      - run: uv sync --locked --extra jwt
+        working-directory: .
+      - run: npm ci
+      - run: npm --prefix ${{ matrix.adapter }} ci
+      - name: Install Playwright and Linux dependencies
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps --only-shell chromium firefox webkit
+      - name: Install Playwright on Windows and macOS
+        if: runner.os != 'Linux'
+        run: npx playwright install --only-shell chromium firefox webkit
+      - run: npm --prefix ${{ matrix.adapter }} run check
+      - run: npm --prefix ${{ matrix.adapter }} run build
+      - id: built
+        run: npm --prefix ${{ matrix.adapter }} run build:ssr
+      - if: "!cancelled() && steps.built.outcome == 'success'"
+        run: npm run test:renderer
+      - if: "!cancelled() && steps.built.outcome == 'success'"
+        run: npm test
+      - if: "!cancelled() && steps.built.outcome == 'success'"
+        run: npm run test:ssr
+      - if: "!cancelled() && steps.built.outcome == 'success'"
+        run: npm run test:dev

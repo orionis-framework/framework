@@ -1,5 +1,3 @@
-# ruff: noqa: UP007
-# Construct variable-length unions from runtime annotation tuples.
 """Provide schemas operations.
 
 Includes ``register_messages``, ``annotation_messages``, ``constraint_plan``.
@@ -8,9 +6,10 @@ Includes ``register_messages``, ``annotation_messages``, ``constraint_plan``.
 from collections.abc import Collection, Mapping
 from collections import OrderedDict
 from threading import RLock
-from typing import Annotated, Union, get_args, get_origin
+from typing import Annotated, get_args, get_origin
 import types
 import msgspec
+from orionis.schemas.fields import AnyOf
 
 _KEYS = (
     "gt",
@@ -179,25 +178,21 @@ def constraint_plan(annotation: object) -> tuple[object, tuple]:
         ``(code, annotation, custom_message)`` for each constraint.
     """
     origin = get_origin(annotation)
-    if (
-        origin is not Annotated
-        and origin is not Union
-        and origin is not types.UnionType
-    ):
+    if origin is not Annotated and origin is not types.UnionType:
         return annotation, ()
     with _CACHE_LOCK:
         cached = _CACHE.get(id(annotation))
         if cached is not None:
             _CACHE.move_to_end(id(annotation))
             return cached[1]
-    if origin is Union or origin is types.UnionType:
+    if origin is types.UnionType:
         args = get_args(annotation)
         plans = tuple(constraint_plan(arg) for arg in args)
-        base = Union[tuple(plan[0] for plan in plans)]
+        base = AnyOf[tuple(plan[0] for plan in plans)]
         probes = tuple(
             (
                 code,
-                Union[
+                AnyOf[
                     tuple(
                         probe if index == selected else plan[0]
                         for index, plan in enumerate(plans)

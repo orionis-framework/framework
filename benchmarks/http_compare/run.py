@@ -74,7 +74,7 @@ class Framework:
     interface : str
         Server interface, either ``asgi`` or ``rsgi``.
     module : str
-        Module under ``benchmarks.http_compare.apps`` containing the factory.
+        Application package under ``benchmarks.http_compare.apps``.
     """
 
     name: str
@@ -969,7 +969,7 @@ def benchmark_case(
         directory = Path(temporary)
         if framework.module == "orionis":
             shutil.copyfile(
-                REPO / "benchmarks" / "http_compare" / "apps" / "routes" / "web.py",
+                Path(__file__).parent / "apps" / "orionis" / "routes" / "api.py",
                 directory / "_http_compare_routes.py",
             )
         port = 0

@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from orionis.console.fluent.contracts.task import ITask
     from orionis.environment.core.dot_env import DotEnv
     from orionis.hashing.hashers.argon2_hasher import Argon2Hasher
-    from orionis.http import Request, Response
+    from orionis.http import Request, Response, response
     from orionis.http.payload.uploaded_file import UploadedFile
     from orionis.http.routes.fluent import FluentRoute
     from orionis.inertia import IInertia
@@ -165,7 +165,9 @@ if TYPE_CHECKING:
         assert_type(DotEnv(), DotEnv)
         assert_type(app.path("storage"), Path)
         assert_type(app.path("custom_location"), Path | None)
-        assert_type((await Validator.validate({}, Registration)).email, str)
+        registration = await Validator.validate({}, Registration)
+        assert_type(registration.email, str)
+        assert_type(response.schema(registration, status_code=201), Registration)
         assert_type(View.make("login").withCookie("key", "value"), PendingView)
         assert_type((await Cache.resolve()).store().lock("key"), CacheLock)
         assert_type(Hash.driver("argon2").setMemory(65536), Argon2Hasher)

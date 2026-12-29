@@ -1282,11 +1282,11 @@ class TestIsGeneric(TestCase):
 
         Notes
         -----
-        ``typing.get_origin(typing.Union)`` is None, so the fallback branch
+        ``typing.get_origin(types.UnionType)`` is None, so the fallback branch
         based on the ``__origin__`` attribute is the one that answers here.
         """
-        self.assertIsNone(typing.get_origin(typing.Union))
-        self.assertTrue(Reflection.isGeneric(typing.Union))
+        self.assertIsNone(typing.get_origin(types.UnionType))
+        self.assertTrue(Reflection.isGeneric(types.UnionType))
 
     def testCustomOriginAttributeReturnsTrue(self) -> None:
         """

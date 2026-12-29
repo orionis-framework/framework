@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, get_origin, is_typeddict
 import msgspec
 from orionis.http.openapi.inspection import input_models, unwrap_annotation
 from orionis.http.routes.params_types import PARAM_TYPES
+from orionis.schemas.schema import Schema
 
 if TYPE_CHECKING:
     from orionis.http.openapi.checks import Schemas
@@ -413,6 +414,47 @@ class OperationBuilder:
             self.diagnostics.add(route, "OAS004", "Direct JSON has a different shape.")
         media["schema"] = self.schemas.root(annotation, route, output=True)
 
+    def _directSuccess(
+        self,
+        responses: dict,
+        model: object,
+        successes: set[str],
+    ) -> None:
+        """
+        Infer JSON content for each declared schema success or the default 200.
+
+        Parameters
+        ----------
+        responses : dict
+            Responses already populated from route metadata.
+        model : object
+            Return annotation stripped of descriptive metadata.
+        successes : set[str]
+            Declared success codes, excluding validation redirects.
+
+        Returns
+        -------
+        None
+            Attach the output schema and report incompatible status codes.
+        """
+        route = self.item.route
+        declared = self.docs.get("responses", {})
+        if not isinstance(model, type) or not issubclass(model, Schema):
+            if successes - {"200"}:
+                self.diagnostics.add(route, "OAS004", "Direct JSON has status 200.")
+            successes = {"200"}
+        for code in sorted(successes or {"200"}):
+            if code in {"204", "205"}:
+                self.diagnostics.add(
+                    route,
+                    "OAS004",
+                    "A schema response requires a JSON body.",
+                )
+                continue
+            response = responses.setdefault(code, {"description": "Respuesta correcta"})
+            content = declared.get(code, {}).get("content")
+            self._directSchema(response, content, model)
+
     def _success(self, responses: dict, model: object, *, web_redirect: bool) -> None:
         """
         Reconcile explicit successes with kernel JSON wrapping.
@@ -439,14 +481,7 @@ class OperationBuilder:
         if web_redirect:
             successes.discard("302")
         if _direct(model):
-            if successes - {"200"}:
-                self.diagnostics.add(route, "OAS004", "Direct JSON has status 200.")
-            response = responses.setdefault(
-                "200",
-                {"description": "Respuesta correcta"},
-            )
-            content = declared.get("200", {}).get("content")
-            self._directSchema(response, content, model)
+            self._directSuccess(responses, model, successes)
             return
         if model in (list, str, bytes, float, int, bool, None, type(None)) or (
             get_origin(model) is list

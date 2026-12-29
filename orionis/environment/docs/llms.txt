@@ -10,7 +10,7 @@
 
 ### Public entry points
 
-- Import `Env` and `env` from `orionis.environment`. Use `Env.get(key, default=None)` or `env(key, default=None)` for a typed lookup.
+- Import `Env` and `env` from `orionis.environment`. Use `Env.get(key, default=None)` or `env(key, default=None)` for a typed lookup. In application `config/*.py` files follow the shipped pattern, e.g. `Env.get("APP_NAME", "Orionis Application")`. Orionis parses stored values. `typing.cast` does no runtime conversion.
 - Use `Env.set(key, value, type_hint=None, *, only_os=False)` and `Env.unset(key, *, only_os=False)`. Use `Env.all()` for the cached file entries and `Env.reload()` to re-read the selected file.
 - Import `DotEnv` from `orionis.environment.core.dot_env` to select an explicit path on first use. Import `EnvironmentCaster` from `orionis.environment.dynamic.caster` and `EnvironmentValueType` from `orionis.environment.enums` for typed conversion.
 - Import `SecureKeyGenerator` from `orionis.environment.key.key_generator`. Its `generate()` method defaults to AES-256-GCM and returns a `base64:` key string without persisting it.

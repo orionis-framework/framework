@@ -1,10 +1,48 @@
 # Contributing to the framework core
 
-Start in the affected implementation and its public tests. If the location
-is unclear, use [the source map](INDEX.md) or the reader's `--find` option.
-Verify a signature in the contract and implementation. Use the relevant
-section below for conventions and checks. See [Application](APPLICATION.md)
-for consumer patterns when a change affects generated code or application APIs.
+## Trace a change in this checkout
+
+Read the checkout's `AGENTS.md` and inspect the working tree. Preserve local
+edits. Use the affected implementation and its public tests on this branch.
+For changes in a consuming project, follow [Application](APPLICATION.md).
+Use [the source map](INDEX.md) if you need a starting module.
+
+From the checkout root, use the locked development environment and omit
+`-I` so the reader sees this branch. Choose one language per lookup.
+
+```sh
+uv run --no-sync python -B -m orionis.guidelines --find unique_id --module queues --lang en
+uv run --no-sync python -B -m orionis.guidelines --find unique_id --module queues --lang es
+```
+
+Check that the header points into this checkout. Search results are bounded.
+Follow the symbol through its public entry point, contract, implementation
+and a test that exercises the behavior. For example, compare
+`orionis/support/facades/queue.pyi`, `orionis/queues/contracts/manager.py`
+and `orionis/queues/manager.py`. The synchronous `dispatch()` returns a
+`PendingDispatch`. Follow its `__await__` in `orionis/queues/pending.py`
+and the repeated-await cases in `tests/queues/test_pending.py`.
+
+If a manual or stub disagrees with runtime behavior, reproduce the discrepancy
+with a focused test. Identify the intended contract before changing behavior.
+Report unresolved differences with paths and symbols. Keep generated API
+pages, unrelated applications and credentials out of this investigation.
+
+## Repository layout
+
+| Location | Responsibility |
+| --- | --- |
+| `orionis/<component>/` | Framework implementation, public exports and the component's English and Spanish manuals under `docs/`. |
+| `config/` | Editable application defaults. The build uses these files to generate configuration stubs. |
+| `tests/<component>/` | Public tests and their fixtures. Shared fixtures live in `tests/fixtures/`. Keep cross-component checks at the test root. |
+| `benchmarks/<suite>/` | Performance measurements. Each suite has a `run.py` entry point and a README. Keep correctness tests in `tests/benchmarks/<suite>/`. |
+| `tools/pydoctor/` | API documentation builder, validator and templates. The generated site lives in the root `docs/` directory. |
+| `.github/` | Workflows, the public suite runner in `scripts/` and repository assets. |
+
+Run `uv run --no-sync python -B -m benchmarks.openapi.run` for route and schema
+measurements. For HTTP comparisons, follow `benchmarks/http_compare/METHODOLOGY.md`.
+Run `uv run --no-sync orionis tests --start-dir=tests/benchmarks` to check both
+suites without running a load comparison.
 
 ## Public interfaces and runtime behavior
 
@@ -15,7 +53,8 @@ for consumer patterns when a change affects generated code or application APIs.
   `orionis/__init__.py`, `orionis/_exports.py` and the identity assertions in
   `tests/orm/test_package.py`.
 - Preserve runtime annotations that the container resolves for injection.
-  Check the corresponding facade stub when changing a facade's public methods.
+  Keep these imports visible outside `TYPE_CHECKING`. When changing a facade,
+  check its accessor, service binding and underlying method against the stub.
   `tests/test_backend_lazy_imports.py` checks fresh-interpreter imports and
   runtime constructor annotations. `tests/typing/fluent_api.py` records
   expected inferred types for fluent calls.
@@ -36,9 +75,11 @@ Use camelCase for methods and snake_case for standalone functions, including
 async definitions. Keep Python protocol names and required external hooks.
 `tests/test_naming_conventions.py` checks both source and type stubs. Use
 NumPy-style docstrings and the repository's Ruff configuration in `ruff.toml`.
-Document test modules, classes, methods and helpers with a concise imperative
-summary. Describe parameters, returns, yielded values and raised exceptions
-where applicable. Omit the Examples section in tests.
+For new or revised docstrings, put the opening `"""` on its own line and
+start the next line with a concise imperative summary (D401). Document
+parameters, returns, yielded values and raised exceptions where applicable.
+Omit the Examples section. Apply the same conventions to test helpers.
+Keep any necessary lint exceptions narrow and explain the reason.
 
 Read the tests in the component you are editing. Some enforce additional
 rules. For example, ORM modules are paired with mirror test files in
@@ -48,72 +89,81 @@ conventions live in `tests/http/test_conventions.py`.
 
 | When changing | Trace the change through |
 | --- | --- |
-| Generated files | The command and its stock stub under `orionis/console/templates/`, then the generation and discovery cases in `tests/console/commands/make/test_make_commands.py`. |
+| Console generators | Check the command's signature, registration in `orionis/console/core/commands.py`, stock stub under `orionis/console/templates/` and generation and discovery cases in `tests/console/commands/make/test_make_commands.py`. |
 | Database or ORM behavior | The query builder, `orionis/database/compiler.py` and the target driver. Exercise bindings and dialect behavior. The compiler suite is `tests/database/test_compiler.py`. |
 | Shared HTTP behavior | The ASGI and RSGI paths and their shared kernel. Check both backend paths for any affected request or response behavior. Start with `tests/http/test_kernel.py`. |
 
 ## Checks from the checkout root
 
-1. Use the locked core development environment. Run the relevant module first.
-   For example, `uv run orionis tests --start-dir=tests/orm` selects ORM
-   tests. Run `uv run orionis tests` for the entire public suite. Both start
-   a temporary application. To redirect a UTF-8 report on Windows with a
-   selected interpreter, use `python -X utf8 -B -m orionis.console.cli tests`.
-   Keep fixtures with their tests and place writable files in a test-owned
-   temporary directory. The root `app/`, `bootstrap/`, `database/`,
-   `resources/`, `routes/` and `storage/` directories belong to the local
-   application and are ignored by Git. The public suite must pass with all six
-   absent.
-2. Use `.github/workflows/test.yml` to reproduce public CI on Linux, Windows
-   and macOS. Pushes and weekly runs target `1.x`. For a release candidate,
-   manually dispatch `test.yml` on a `ci/` branch. Both the public suites and
-   the minimal installation run on Apple Silicon and Intel Macs in addition
-   to Linux and Windows. To run the complete Python inventory locally,
-   install the locked test dependencies and start the shared runner.
+Use the prepared environment for a focused test and lint check. For example,
+`uv run --no-sync orionis tests --start-dir=tests/queues/test_pending.py`
+runs the dispatch cases. Exercise success, invalid inputs and boundaries.
+Run `uv run --no-sync ruff check` with the changed Python paths.
+`uv run --no-sync orionis tests` runs the public suite.
 
-   ```sh
-   uv sync --locked --extra jwt --extra oracle --extra redshift --group docs --group benchmark
-   uv run --no-sync ruff check orionis tests benchmarks .github/scripts --statistics
-   uv run --no-sync ruff check --select COM812 --statistics .
-   uv run --no-sync ruff format --check .
-   uv run --no-sync ruff check orionis tests benchmarks --select D --ignore-noqa --statistics
-   uv run --no-sync python -B .github/scripts/run_tests.py --list
-   uv run --no-sync python -B .github/scripts/run_tests.py --continue-on-error --windows-temp
-   ```
+Both test commands start a temporary application via `tests/framework_cli.py`.
+Keep fixtures with their tests and writes in test-owned temporary directories.
+The suite must run without the ignored local `app/`, `bootstrap/`, `database/`,
+`resources/`, `routes/` and `storage/` directories. For redirected UTF-8 reports
+on Windows, use `python -X utf8 -B -m orionis.console.cli tests` with the
+selected interpreter.
 
-   The runner discovers each public module and each root test file. It
-   excludes the private `tests/real_database/` tree before traversal.
-   `--continue-on-error` runs the remaining suites and preserves the first
-   failing exit code. GitHub shows each suite in the job summary.
-   The quality job checks the type assertions in `tests/typing/` with Pyright
-   and validates all workflow files with actionlint.
+### Reproduce public CI
 
-   Use disposable Redis instances for `ORIONIS_QUEUE_REDIS_HOST` and
-   `ORIONIS_HTTP_REDIS_HOST`, with their matching `_PORT` settings. The
-   distributed job also runs `python -B -m tests.queues.test_integration redis`
-   against its temporary Redis service to verify the worker CLI and retries.
-   For the session process tests, install the `pgsql` extra and set
-   `ORIONIS_SESSION_TEST_DOCKER=1` to start isolated PostgreSQL, Redis and
-   Memcached containers. Without that flag, local file and SQLite races
-   still run. The browser jobs use the locked clients and Playwright under
-   `tests/inertia/browser/`. Set `ORIONIS_PLAYWRIGHT_CORE` to the absolute
-   path of its `node_modules/playwright-core` directory for the Swagger UI
-   test. See `tests/inertia/browser/README.md` for browser setup.
-3. For distribution resource changes, run `uv build` and check both the source
-   distribution and the wheel for the guides, component `docs/llms.txt` files
-   and all Markdown topics in both languages under each module's `docs/`
-   directory. Compare their paths and contents with the checkout.
-   `pyproject.toml`, `MANIFEST.in` and `setup.py` define package discovery,
-   resource inclusion and config-template generation. Install the wheel into
-   a disposable environment and use the reader from outside the checkout to
-   open the index, a component summary and a localized topic. Check the
-   printed version and confirm that the origin belongs to the wheel installed
-   in that environment.
+`.github/workflows/test.yml` runs only on pushes to `1.x`. It checks Linux
+and Windows. The separate `.github/workflows/test-macos.yml` runs on those
+pushes only when the Actions variable `ORIONIS_TEST_MACOS` is `true`.
+Its Apple Silicon, Intel and browser checks are optional. Both workflows
+use `.github/workflows/test-platforms.yml` for the shared test steps.
+
+Run the following in a development environment prepared for full CI checks.
+`uv sync` changes the environment.
+
+```sh
+uv sync --locked --extra jwt --extra oracle --extra redshift --group docs --group benchmark
+uv run --no-sync ruff check orionis tests benchmarks tools .github/scripts setup.py --statistics
+uv run --no-sync ruff check --select COM812 --statistics .
+uv run --no-sync ruff format --check .
+uv run --no-sync ruff check orionis tests benchmarks tools --select D --ignore-noqa --statistics
+uv run --no-sync python -B .github/scripts/run_tests.py --list
+uv run --no-sync python -B .github/scripts/run_tests.py --continue-on-error --windows-temp
+```
+
+The runner excludes private `tests/real_database/` before traversal.
+`--continue-on-error` runs remaining suites and preserves the first failing
+exit code. The quality job checks `tests/typing/` with Pyright and validates
+workflows with actionlint.
+
+- For the distributed job use disposable Redis instances for
+  `ORIONIS_QUEUE_REDIS_HOST` and `ORIONIS_HTTP_REDIS_HOST` with matching
+  `_PORT` settings. `python -B -m tests.queues.test_integration redis`
+  exercises the worker CLI and retries against Redis.
+- For session process tests, install the `pgsql` extra and set
+  `ORIONIS_SESSION_TEST_DOCKER=1` to start isolated PostgreSQL, Redis and
+  Memcached containers. Without the flag, local file and SQLite races still run.
+- Follow `tests/inertia/browser/README.md` for the locked clients and Playwright.
+  For the Swagger UI test, set `ORIONIS_PLAYWRIGHT_CORE` to the absolute path
+  of `tests/inertia/browser/node_modules/playwright-core`.
+
+### Check distribution resources
+
+Run `tests/metadata/test_distribution.py` through the framework runner.
+Build with `uv build --no-sources` and a temporary `--out-dir`. Compare the
+guides, component `docs/llms.txt` files and EN/ES topics in both archives
+against the checkout. See `pyproject.toml`, `MANIFEST.in` and `setup.py` for
+package discovery, included resources and config-template generation.
+
+Install the wheel in a disposable environment. From outside the checkout,
+use its interpreter with `-I -B -m orionis.guidelines` to open the index,
+a component summary and a localized topic. Verify the printed version and
+the package path inside that environment. Report the checks run, failures,
+skipped platforms and services. Keep pushes, workflow dispatches and
+publication separate from local verification unless requested.
 
 ### Build and validate the API reference
 
-Run these commands from the checkout root. The builder uses the Pydoctor
-extension and templates under `tools/pydoctor/`, reads the project version
+Rebuild when the task includes the generated reference. The builder uses
+the extension and templates under `tools/pydoctor/`, reads the project version
 and selects a Git revision for source links. It validates a temporary build
 before replacing `docs/` and preserves the existing `docs/CNAME`.
 
@@ -130,15 +180,19 @@ to repeat the build date. Pydoctor uses the external Python intersphinx
 inventory configured in `pyproject.toml`. The validator checks pages, links, anchors,
 documentation fields and required publication artifacts. Maintainers with
 the local `orionis.sh` wrapper can run its `--docs` option to invoke the same
-builder. The GitHub Pages workflow validates the checked-in site before
-deploying it from the `1.x` branch. See `.github/workflows/pages.yml`.
+builder. The GitHub Pages workflow rebuilds the API reference on Mondays
+at 06:00 in Bogotá (11:00 UTC) and on manual runs for `1.x`. Pushes that
+change `docs/` on `1.x` use the checked-in site. In every case
+`.github/workflows/pages.yml` validates the site before deploying it.
 
 The [HTTP reference](../http/docs/en/openapi.md) is optional. Check
 `docs=None`, the configured Swagger UI path and `/openapi.json` together.
 Test visibility, middleware, maintenance, application overrides and warm
-route caches. Run `uv run orionis tests --start-dir=tests/http/openapi`.
-Check rendered operations and requests in a browser. The contract tests
-use pinned OpenAPI schemas from the development test fixtures.
+route caches. Run `uv run --no-sync orionis tests --start-dir=tests/http/openapi`.
+Use disposable data to check rendered operations and requests in a browser.
+The contract tests use pinned OpenAPI schemas from the development fixtures.
+
+### Keep the bundled manuals in sync
 
 When a public API, command or convention changes, update the affected
 component's English and Spanish topics and any affected instructions in its
@@ -148,5 +202,5 @@ Keep technical reference material in the component manuals. Update
 focused checks from the checkout root using the project interpreter.
 
 ```shell
-python -B -m unittest discover -s tests/docs -p test_agent_guidelines.py
+uv run --no-sync python -B -m unittest discover -s tests/docs -p test_agent_guidelines.py
 ```

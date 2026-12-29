@@ -5,7 +5,7 @@ import re
 import types
 import msgspec
 import msgspec.structs
-from typing import Annotated, Union, get_args, get_origin
+from typing import Annotated, get_args, get_origin
 from orionis.schemas.entities.failure import ValidationFailure
 from orionis.schemas.rules_executor import _collection_item_type
 
@@ -345,7 +345,7 @@ class ValidationErrorParser:
         args = get_args(tp)
         if origin is Annotated:
             return ValidationErrorParser._nestedType(args[0], selectors)
-        if origin is Union or origin is types.UnionType:
+        if origin is types.UnionType:
             matches = {
                 result
                 for arg in args

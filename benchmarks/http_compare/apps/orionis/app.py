@@ -1,4 +1,8 @@
-"""Build the Orionis application shared by the ASGI and RSGI benchmarks."""
+"""
+Build the Orionis application shared by the ASGI and RSGI benchmarks.
+
+Load the route from the isolated working directory prepared by the runner.
+"""
 
 from pathlib import Path
 from orionis import Application

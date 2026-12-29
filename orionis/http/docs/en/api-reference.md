@@ -130,13 +130,16 @@ getRawHeaders() -> list[tuple[bytes, bytes]]
 getBody() -> bytes | None
 ```
 
-`setCookie()` mutates the instance. The fluent `withCookie()`, `withHeaders()`, `withStatusCode()`, and `withBackground()` methods return adapted responses. Use the returned object. `response` is a shared factory instance with methods including `json()`, `html()`, `text()`, `redirect()`, `file()`, `stream()`, and `eventStream()`. The factory also exposes `view()`, `download()`, and `noContent()`.
+`setCookie()` mutates the instance. The fluent `withCookie()`, `withHeaders()`, `withStatusCode()`, and `withBackground()` methods return adapted responses. Use the returned object. `response` is a shared factory instance with methods including `json()`, `html()`, `text()`, `redirect()`, `file()`, `stream()`, and `eventStream()`. The factory also exposes `schema()`, `view()`, `download()`, and `noContent()`.
 
 ```text
+schema[T: Schema](content: T, *, status_code: HTTPStatus | int = 200, headers: Mapping[str, str] | None = None, background: BackgroundTask | None = None) -> T
 view(template: str, *, status_code: HTTPStatus | int = 200, headers: Mapping[str, str] | None = None, background: BackgroundTask | None = None, context: Mapping[str, Any] | None = None, **variables: Any) -> PendingView
 download(path: str | Path, filename: str | None = None, headers: Mapping[str, str] | None = None, media_type: str | None = None, background: BackgroundTask | None = None) -> FileResponse
 noContent(status_code: HTTPStatus | int = 204, headers: Mapping[str, str] | None = None, background: BackgroundTask | None = None) -> Response
 ```
+
+During an HTTP request, `response.schema()` returns the same `orionis.schemas.Schema` instance. Return it directly to preserve output validation and apply the requested HTTP options. See [Responses](responses.md).
 
 A pending view can be resolved by the kernel or explicitly awaited in application code with the view service configured. See the [factory implementation](../../factory.py).
 

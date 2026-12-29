@@ -183,18 +183,15 @@
     }
   });
 
-  function fallbackCopy(text) {
-    var field = document.createElement("textarea");
-    field.value = text;
-    field.setAttribute("aria-label", "Code to copy");
-    field.style.position = "fixed";
-    field.style.opacity = "0";
-    document.body.appendChild(field);
-    field.select();
-    var copied = false;
-    try { copied = document.execCommand("copy"); } catch (error) { /* Report failure below. */ }
-    field.remove();
-    return copied;
+  async function copyCode(text) {
+    try {
+      if (!window.isSecureContext || !navigator.clipboard?.writeText) return false;
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // The browser may deny clipboard access even in a secure context.
+      return false;
+    }
   }
 
   document.querySelectorAll("pre.py-doctest, pre.rst-literal-block").forEach(function (pre) {
@@ -211,23 +208,19 @@
     button.setAttribute("aria-live", "polite");
     wrapper.appendChild(button);
     button.addEventListener("click", async function () {
-      var copied = false;
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(code);
-          copied = true;
-        }
-      } catch (error) { /* Try the browser's legacy clipboard API next. */ }
-      if (!copied) copied = fallbackCopy(code);
+      var copied = await copyCode(code);
       button.focus();
-      button.textContent = copied ? "Copied" : "Select to copy";
-      button.setAttribute("aria-label", copied ? "Code copied" : "Copy unavailable. Select the code and copy manually.");
-      if (!copied) {
-        var range = document.createRange();
-        range.selectNodeContents(pre);
-        var selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
+      var selection = copied ? null : window.getSelection();
+      if (copied) {
+        button.textContent = "Copied";
+        button.setAttribute("aria-label", "Code copied");
+      } else if (selection) {
+        selection.selectAllChildren(pre);
+        button.textContent = "Press Ctrl+C or Cmd+C";
+        button.setAttribute("aria-label", "Code selected. Press Ctrl+C or Command+C to copy.");
+      } else {
+        button.textContent = "Select and copy manually";
+        button.setAttribute("aria-label", "Copy unavailable. Select the code and copy manually.");
       }
       window.setTimeout(function () {
         button.textContent = "Copy";

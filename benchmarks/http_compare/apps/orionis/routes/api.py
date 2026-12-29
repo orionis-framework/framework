@@ -1,4 +1,8 @@
-"""Register the public Orionis benchmark route at ``GET /``."""
+"""
+Register the public Orionis benchmark route at ``GET /``.
+
+Use this handler for both ASGI and RSGI.
+"""
 
 from orionis.http import PlainTextResponse
 from orionis.support.facades import Route

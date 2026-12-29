@@ -545,7 +545,7 @@ class MemoryStorageDriver(IStorageDriver):
         str | None
             MIME type, or ``None`` when it cannot be determined.
         """
-        return mimetypes.guess_type(normalizeFilePath(path))[0]
+        return mimetypes.guess_file_type(normalizeFilePath(path))[0]
 
     async def lastModified(self, path: str) -> datetime:
         """
@@ -698,7 +698,7 @@ class MemoryStorageDriver(IStorageDriver):
             size=len(entry.content),
             lastModified=entry.modified_at,
             visibility=entry.visibility,
-            mimeType=mimetypes.guess_type(normalized)[0],
+            mimeType=mimetypes.guess_file_type(normalized)[0],
             createdAt=entry.created_at,
             etag=self.__digest(entry.content, "md5"),
             checksum=self.__digest(entry.content, "sha256"),

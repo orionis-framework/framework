@@ -76,6 +76,8 @@ Con `app.env="development"` y `app.debug=True` verás las rutas API internas. En
 Guarda estas declaraciones en un módulo importable de rutas API registrado en [el arranque](routing.md).
 
 ```python
+from orionis.http import response
+from orionis.http.openapi import ResponseSpec
 from orionis.schemas import Schema
 from orionis.support.facades import Route
 
@@ -91,17 +93,30 @@ class PreviewOut(Schema, rename="camel"):
 
 
 async def preview(company_id: int, payload: PreviewIn) -> PreviewOut:
-    return PreviewOut(company_id=company_id, display_name=payload.display_name)
+    result = PreviewOut(company_id=company_id, display_name=payload.display_name)
+    return response.schema(
+        result,
+        status_code=201,
+        headers={"Location": f"/companies/{company_id}/preview"},
+    )
 
 
-Route.post("/companies/{company_id:int}/preview", preview).name("companies.preview")
+(
+    Route.post("/companies/{company_id:int}/preview", preview)
+    .name("companies.preview")
+    .document(responses={201: ResponseSpec("Created", headers={"Location": str})})
+)
 ```
 
-El contrato contiene `POST /companies/{company_id}/preview`, el parámetro entero obligatorio, un objeto JSON con `displayName` y `note`, el éxito JSON 200 y el error de validación API 422. `note` debe estar presente y admite `null`. Los campos usan los nombres de la representación HTTP. Se omiten valores predeterminados y docstrings del modelo. Las descripciones y ejemplos explícitos sí se publican. Revisa todos los campos anidados del modelo público.
+El contrato contiene `POST /companies/{company_id}/preview`, el parámetro entero obligatorio, un objeto JSON con `displayName` y `note`, una respuesta JSON 201 con la cabecera `Location` y el error de validación API 422. `note` debe estar presente y admite `null`. Los campos usan los nombres de la representación HTTP. Se omiten valores predeterminados y docstrings del modelo. Las descripciones y ejemplos explícitos sí se publican. Revisa todos los campos anidados del modelo público.
+
+[`response.schema()`](responses.md) fija el estado y las cabeceras que se envían al cliente. El generador lee la anotación de retorno y `.document()` sin ejecutar el controlador. Omite `content` en `ResponseSpec` para inferir el cuerpo JSON a partir de `PreviewOut`. Para un `Schema` directo, el generador usa 200 si no se declara ningún estado de éxito. Si el controlador puede responder tanto con 200 como con 201, declara ambos.
 
 Si usas el mismo modelo para la petición y la respuesta, el generador compara los campos obligatorios en cada dirección. Por ejemplo, un cliente puede omitir un campo con valor predeterminado. Al responder, el serializador suele incluirlo, salvo que uses `omit_defaults=True` o le asignes `msgspec.UNSET` en un campo que lo admita. Cuando los requisitos difieren, el contrato genera dos esquemas y ajusta también las referencias anidadas.
 
-La entrada se infiere solo para esquemas que inyecta el contenedor. Si hay varios esquemas, declara un único struct que cubra todos los campos codificados, tipos y requisitos de cada lector en todos los medios. Prueba la petición con ambos modelos. El contrato público se rechaza si los modelos son incompatibles. Un escalar con valor predeterminado no crea un parámetro de consulta. `QUERY` identifica un verbo independiente y puede llevar cuerpo. En GET y DELETE confirma el cuerpo mediante `body` y prueba el cliente. La firma de retorno orienta la inferencia. Un diccionario o struct directo se convierte en JSON 200. Solo un `Schema` directo activa revalidación de salida. No se infieren estados de `JSONResponse`, redirecciones web ni errores de una política personalizada.
+La entrada se infiere solo para esquemas que inyecta el contenedor. Si hay varios esquemas, declara un único struct que cubra todos los campos codificados, tipos y requisitos de cada lector en todos los medios. Prueba la petición con ambos modelos. El contrato público se rechaza si los modelos son incompatibles. Un escalar con valor predeterminado no crea un parámetro de consulta. `QUERY` identifica un verbo independiente y puede llevar cuerpo. En GET y DELETE confirma el cuerpo mediante `body` y prueba el cliente.
+
+Un diccionario o un `msgspec.Struct` ordinario devuelto directamente se convierte en JSON 200. Solo un `Schema` directo activa la revalidación de salida. Declara explícitamente los estados de `JSONResponse`, las redirecciones web y los errores de una política personalizada.
 
 ## Completar lo que lee la acción
 

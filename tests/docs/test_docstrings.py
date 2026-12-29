@@ -90,13 +90,16 @@ def _check_sections(
     return None
 
 
-def _inspect_source(path: Path) -> list[str]:
-    """Find missing documentation or incomplete sections in one Python file.
+def _inspect_source(path: Path, *, separate_summary: bool = False) -> list[str]:
+    """
+    Find missing documentation or incomplete sections in one Python file.
 
     Parameters
     ----------
     path : Path
         Source file or typing stub.
+    separate_summary : bool, optional
+        Require the summary to start on the line after the opening quotes.
 
     Returns
     -------
@@ -119,11 +122,14 @@ def _inspect_source(path: Path) -> list[str]:
         ):
             continue
         doc = ast.get_docstring(node)
+        opening = lines[node.body[0].lineno - 1].lstrip() if doc else ""
         message = None
         if not doc:
             message = "missing docstring"
-        elif not re.match(r'^[rR]?"""', lines[node.body[0].lineno - 1].lstrip()):
+        elif not re.match(r'^[rR]?"""', opening):
             message = "use triple double quotes"
+        elif separate_summary and not re.fullmatch(r'[rR]?"""', opening):
+            message = "start the summary on the line after the opening quotes"
         elif _EXAMPLES.search(doc):
             message = "remove the Examples section"
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -134,10 +140,15 @@ def _inspect_source(path: Path) -> list[str]:
 
 
 class TestDocstrings(unittest.TestCase):
-    """Keep documentation complete across the framework, tests and benchmarks."""
+    """
+    Check NumPy docstrings across the repository.
+
+    Include the framework, public tests, benchmarks and maintenance tools.
+    """
 
     def testPublicDocstrings(self) -> None:
-        """Check nested definitions and stubs in addition to the public API.
+        """
+        Check nested definitions and stubs in addition to the public API.
 
         Returns
         -------
@@ -146,12 +157,17 @@ class TestDocstrings(unittest.TestCase):
         """
         root = Path(__file__).resolve().parents[2]
         issues = []
-        for tree in ("orionis", "tests", "benchmarks"):
+        for tree in ("orionis", "tests", "benchmarks", "tools"):
             for directory, folders, names in (root / tree).walk(on_error=self.fail):
                 if directory == root / "tests" and "real_database" in folders:
                     folders.remove("real_database")
                 for name in names:
                     if name.endswith((".py", ".pyi")):
-                        issues.extend(_inspect_source(directory / name))
+                        issues.extend(
+                            _inspect_source(
+                                directory / name,
+                                separate_summary=tree == "tools",
+                            ),
+                        )
         if issues:
             self.fail("\n".join(sorted(issues)))

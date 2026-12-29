@@ -14,11 +14,14 @@ applies schema rules while binding remote arguments, and
 inputs and structured outputs, including streamed results. Those integrations
 own their transport responses; the validator itself never returns an HTTP response.
 
-An instance of `Schema` returned directly from an HTTP controller is validated
-before JSON output, including mutated and nested instances. Invalid output
-produces a server error (`500`). A return annotation alone does not convert a
-dictionary, and wrapping the instance in `JSONResponse` does not trigger this
-automatic validation.
+The HTTP kernel validates a directly returned `Schema` before JSON output,
+including mutated and nested instances. The default status is 200. To set a
+different status, headers or a background task, import `response` from
+`orionis.http` and use [`return response.schema(result, status_code=201)`](../../../http/docs/en/responses.md)
+in the controller. The helper preserves the instance and its type. Invalid
+output produces a server error (`500`) without applying the requested options.
+A return annotation alone does not convert a dictionary. Wrapping the instance
+in `JSONResponse` bypasses automatic output validation.
 
 Schema documentation metadata is consumed by JSON Schema/OpenAPI-related compilers without making those concerns part of instance validation.
 

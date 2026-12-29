@@ -13,7 +13,6 @@ from typing import (
     Annotated,
     Any,
     Literal,
-    Union,
     cast,
     get_args,
     get_origin,
@@ -99,7 +98,7 @@ def _is_data(annotation: object) -> bool:
     """
     annotation = _base_annotation(annotation)
     origin = get_origin(annotation)
-    if origin in {Union, UnionType}:
+    if origin is UnionType:
         return all(_is_data(item) for item in get_args(annotation))
     if origin is Literal:
         return True
@@ -130,7 +129,7 @@ def _dependency_type(annotation: object) -> type | None:
         Concrete or abstract service type, or None for client data/unsupported hints.
     """
     annotation = _base_annotation(annotation)
-    if get_origin(annotation) in {Union, UnionType}:
+    if get_origin(annotation) is UnionType:
         alternatives = tuple(
             item for item in get_args(annotation) if item is not type(None)
         )

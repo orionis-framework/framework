@@ -1,1 +1,5 @@
-"""Provide repository tools for maintaining the framework checkout."""
+"""
+Group maintenance tools for the Orionis checkout.
+
+Keep optional build dependencies local to the commands that need them.
+"""

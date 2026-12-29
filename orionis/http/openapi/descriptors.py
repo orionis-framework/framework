@@ -6,7 +6,7 @@ from dataclasses import fields
 from enum import Enum
 from importlib import import_module
 from types import UnionType
-from typing import TYPE_CHECKING, Literal, Union, get_args, get_origin, is_typeddict
+from typing import TYPE_CHECKING, Literal, get_args, get_origin, is_typeddict
 from uuid import UUID
 import msgspec
 from orionis.http.openapi.specs import (
@@ -16,6 +16,7 @@ from orionis.http.openapi.specs import (
     ResponseSpec,
     _text,
 )
+from orionis.schemas.fields import AnyOf
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -150,7 +151,7 @@ def _encode_type(value: object, depth: int = 0) -> dict:
         return {"kind": "list", "item": _encode_type(args[0], depth + 1)}
     if origin is dict and args[:-1] == (str,):
         return {"kind": "dict", "item": _encode_type(args[1], depth + 1)}
-    if origin in (UnionType, Union):
+    if origin is UnionType:
         return {"kind": "union", "items": [_encode_type(v, depth + 1) for v in args]}
     message = "Use a concrete model, JSON type, list, string-keyed map or union."
     raise TypeError(message)
@@ -219,7 +220,7 @@ def _decode_type(data: object, *, resolve: bool, depth: int = 0) -> object:
             not extra and len(items) > 1
         ):
             members = [_decode_type(v, resolve=resolve, depth=depth + 1) for v in items]
-            return Union[*members] if resolve else {"kind": "union", "items": members}
+            return AnyOf[*members] if resolve else {"kind": "union", "items": members}
         case _:
             message = "Invalid documentation type descriptor."
             raise ValueError(message)

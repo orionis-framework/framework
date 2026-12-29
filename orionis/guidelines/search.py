@@ -1,7 +1,12 @@
-"""Locate relevant manual passages and source files without loading components."""
+"""
+Locate relevant manual passages and source files without loading components.
+
+Keep documentation examples separate from statically declared Python methods.
+"""
 
 from __future__ import annotations
 
+import ast
 import re
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -12,14 +17,35 @@ if TYPE_CHECKING:
 
 
 _MAX_HITS = 5
-"""Limit the number of distinct manual sections in one response."""
+"""
+Limit the number of distinct manual sections in one response.
+"""
 
 _EXCERPT = 160
-"""Bound the length of a matching line, including long Markdown tables."""
+"""
+Bound the length of a matching line, including long Markdown tables.
+"""
+
+_SIGNATURE = 384
+"""
+Limit each declaration to a single short line.
+"""
+
+HISTORICAL_DOCS = frozenset(
+    {
+        "foundation/docs/en/documentation-audit.md",
+        "foundation/docs/es/documentation-audit.md",
+        "http/docs/es/outbound-client/README.md",
+    },
+)
+"""
+Keep past audits and design proposals available only by explicit path.
+"""
 
 
 def safe_resource(item: Traversable) -> bool:
-    """Skip filesystem redirects when walking bundled documentation.
+    """
+    Skip filesystem redirects when walking bundled documentation.
 
     Parameters
     ----------
@@ -39,7 +65,8 @@ def _walk(
     prefix: str,
     suffixes: tuple[str, ...],
 ) -> Iterator[tuple[str, Traversable]]:
-    """Walk one resource tree without following links or private build folders.
+    """
+    Walk one resource tree without following links or private build folders.
 
     Parameters
     ----------
@@ -68,7 +95,8 @@ def _walk(
 
 
 def _snippet(line: str, offset: int, heading: str) -> tuple[int, str]:
-    """Rank a matching line and retain a short excerpt around the search term.
+    """
+    Rank a matching line and retain a short excerpt around the search term.
 
     Parameters
     ----------
@@ -103,7 +131,8 @@ def _passages(
     name: str,
     term: str,
 ) -> Iterator[tuple[int, str, int, str]]:
-    """Select the first matching line of each Markdown section.
+    """
+    Select the first matching line of each Markdown section.
 
     Parameters
     ----------
@@ -135,8 +164,51 @@ def _passages(
         yield rank, name, number, snippet
 
 
+def _methods(text: str, owner: str, member: str) -> Iterator[tuple[int, str]]:
+    """
+    Read direct method declarations without importing or evaluating the source.
+
+    Parameters
+    ----------
+    text : str
+        Python source or typing stub.
+    owner : str
+        Exact top-level class name.
+    member : str
+        Exact method name.
+
+    Yields
+    ------
+    tuple of int and str
+        Declaration line and normalized signature, including decorators.
+    """
+    if owner not in text or member not in text:
+        return
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        # An incomplete checkout can still provide literal matches.
+        return
+    methods = (
+        method
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == owner
+        for method in node.body
+        if isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and method.name == member
+    )
+    for method in methods:
+        # Unparse the declaration only, retaining generics and keyword-only flags.
+        method.body = [ast.Pass()]
+        signature = " | ".join(ast.unparse(method).rsplit(":", 1)[0].splitlines())
+        if len(signature) > _SIGNATURE:
+            signature = signature[:_SIGNATURE] + "…"
+        yield method.lineno, signature
+
+
 def _locations(component: Traversable, term: str) -> list[str]:
-    """Locate literal Python matches within a single requested component.
+    """
+    Locate Python declarations and literal matches in one component.
 
     Parameters
     ----------
@@ -148,21 +220,34 @@ def _locations(component: Traversable, term: str) -> list[str]:
     Returns
     -------
     list of str
-        Up to three source locations, with definitions first.
+        Up to three direct method signatures or ranked literal matches.
     """
     definition = re.compile(
         r"^[ \t]*(?:async )?(?:class|def) +" + re.escape(term) + r"\b",
         re.MULTILINE,
     )
+    qualified = re.fullmatch(r"([A-Z]\w*)\.([a-zA-Z_]\w*)", term, flags=re.ASCII)
+    declarations = []
     hits = []
     for name, item in _walk(component, component.name, (".py", ".pyi")):
         content = item.read_text(encoding="utf-8")
+        if qualified:
+            owner, member = qualified.groups()
+            declarations.extend(
+                (name, number, signature)
+                for number, signature in _methods(content, owner, member)
+            )
         index = content.find(term)
         if index < 0:
             continue
         match = definition.search(content)
         offset = match.start() if match else index
         hits.append((match is None, name, content.count("\n", 0, offset) + 1))
+    if declarations:
+        return [
+            f"{name}:{number} | {term} | {signature}"
+            for name, number, signature in sorted(declarations)[:3]
+        ]
     return [f"{name}:{number}" for _, name, number in sorted(hits)[:3]]
 
 
@@ -171,7 +256,8 @@ def _manual_matches(
     prefix: str,
     needle: str,
 ) -> Iterator[tuple[int, str, int, str]]:
-    """Search the current manuals for a single component and language.
+    """
+    Search the current manuals for a single component and language.
 
     Parameters
     ----------
@@ -190,7 +276,7 @@ def _manual_matches(
     if not safe_resource(folder) or not folder.is_dir():
         return
     for name, item in _walk(folder, prefix, (".md",)):
-        if item.name == "documentation-audit.md":
+        if name in HISTORICAL_DOCS:
             continue
         text = item.read_text(encoding="utf-8")
         if needle in text.lower():
@@ -203,7 +289,8 @@ def find(
     module: str | None,
     language: str,
 ) -> str:
-    """Search local manuals and optionally return matching source locations.
+    """
+    Search local manuals and optionally return matching source locations.
 
     Parameters
     ----------
@@ -223,6 +310,7 @@ def find(
     """
     results = []
     locations = []
+    found_component = False
     needle = term.lower()
     components = (
         item
@@ -235,15 +323,21 @@ def find(
         docs = component.joinpath("docs")
         if not safe_resource(docs) or not docs.is_dir():
             continue
+        found_component = True
         folder = docs.joinpath(language)
         if module:
             locations = _locations(component, term)
         prefix = f"{component.name}/docs/{language}"
         results.extend(_manual_matches(folder, prefix, needle))
+    if module and not found_component:
+        return "No matches. Check the component name in INDEX.md."
     lines = [
         f"{name}:{number} | {snippet}"
         for _, name, number, snippet in sorted(results)[:_MAX_HITS]
     ]
     if locations:
         lines.append("Source | " + " | ".join(locations))
-    return "\n".join(lines) or "No matches. Try a shorter term or another language."
+    return "\n".join(lines) or (
+        "No matches. Check spelling, try a shorter term or switch language. "
+        "For facade methods use --module support."
+    )

@@ -36,6 +36,7 @@ from orionis.foundation.enums.lifespan import Lifespan
 from orionis.foundation.enums.runtimes import Runtime
 from orionis.foundation.config.http.entitites.body import HTTPBodyLimits
 from orionis.foundation.config.http.entitites.websocket import HTTPWebSocket
+from orionis.http._schema_response import SchemaResponseOptions
 from orionis.http.adapters.request.asgi import ASGITransportAdapter
 from orionis.http.adapters.request.rsgi import RSGITransportAdapter
 from orionis.http.adapters.response.asgi import ASGIResponseAdapter
@@ -1143,6 +1144,7 @@ class KernelHTTP(IKernelHTTP):
         # Schema-based response objects require validation against their contract.
         if isinstance(response, msgspec.Struct):
             if isinstance(response, Schema):
+                options = SchemaResponseOptions.forResult(response)
                 try:
                     response = await SchemaValidator.validate(response, type(response))
                 except ValidationException as exc:
@@ -1150,6 +1152,13 @@ class KernelHTTP(IKernelHTTP):
                     # invalid client input eligible for 422 or a form redirect.
                     error_msg = "The response schema is invalid."
                     raise ResponseValidationException(error_msg) from exc
+                if options is not None:
+                    return JSONResponse(
+                        content=response,
+                        status_code=options.status_code,
+                        headers=options.headers,
+                        background=options.background,
+                    )
             return JSONResponse(status_code=200, content=response)
 
         error_msg = "Route handler must return a Response object"

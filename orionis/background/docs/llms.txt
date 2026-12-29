@@ -50,6 +50,7 @@ async def check_order() -> None:
 ## Documentation
 
 - [Module index](README.md): Scope, architecture summary and bilingual navigation.
+- [English guide](en/README.md)
 - [Execution guide](en/response-tasks.md): HTTP attachment, ordering, transport timing, cancellation and examples.
 - [API reference](en/api-reference.md): Signatures, defaults, return values and extension points.
 

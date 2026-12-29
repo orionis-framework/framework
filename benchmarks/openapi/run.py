@@ -1,4 +1,8 @@
-"""Measure compiled route inventory cost with python -m tools.openapi.benchmark."""
+"""
+Measure route compilation, cached lookups and OpenAPI generation.
+
+Run ``python -m benchmarks.openapi.run`` to print one JSON record per route count.
+"""
 
 import json
 import tracemalloc
@@ -12,13 +16,31 @@ from orionis.http.routes.route_resolver import RouteResolver
 
 
 def product(item: int) -> dict[str, int]:
-    """Declare a signature without allowing the schema generator to run the handler."""
+    """
+    Provide a typed route signature for OpenAPI inspection.
+
+    Parameters
+    ----------
+    item : int
+        Path parameter identifying the requested item.
+
+    Returns
+    -------
+    dict[str, int]
+        Declared response schema for the benchmark. The handler never returns.
+
+    Raises
+    ------
+    AssertionError
+        If the benchmark dispatches the handler during schema generation.
+    """
     message = f"Unexpected action invocation for item {item}"
     raise AssertionError(message)
 
 
 def measure(size: int) -> dict:
-    """Time an independent table, then inspect its hot path and schema generation.
+    """
+    Measure one route table and compare its fresh and cached OpenAPI documents.
 
     Parameters
     ----------
@@ -28,7 +50,14 @@ def measure(size: int) -> dict:
     Returns
     -------
     dict
-        Median elapsed times and peak additional allocations during one build.
+        Route count, median compile and generation times in milliseconds,
+        median lookup time in microseconds and peak traced memory in KiB.
+
+    Raises
+    ------
+    ValueError
+        If generation reports errors, the path count differs from ``size``
+        or the cached table produces a different document.
     """
     routes = [
         {
@@ -39,7 +68,14 @@ def measure(size: int) -> dict:
     ]
 
     def compile_table() -> dict:
-        """Compile every method and path for one startup."""
+        """
+        Compile a fresh routing table for one startup measurement.
+
+        Returns
+        -------
+        dict
+            Compiled routes for the requested inventory size.
+        """
         return RouteCompiler().compile(routes, None)[0]
 
     table = compile_table()
@@ -65,7 +101,19 @@ def measure(size: int) -> dict:
     }
 
     def generate() -> dict:
-        """Generate a private inventory without a server or network traffic."""
+        """
+        Build the OpenAPI document directly from the compiled routes.
+
+        Returns
+        -------
+        dict
+            Document containing one path per benchmark route.
+
+        Raises
+        ------
+        ValueError
+            If the builder reports errors or the path count is incorrect.
+        """
         result = build_document(table, app=None)
         if result.has_errors or len(result.document["paths"]) != size:
             message = "Inventory failed"

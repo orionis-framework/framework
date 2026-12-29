@@ -3,7 +3,9 @@
 # Keep established public and external protocol names and signatures.
 """Exercise ``orionis.test.executors.runner``."""
 
+import asyncio
 import io
+import warnings
 from rich.console import Console
 from orionis.test import TestCase
 from orionis.test.cases.case import TestCase as CoreTestCase
@@ -370,10 +372,9 @@ class TestTestRunnerExecution(_RunnerTestCase):
 class TestTestRunnerPanels(_RunnerTestCase):
     """Test test runner panels."""
 
-    def testStartPanelDescribesTheSession(self) -> None:
-        """Render the session banner before the suite executes.
-
-        Validates that the start panel reports the running process.
+    async def testStartPanelDescribesTheSession(self) -> None:
+        """
+        Show the process and the active event loop in the session banner.
 
         Returns
         -------
@@ -382,10 +383,27 @@ class TestTestRunnerPanels(_RunnerTestCase):
         """
         runner = TestRunner()
         buffer = _bind_console(runner)
-        self._run(runner, _StubSuite())
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+            self._run(runner, _StubSuite())
         output = buffer.getvalue()
         self.assertIn("Orionis TestSuite", output)
         self.assertIn("PID:", output)
+        self.assertIn(type(asyncio.get_running_loop()).__name__, output)
+
+    async def testStartPanelWithoutRunningLoop(self) -> None:
+        """
+        Render the session banner in a worker thread without an event loop.
+
+        Returns
+        -------
+        None
+            Verify that the panel reports the absence of a running loop.
+        """
+        runner = TestRunner()
+        buffer = _bind_console(runner)
+        await asyncio.to_thread(self._run, runner, _StubSuite())
+        self.assertIn("No running loop", buffer.getvalue())
 
     def testSummaryPanelCountsEveryStatus(self) -> None:
         """Summarise the outcome of the whole suite once it finishes.

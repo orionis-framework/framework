@@ -50,6 +50,7 @@ assert loop.is_closed()
 ## Documentation
 
 - [Module index](README.md): Scope, architecture summary, and bilingual navigation.
+- [English guide](en/README.md)
 - [Execution guide](en/async-execution.md): Choose an operation, handle loop ownership and cancellation, and follow examples.
 - [API reference](en/api-reference.md): Signatures, overloads, defaults, return values, and exceptions for all seven methods.
 

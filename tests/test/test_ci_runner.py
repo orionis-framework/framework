@@ -630,10 +630,10 @@ class TestSharedCiRunner(TestCase):
         """
         self.assertEqual(self._main(["--list"]), 0)
         output = self.output.getvalue()
-        for module in ("docs", "inertia", "queues", "realtime", "session"):
+        modules = ("benchmarks", "docs", "inertia", "queues", "realtime", "session")
+        for module in modules:
             self.assertEqual(output.splitlines().count(f"tests/{module}"), 1)
         self.assertIn("Root [tests/test_example.py]", output)
-        self.assertIn("Root [tests/test_http_compare.py]", output)
         self.assertNotIn("tests/real_database", output)
         self.assertEqual(self.processes.calls, [])
 

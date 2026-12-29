@@ -2,6 +2,7 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 """Exercise literal string transformations and boundary inputs."""
 
+import warnings
 from datetime import timedelta
 from typing import get_type_hints
 from unittest.mock import patch
@@ -218,6 +219,46 @@ class TestStringableRegressions(TestCase):
         result = Stringable("2025-01-02T03:04:05+02:00").toDate(None)
         self.assertEqual(result.utcoffset(), timedelta(hours=2))
         self.assertEqual((result.year, result.month, result.day), (2025, 1, 2))
+
+    def testDateWithoutYearPreservesTheDefaultYear(self) -> None:
+        """
+        Parse a day without a year using the historical default of 1900.
+
+        Returns
+        -------
+        None
+            Check escaped directives, padding, timezone offsets and leap days.
+        """
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+            for value, pattern in (
+                ("02-28 +0200", "%m-%d %z"),
+                ("02-28 %Y +0200", "%m-%d %%Y %z"),
+                ("02-28 +0200", "%m-%2d %z"),
+            ):
+                with self.subTest(pattern=pattern):
+                    result = Stringable(value).toDate(pattern)
+                    self.assertEqual(result.isoformat(), "1900-02-28T00:00:00+02:00")
+            with self.assertRaises(ValueError):
+                Stringable("02-29").toDate("%m-%d")
+
+    def testDateWithExplicitYearAcceptsLeapDay(self) -> None:
+        """
+        Respect two-digit, four-digit and ISO week years.
+
+        Returns
+        -------
+        None
+            Verify that each format resolves to the same leap day.
+        """
+        for value, pattern in (
+            ("24-02-29 +0000", "%y-%m-%d %z"),
+            ("2024-02-29 +0000", "%Y-%m-%d %z"),
+            ("2024-W09-4 +0000", "%G-W%V-%u %z"),
+        ):
+            with self.subTest(pattern=pattern):
+                result = Stringable(value).toDate(pattern)
+                self.assertEqual(result.isoformat(), "2024-02-29T00:00:00+00:00")
 
     def testDateNormalizesTheSpringGapInTheApplicationZone(self) -> None:
         """Normalize a skipped local hour like other offset-free inputs.

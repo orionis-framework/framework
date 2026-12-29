@@ -1,4 +1,4 @@
-# Orionis View
+# orionis.view
 
 > Server-side Jinja2 rendering. Use the HTTP-facing factory for responses,
 > the async engine for HTML strings, and the environment to register shared
@@ -52,11 +52,19 @@ async def summary(title: str):
   and invalid HTTP options. Use the documented exception types and causes;
   do not rely on private caches, global-builder functions or worker internals.
 
-## Documentation map
+## English guides
 
+- [Overview](en/README.md)
 - [Vite](../../vite/docs/llms.txt) covers the built-in `vite` global, asset URLs and development servers.
 - [Rendering templates](en/rendering-templates.md): facade, factory, text-only rendering, forms and response chaining.
 - [Template language](en/template-language.md): layouts, helpers, escaping and missing request/session behavior.
 - [Configuration and extensions](en/configuration-and-extensions.md): settings, precedence, warmup and extension registration.
 - [API reference](en/api-reference.md): public signatures, lifecycle, return types and errors by stage.
-- [Manual en español](es/README.md): equivalent guides in Spanish.
+
+## Español
+
+- [Índice en español](es/README.md)
+- [Renderizar páginas y respuestas HTML](es/rendering-templates.md)
+- [Construir layouts y utilizar helpers](es/template-language.md)
+- [Configurar, extender y diagnosticar vistas](es/configuration-and-extensions.md)
+- [Referencia de API de vistas](es/api-reference.md)

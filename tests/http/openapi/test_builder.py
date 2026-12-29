@@ -788,6 +788,76 @@ class TestContract(TestCase):
         with self.assertRaises(ValidationError):
             validator().validate(result.document)
 
+    def testInferSchemaOnlyForDeclaredSuccesses(self) -> None:
+        """
+        Infer every success independently of validation and custom errors.
+
+        Returns
+        -------
+        None
+            Check multiple success codes and the default when only errors exist.
+        """
+        missing = ResponseSpec("Missing", content={"text/plain": MediaSpec(str)})
+        result = contract(
+            api("POST", "/preview", typed).document(
+                responses={
+                    201: ResponseSpec("Created"),
+                    202: ResponseSpec(
+                        "Accepted",
+                        content={"application/json": MediaSpec(PreviewOut)},
+                    ),
+                    404: missing,
+                },
+            ),
+            api("POST", "/default", typed).document(responses={404: missing}),
+        )
+        self.assertFalse(result.has_errors, result.report)
+        validator().validate(result.document)
+        for path, codes in (("/preview", {"201", "202"}), ("/default", {"200"})):
+            responses = result.document["paths"][path]["post"]["responses"]
+            self.assertEqual(set(responses), codes | {"404", "422"})
+            for code in codes:
+                self.assertEqual(
+                    responses[code]["content"]["application/json"]["schema"],
+                    {"$ref": "#/components/schemas/PreviewOut"},
+                )
+            self.assertEqual(set(responses["404"]["content"]), {"text/plain"})
+            self.assertEqual(
+                responses["422"]["content"]["application/json"]["schema"],
+                {"$ref": "#/components/schemas/OrionisValidationError"},
+            )
+
+    def testRejectIncompatibleSchemaStatusesAndMedia(self) -> None:
+        """
+        Reject contradictory return models, media and bodyless statuses.
+
+        Returns
+        -------
+        None
+            Require an OAS004 diagnostic for every unsupported declaration.
+        """
+        json_body = {"application/json": MediaSpec(PreviewOut)}
+        for handler, status, content in (
+            (mapping, 201, None),
+            (echo, 201, None),
+            (typed, 201, {}),
+            (typed, 202, {"application/json": MediaSpec(PreviewIn)}),
+            (typed, 202, {"text/plain": MediaSpec(str)}),
+            (typed, 103, json_body),
+            (typed, 204, json_body),
+            (typed, 205, json_body),
+            (typed, 304, json_body),
+            (typed, 204, {}),
+            (typed, 205, {}),
+        ):
+            with self.subTest(handler=handler, status=status, content=content):
+                route = api("POST", "/preview", handler).document(
+                    responses={status: ResponseSpec("Conflicting", content=content)},
+                )
+                result = contract(route)
+                self.assertTrue(result.has_errors, result.report)
+                self.assertIn("OAS004", {item["code"] for item in result.report})
+
     def testQueryMediaAndManualInputs(self) -> None:
         """Support explicit query arrays, examples, response headers and null.
 

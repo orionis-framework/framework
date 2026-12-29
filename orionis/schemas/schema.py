@@ -1,15 +1,16 @@
-# ruff: noqa: PLC0415, TC003, UP007
-# Resolve annotations at runtime; compile dynamic unions and defer the cyclic executor.
+# ruff: noqa: PLC0415, TC003
+# Resolve runtime annotations and defer the cyclic executor import.
 """Compile schema declarations and provide their structured representation."""
 
 from __future__ import annotations
 from annotationlib import Format, call_annotate_function
 from collections.abc import Callable
 import types
-from typing import Annotated, Union, get_args, get_origin
+from typing import Annotated, get_args, get_origin
 import msgspec
 from orionis.schemas.compiler import MetaCompiler
 from orionis.schemas.constraint_plan import _ConstraintMessages, register_messages
+from orionis.schemas.fields import AnyOf
 from orionis.schemas.meta.validation import ValidationMetadata
 from orionis.schemas.rule import Rule
 from orionis.schemas.metadata import (
@@ -82,8 +83,8 @@ def _compile_annotation(
     rewritten = tuple(_compile_annotation(item, nested=True)[0] for item in arguments)
     if all(old is new for old, new in zip(arguments, rewritten, strict=True)):
         return annotation, {}
-    if origin is Union or origin is types.UnionType:
-        return Union[rewritten], {}
+    if origin is types.UnionType:
+        return AnyOf[rewritten], {}
     copy_with = getattr(annotation, "copy_with", None)
     if copy_with is not None:
         return copy_with(rewritten), {}

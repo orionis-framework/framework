@@ -1,4 +1,8 @@
-"""Read bundled Orionis guides and component docs with the project interpreter."""
+"""
+Read bundled Orionis guides and component docs with the project interpreter.
+
+Run without arguments for the source map. Use AGENT_SETUP.md for client setup.
+"""
 
 from __future__ import annotations
 
@@ -18,13 +22,19 @@ _DOC_PATH = re.compile(
     r"(?:[\w-]+(?:\.[\w-]+)*\.md|llms\.txt)",
     flags=re.ASCII,
 )
-"""Match package-relative Markdown and ``llms.txt`` paths under ``MODULE/docs/``."""
+"""
+Match package-relative Markdown and ``llms.txt`` paths under ``MODULE/docs/``.
+"""
 
 _MAX_LINES = 80
-"""Keep explicit line selections short while preserving full document reads."""
+"""
+Keep explicit line selections short while preserving full document reads.
+"""
 
 _MAX_TERM = 96
-"""Limit literal queries to short phrases or identifiers."""
+"""
+Limit literal queries to short phrases or identifiers.
+"""
 
 
 def _document(
@@ -32,7 +42,8 @@ def _document(
     name: str,
     parser: argparse.ArgumentParser,
 ) -> Traversable:
-    """Resolve a guide or a component manual without following redirects.
+    """
+    Resolve a guide or a component manual without following redirects.
 
     Parameters
     ----------
@@ -74,7 +85,8 @@ def _document(
 
 
 def _excerpt(content: str, span: str, parser: argparse.ArgumentParser) -> str:
-    """Read an inclusive one-based line range with the original line numbers.
+    """
+    Read an inclusive one-based line range with the original line numbers.
 
     Parameters
     ----------
@@ -108,7 +120,8 @@ def _validate_options(
     args: argparse.Namespace,
     parser: argparse.ArgumentParser,
 ) -> None:
-    """Validate the selected mode before accessing package resources.
+    """
+    Validate the selected mode before accessing package resources.
 
     Parameters
     ----------
@@ -163,7 +176,8 @@ def main() -> None:
     )
     parser.add_argument(
         "--module",
-        help="limit --find to one component and locate Python matches",
+        help="also search this component's Python files (e.g. --find Route.get "
+        "--module support for a facade signature)",
     )
     parser.add_argument(
         "--lang",

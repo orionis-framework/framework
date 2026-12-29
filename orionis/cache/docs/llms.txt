@@ -58,6 +58,7 @@ with TemporaryDirectory() as directory:
 ## Documentation
 
 - [Module index](README.md): Architecture and bilingual navigation.
+- [English guide](en/README.md)
 - [Caching values](en/caching-values.md): Keys, TTLs, value operations, and coalesced resolvers.
 - [Stores and locks](en/stores-and-locks.md): Configuration, preparation, and backend-specific lock behavior.
 - [Source-derived artifacts](en/source-artifacts.md): Fingerprints, local publication, and rich serialization.

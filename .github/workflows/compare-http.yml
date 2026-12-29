@@ -1,9 +1,9 @@
 name: HTTP Framework Comparison
 
 on:
-  push:
-    branches:
-      - 1.x
+  schedule:
+    # Daily at 16:37 in Bogotá (UTC-5), away from the top of the hour.
+    - cron: '37 21 * * *'
   workflow_dispatch:
 
 permissions:

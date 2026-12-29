@@ -327,7 +327,7 @@ class S3StorageDriver(IStorageDriver):
             Extra arguments with ``ContentType`` and optional ``ACL``.
         """
         args: dict[str, str] = {}
-        mime = mimetypes.guess_type(normalized)[0]
+        mime = mimetypes.guess_file_type(normalized)[0]
         if mime:
             args["ContentType"] = mime
         if visibility is not None:
@@ -812,7 +812,7 @@ class S3StorageDriver(IStorageDriver):
         """
         normalized = normalizeFilePath(path)
         head = await complete_on_cancel(asyncio.to_thread(self.__headSync, normalized))
-        return head.get("ContentType") or mimetypes.guess_type(normalized)[0]
+        return head.get("ContentType") or mimetypes.guess_file_type(normalized)[0]
 
     async def lastModified(self: Self, path: str) -> datetime:
         """
@@ -1032,7 +1032,7 @@ class S3StorageDriver(IStorageDriver):
                 lastModified=stamp,
                 visibility=visibility,
                 mimeType=(
-                    head.get("ContentType") or mimetypes.guess_type(normalized)[0]
+                    head.get("ContentType") or mimetypes.guess_file_type(normalized)[0]
                 ),
                 createdAt=None,
                 etag=str(head.get("ETag", "")).strip('"') or None,

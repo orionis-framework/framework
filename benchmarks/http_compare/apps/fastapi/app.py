@@ -1,4 +1,8 @@
-"""Serve the benchmark response through FastAPI's ASGI router."""
+"""
+Serve the benchmark response through FastAPI's ASGI router.
+
+Disable the documentation and schema endpoints for this single-route app.
+"""
 
 from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse  # pyright: ignore[reportMissingImports]

@@ -130,13 +130,16 @@ getRawHeaders() -> list[tuple[bytes, bytes]]
 getBody() -> bytes | None
 ```
 
-`setCookie()` modifica la instancia. Los métodos fluidos `withCookie()`, `withHeaders()`, `withStatusCode()` y `withBackground()` devuelven respuestas adaptadas. Usa el objeto devuelto. `response` es una instancia compartida de la factoría con métodos como `json()`, `html()`, `text()`, `redirect()`, `file()`, `stream()` y `eventStream()`. La factoría también ofrece `view()`, `download()` y `noContent()`.
+`setCookie()` modifica la instancia. Los métodos fluidos `withCookie()`, `withHeaders()`, `withStatusCode()` y `withBackground()` devuelven respuestas adaptadas. Usa el objeto devuelto. `response` es una instancia compartida de la factoría con métodos como `json()`, `html()`, `text()`, `redirect()`, `file()`, `stream()` y `eventStream()`. La factoría también ofrece `schema()`, `view()`, `download()` y `noContent()`.
 
 ```text
+schema[T: Schema](content: T, *, status_code: HTTPStatus | int = 200, headers: Mapping[str, str] | None = None, background: BackgroundTask | None = None) -> T
 view(template: str, *, status_code: HTTPStatus | int = 200, headers: Mapping[str, str] | None = None, background: BackgroundTask | None = None, context: Mapping[str, Any] | None = None, **variables: Any) -> PendingView
 download(path: str | Path, filename: str | None = None, headers: Mapping[str, str] | None = None, media_type: str | None = None, background: BackgroundTask | None = None) -> FileResponse
 noContent(status_code: HTTPStatus | int = 204, headers: Mapping[str, str] | None = None, background: BackgroundTask | None = None) -> Response
 ```
+
+Durante una petición HTTP, `response.schema()` devuelve la misma instancia de `orionis.schemas.Schema`. Devuélvela directamente para conservar la validación de salida y aplicar las opciones HTTP indicadas. Consulta [Respuestas](responses.md).
 
 El kernel puede resolver una vista pendiente. El código de aplicación también puede esperarla explícitamente si el servicio de vistas está configurado. Consulta la [implementación de la factoría](../../factory.py).
 

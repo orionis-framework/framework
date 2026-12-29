@@ -477,7 +477,7 @@ class GoogleStorageDriver(IStorageDriver):
             blob.upload_from_string(
                 data,
                 content_type=(
-                    mimetypes.guess_type(normalized)[0] or _DEFAULT_CONTENT_TYPE
+                    mimetypes.guess_file_type(normalized)[0] or _DEFAULT_CONTENT_TYPE
                 ),
                 predefined_acl=acl,
             )
@@ -529,7 +529,7 @@ class GoogleStorageDriver(IStorageDriver):
             blob.upload_from_file(
                 buffer,
                 content_type=(
-                    mimetypes.guess_type(normalized)[0] or _DEFAULT_CONTENT_TYPE
+                    mimetypes.guess_file_type(normalized)[0] or _DEFAULT_CONTENT_TYPE
                 ),
                 predefined_acl=acl,
             )
@@ -716,7 +716,7 @@ class GoogleStorageDriver(IStorageDriver):
         blob = await complete_on_cancel(
             asyncio.to_thread(self.__blobOrFail, normalized),
         )
-        return blob.content_type or mimetypes.guess_type(normalized)[0]
+        return blob.content_type or mimetypes.guess_file_type(normalized)[0]
 
     async def lastModified(self: Self, path: str) -> datetime:
         """
@@ -932,7 +932,7 @@ class GoogleStorageDriver(IStorageDriver):
                     if self.__isPublicSync(blob)
                     else Visibility.PRIVATE.value
                 ),
-                mimeType=(blob.content_type or mimetypes.guess_type(normalized)[0]),
+                mimeType=blob.content_type or mimetypes.guess_file_type(normalized)[0],
                 createdAt=blob.time_created,
                 etag=blob.etag or None,
                 checksum=checksum,
@@ -1248,7 +1248,7 @@ class GoogleStorageDriver(IStorageDriver):
             self.__blob(normalized).upload_from_file(
                 buffer,
                 content_type=(
-                    mimetypes.guess_type(normalized)[0] or _DEFAULT_CONTENT_TYPE
+                    mimetypes.guess_file_type(normalized)[0] or _DEFAULT_CONTENT_TYPE
                 ),
             )
 

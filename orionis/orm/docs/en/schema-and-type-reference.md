@@ -117,10 +117,10 @@ This example declares structure only. In a booted application, after
 creating `teams` and `members` with their `id` keys, use
 `await Schema.createFromDefinition(TEAM_MEMBERS_V1)` from a migration
 (`Schema` is in `orionis.support.facades`). A model with a single identity
-can reference a versioned definition as `table_definition`; the sample
-[user model](../../../../app/models/user.py) and
-[migration](../../../../database/migrations/m0000000005_create_users_table.py)
-share one this way.
+can reference a versioned definition as `table_definition`. For example, a
+model (`app/models/user.py`) and
+migration (`database/migrations/m0000000005_create_users_table.py`)
+can share the same definition.
 
 `CompositeForeignKey(columns, ref_table, ref_columns, name=None)` relates
 ordered tuples; `UniqueConstraint(columns, name=None)` declares uniqueness

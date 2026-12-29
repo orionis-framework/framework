@@ -12,6 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 from orionis.storage.drivers.local import LocalStorageDriver
+from orionis.storage.drivers.memory import MemoryStorageDriver
 from orionis.storage.entities.file_info import FileInfo
 from orionis.storage.exceptions import (
     StorageFileNotFoundException,
@@ -514,6 +515,30 @@ class TestLocalStorageDriver(TestCase):
         driver = LocalStorageDriver(self._root, base_url="/static")
         await driver.write("img/a b.png", b"x")
         self.assertEqual(await driver.url("img/a b.png"), "/static/img/a%20b.png")
+
+    async def testLocalAndMemoryUrlsUseTheSameNormalizedPath(self) -> None:
+        """
+        Compare URL encoding, metadata and validation on both local stores.
+
+        Returns
+        -------
+        None
+            Verify custom prefixes and disks without a public base.
+        """
+        path = "a/../docs/café #1%.txt"
+        base = "https://example.test/public/assets///"
+        expected = "https://example.test/public/assets/docs/caf%C3%A9%20%231%25.txt"
+        for driver in (LocalStorageDriver(self._root, base), MemoryStorageDriver(base)):
+            with self.subTest(driver=type(driver).__name__):
+                await driver.write(path, b"x")
+                self.assertEqual(await driver.url(path), expected)
+                self.assertEqual((await driver.info(path)).url, expected)
+        for driver in (self._driver, MemoryStorageDriver()):
+            with self.subTest(driver=type(driver).__name__):
+                with self.assertRaises(StoragePathException):
+                    await driver.url("../escape")
+                with self.assertRaises(UnsupportedStorageOperationException):
+                    await driver.url(path)
 
     async def testTemporaryUrlAlwaysRaises(self) -> None:
         """Raise since local disks cannot sign URLs.

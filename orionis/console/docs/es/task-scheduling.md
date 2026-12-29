@@ -79,6 +79,8 @@ validarse para consulta o arranque.
 | Días de semana | `everyMondayAt(hour, minute=0, second=0)` y sus equivalentes, o `cron(day_of_week="mon-fri", hour="9", minute="0")` |
 | Fecha única | `onceAt(year, month, day, hour=0, minute=0, second=0)` establece ambas fechas límite y fija el límite de instancias en uno. |
 
+Usa enteros para los intervalos y las horas. Los métodos semanales admiten horas de 0 a 23 y minutos y segundos de 0 a 59. Los booleanos y las cadenas como `"9"` producen `ValueError` en los métodos semanales y en `every()`.
+
 `every()` acepta componentes no negativos y exige al menos uno positivo.
 `cron(year=None, month=None, day=None, week=None, day_of_week=None,
 hour=None, minute=None, second=None)` requiere al menos un campo y usa las

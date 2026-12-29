@@ -28,6 +28,11 @@ class TestTranslationRegressions(TestCase):
                 repository=TranslationRepository(loader),
             )
             scenarios = (
+                (":name_full", {"name": "Ada"}, ":name_full"),
+                (":name_full :name", {"name": "Ada"}, ":name_full Ada"),
+                (":name2 :nameé :name!", {"name": "Ada"}, ":name2 :nameé Ada!"),
+                (":NAME_FULL :Name, :NAME.", {"name": "ada"}, ":NAME_FULL Ada, ADA."),
+                (":name_full :name", {"name": "X", "name_full": "Y"}, "Y X"),
                 ("::long", {"long": "x", "x": "changed"}, ":x"),
                 (":a:long", {"long": "x", "ax": "changed"}, ":ax"),
                 ("::1", {"1": "1"}, ":1"),
@@ -42,6 +47,10 @@ class TestTranslationRegressions(TestCase):
             for source, replacements, expected in scenarios:
                 with self.subTest(source=source, replacements=replacements):
                     self.assertEqual(translator.get(source, **replacements), expected)
+            self.assertEqual(
+                translator.choice(":name_full|:count :name_full", 2, name="Ada"),
+                "2 :name_full",
+            )
             self.assertEqual(
                 translator.choice(
                     ":name_long|:name_long :count",

@@ -23,6 +23,8 @@ Pasa `locale=` para elegir el idioma de cada solicitud. Reserva `setLocale()` y 
 
 Usa argumentos con nombre para completar los marcadores. El valor de `name` se convierte con `str()` y sustituye a `:name` tal como se recibió, a `:Name` con `str.capitalize()` y a `:NAME` con `str.upper()`. Los nombres coincidentes más largos tienen prioridad, los marcadores sin valor conservan su texto y el texto insertado se conserva literalmente.
 
+Los nombres admiten letras, dígitos y guiones bajos. Si solo pasas `name="Ada"`, `:name_full, :name!` se convierte en `:name_full, Ada!`. La misma regla se aplica al plural.
+
 Registra `missing(handler)` en un traductor para recibir la clave y el idioma solicitado después de consultar los catálogos. Devuelve una cadena para proporcionar un mensaje o `None` para conservar la clave. Retira el manejador con `missing(None)`. Procura que el manejador sea rápido y evita llamar a traducción recursivamente desde él.
 
 ```python

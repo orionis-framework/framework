@@ -5,7 +5,7 @@
 Ejecuta los ejemplos de `Profile` en orden dentro del mismo módulo. `Validator`
 es el alias de la utilidad de validación, distinta de la clase base de declaración.
 
-Los fragmentos de validación se ejecutan dentro de una función async o una consola que admite `await`. El ejemplo con un runner independiente muestra cómo entrar en código async desde una aplicación síncrona.
+Ejecuta los ejemplos con `asyncio.run` como scripts. Si ya existe un bucle en ejecución, usa `await` con la función del ejemplo.
 
 ## Inicio rápido
 
@@ -187,6 +187,9 @@ El valor `-1` produce dos fallos en su campo; `0` sólo incumple el mínimo. `li
 Los campos siguen siendo estrictos salvo que su anotación incluya `Coerce()` de `orionis.schemas.metadata`. El marcador deduce el tipo destino de la anotación y convierte la entrada antes de los constraints y las reglas de aplicación:
 
 ```python
+import asyncio
+from orionis.schemas import Schema
+from orionis.schemas.fields import Field
 from orionis.schemas.constraints import GreaterThan
 from orionis.schemas.metadata import Coerce
 from orionis.schemas.validator import Schema as Validator
@@ -196,11 +199,15 @@ class QuantityInput(Schema):
     quantity: Field[int, Coerce(), GreaterThan(0)]
 
 
-payload = {"quantity": "12"}
-quantity = await Validator.validate(payload, QuantityInput)
-assert quantity.quantity == 12
-assert type(quantity.quantity) is int
-assert payload == {"quantity": "12"}
+async def check_quantity() -> None:
+    payload = {"quantity": "12"}
+    quantity = await Validator.validate(payload, QuantityInput)
+    assert quantity.quantity == 12
+    assert type(quantity.quantity) is int
+    assert payload == {"quantity": "12"}
+
+
+asyncio.run(check_quantity())
 ```
 
 `"0"` se convierte en `0` y falla `GreaterThan(0)`. Valores incompatibles como `"abc"`, `""`, `"1.5"` y `None` conservan errores de tipo: nunca se truncan ni se sustituyen por cero. La conversión sigue los formatos nativos no estrictos, no constructores Python arbitrarios: por ejemplo, `"0012"` se rechaza y `"false"` se convierte en `False` para un destino booleano.
@@ -221,32 +228,47 @@ convierte el constructor en un validador.
 ### Convertir y validar mapping no confiable
 
 ```python
+# Requiere la clase Profile de «Inicio rápido».
+import asyncio
 from orionis.schemas.validator import Schema as Validator
 
-profile = await Validator.validate(
-    {"name": "Grace", "age": 37, "newsletter": True},
-    Profile,
-)
-assert isinstance(profile, Profile)
-assert profile.newsletter is True
+
+async def check_profile() -> None:
+    profile = await Validator.validate(
+        {"name": "Grace", "age": 37, "newsletter": True},
+        Profile,
+    )
+    assert isinstance(profile, Profile)
+    assert profile.newsletter is True
+
+
+asyncio.run(check_profile())
 ```
 
 
 ### Inspeccionar fallos agrupados
 
 ```python
+# Requiere la clase Profile de «Inicio rápido».
+import asyncio
 from orionis.schemas.exceptions import ValidationException
+from orionis.schemas.validator import Schema as Validator
 
-try:
-    await Validator.validate({"name": "x", "age": 12}, Profile)
-except ValidationException as exception:
-    assert set(exception.errors) == {"name", "age"}
-    assert len(exception.failures) == 2
-    assert exception.errors["name"][0]["rule"] == "min_length"
-    payload = exception.error()
-    assert payload["message"]
-else:
-    raise AssertionError("invalid profile was accepted")
+
+async def check_invalid_profile() -> None:
+    try:
+        await Validator.validate({"name": "x", "age": 12}, Profile)
+    except ValidationException as exception:
+        assert set(exception.errors) == {"name", "age"}
+        assert len(exception.failures) == 2
+        assert exception.errors["name"][0]["rule"] == "min_length"
+        payload = exception.error()
+        assert payload["message"]
+    else:
+        raise AssertionError("invalid profile was accepted")
+
+
+asyncio.run(check_invalid_profile())
 ```
 
 

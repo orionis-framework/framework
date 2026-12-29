@@ -88,6 +88,8 @@ orionis queue:forget failure-id
 
 Se guarda el payload original con detalles de excepción y traceback. Protege ese almacenamiento: puede contener datos de negocio sensibles. `await Queue.failed()` devuelve el repositorio, con `all()`, `find(id)` y `forget(id)` async. `await Queue.retryFailed(id)` reenvía el envelope por su conexión original y elimina el registro de fallo **después** de un push correcto; conserva la identidad del job y reinicia intentos en el backend. Un deadline original vencido impide retry; un push fallido conserva el registro.
 
+Usa `await repo.find(failed_id=failure.id)` o `await repo.forget(failed_id=failure.id)` con el identificador del registro de fallo. También puedes pasarlo por posición. El repositorio SQL conserva el alias `failure_id` y rechaza una llamada que incluya ambos nombres.
+
 Al reenviar un [job único](jobs-and-dispatch.md#evitar-jobs-duplicados) se usan
 la clave y el modo de liberación almacenados. Si otro job ocupa la clave,
 `retryFailed()` lanza `QueueRetryError` y conserva el fallo para reintentarlo

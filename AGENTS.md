@@ -13,7 +13,8 @@ consuming project follow its own instructions and the installed release.
   returns manual and code locations. Drop `--module queues` to discover a module,
   or see [the map](orionis/guidelines/INDEX.md). Read only the relevant lines,
   e.g. `orionis/queues/docs/es/jobs-and-dispatch.md` near the reported match.
-  For an exact method try `--find Route.get --module support`.
+  Start with `--operation Route.get` for exact overloads and scope notes.
+  For a source search try `--find Route.get --module support`.
 - Use [Core](orionis/guidelines/CORE.md) for the specific conventions or
   release checks you need and [Application](orionis/guidelines/APPLICATION.md)
   for consumer behavior. Skip unrelated chapters and translations.

@@ -332,6 +332,16 @@
             </div>
 
 
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_UPSERT_VERSIONS" class="internal-link" title="orionis.database.connection._UPSERT_VERSIONS">_UPSERT<wbr></wbr>_VERSIONS</a></code>
+            </div>
+
+
     </li>
 </ul>
 
@@ -582,6 +592,16 @@
 
 
             <div class="itemName"><code><a href="#_NO_ACTIVE_TRANSACTION" class="internal-link" title="orionis.database.connection._NO_ACTIVE_TRANSACTION">_NO<wbr></wbr>_ACTIVE<wbr></wbr>_TRANSACTION</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_UPSERT_VERSIONS" class="internal-link" title="orionis.database.connection._UPSERT_VERSIONS">_UPSERT<wbr></wbr>_VERSIONS</a></code>
             </div>
 
 
@@ -2956,6 +2976,16 @@
 
 
 
+            <div class="itemName"><code><a href="orionis.database.Connection.html#tryBatchUpsert" class="internal-link" title="orionis.database.Connection.tryBatchUpsert">try<wbr></wbr>Batch<wbr></wbr>Upsert</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="orionis.database.Connection.html#update" class="internal-link" title="orionis.database.Connection.update">update</a></code>
             </div>
 
@@ -3732,6 +3762,16 @@
 
 
 
+            <div class="itemName"><code><a href="orionis.database.SQLCompiler.html#_keySource" class="internal-link" title="orionis.database.SQLCompiler._keySource">_key<wbr></wbr>Source</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="orionis.database.SQLCompiler.html#_physicalName" class="internal-link" title="orionis.database.SQLCompiler._physicalName">_physical<wbr></wbr>Name</a></code>
             </div>
 
@@ -3863,6 +3903,16 @@
 
 
             <div class="itemName"><code><a href="orionis.database.SQLCompiler.html#_wildcardColumns" class="internal-link" title="orionis.database.SQLCompiler._wildcardColumns">_wildcard<wbr></wbr>Columns</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.database.SQLCompiler.html#compileBatchUpsert" class="internal-link" title="orionis.database.SQLCompiler.compileBatchUpsert">compile<wbr></wbr>Batch<wbr></wbr>Upsert</a></code>
             </div>
 
 
@@ -4615,7 +4665,7 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id598">
+          <table class="children sortable" id="id599">
 
 
   <tr class="class">
@@ -4638,6 +4688,11 @@
     <td>Constant</td>
     <td><code><a href="#_NO_ACTIVE_TRANSACTION" class="internal-link" title="orionis.database.connection._NO_ACTIVE_TRANSACTION">_NO<wbr></wbr>_ACTIVE<wbr></wbr>_TRANSACTION</a></code></td>
     <td>Error message used when transaction control has no active transaction.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_UPSERT_VERSIONS" class="internal-link" title="orionis.database.connection._UPSERT_VERSIONS">_UPSERT<wbr></wbr>_VERSIONS</a></code></td>
+    <td>Minimum server versions supporting an explicit ON CONFLICT update target.</td>
   </tr>
 </table>
 
@@ -4659,7 +4714,7 @@
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/functools.html#functools.lru_cache" class="intersphinx-link">lru_cache</a>(<wbr></wbr>maxsize=256)<br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_text_statement</span><span class="function-signature">(<span class="rst-sig-param">sql: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code>TextClause</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L65">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L68">
 
       (source)
     </a>
@@ -4685,7 +4740,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_DATA_STATEMENT</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L58">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L61">
 
       (source)
     </a>
@@ -4728,6 +4783,33 @@
     <div><p>Error message used when transaction control has no active transaction.</p></div>
     <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">No active transaction on this connection.</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
   </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.database.connection._UPSERT_VERSIONS">
+
+  </a>
+  <a name="_UPSERT_VERSIONS">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_UPSERT_VERSIONS</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L58">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_UPSERT_VERSIONS" title="orionis.database.connection._UPSERT_VERSIONS">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Minimum server versions supporting an explicit ON CONFLICT update target.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>{<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">sqlite</span><span class="rst-variable-quote">'</span>: (<wbr></wbr>3, <wbr></wbr>24), <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">pgsql</span><span class="rst-variable-quote">'</span>: (<wbr></wbr>9, <wbr></wbr>5)}</code></pre></td></tr></table>
+  </div>
 </div>
         </div>
 
@@ -4739,7 +4821,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-29 10:31:39.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-29 15:40:15.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

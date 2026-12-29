@@ -76,6 +76,8 @@ fails validation when the schedule is inspected or started.
 | Weekdays | `everyMondayAt(hour, minute=0, second=0)` and the other weekday methods, or `cron(day_of_week="mon-fri", hour="9", minute="0")` |
 | One date | `onceAt(year, month, day, hour=0, minute=0, second=0)` sets both date bounds and sets the instance limit to one. |
 
+Use integers for interval and clock fields. Weekday methods accept hours from 0 to 23 and minutes and seconds from 0 to 59. Boolean values and strings such as `"9"` raise `ValueError` in weekday methods and `every()`.
+
 `every()` accepts nonnegative interval components with at least one positive
 value. `cron(year=None, month=None, day=None, week=None, day_of_week=None,
 hour=None, minute=None, second=None)` requires at least one field and uses

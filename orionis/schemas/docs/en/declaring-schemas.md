@@ -5,7 +5,7 @@
 Run the `Profile` examples in order in the same module. `Validator` aliases
 the validation utility, distinct from the declaration base.
 
-Validation snippets run inside an async function or an async-aware shell. The standalone runner example below shows how to enter async code from a synchronous application.
+Run the `asyncio.run` examples as scripts. In a running event loop, await the example function directly.
 
 ## Quick start
 
@@ -68,6 +68,9 @@ with a ruled field, or attach a rule to the outer collection field.
 Fields remain strict unless their annotation includes `Coerce()` from `orionis.schemas.metadata`. The marker infers its target from the declared type and converts input before structural constraints and application rules:
 
 ```python
+import asyncio
+from orionis.schemas import Schema
+from orionis.schemas.fields import Field
 from orionis.schemas.constraints import GreaterThan
 from orionis.schemas.metadata import Coerce
 from orionis.schemas.validator import Schema as Validator
@@ -77,11 +80,15 @@ class QuantityInput(Schema):
     quantity: Field[int, Coerce(), GreaterThan(0)]
 
 
-payload = {"quantity": "12"}
-quantity = await Validator.validate(payload, QuantityInput)
-assert quantity.quantity == 12
-assert type(quantity.quantity) is int
-assert payload == {"quantity": "12"}
+async def check_quantity() -> None:
+    payload = {"quantity": "12"}
+    quantity = await Validator.validate(payload, QuantityInput)
+    assert quantity.quantity == 12
+    assert type(quantity.quantity) is int
+    assert payload == {"quantity": "12"}
+
+
+asyncio.run(check_quantity())
 ```
 
 `"0"` converts to `0` and fails `GreaterThan(0)`. Incompatible values such as `"abc"`, `""`, `"1.5"`, and `None` remain type errors; they are never truncated or replaced with zero. Conversion follows native non-strict formats, not arbitrary Python constructors: for example, `"0012"` is rejected, and `"false"` converts to `False` for a boolean target.
@@ -102,31 +109,46 @@ validating operation.
 ### Convert and validate an untrusted mapping
 
 ```python
+# Requires the Profile class from Quick start.
+import asyncio
 from orionis.schemas.validator import Schema as Validator
 
-profile = await Validator.validate(
-    {"name": "Grace", "age": 37, "newsletter": True},
-    Profile,
-)
-assert isinstance(profile, Profile)
-assert profile.newsletter is True
+
+async def check_profile() -> None:
+    profile = await Validator.validate(
+        {"name": "Grace", "age": 37, "newsletter": True},
+        Profile,
+    )
+    assert isinstance(profile, Profile)
+    assert profile.newsletter is True
+
+
+asyncio.run(check_profile())
 ```
 
 
 ### Inspect grouped validation failures
 
 ```python
+# Requires the Profile class from Quick start.
+import asyncio
 from orionis.schemas.exceptions import ValidationException
+from orionis.schemas.validator import Schema as Validator
 
-try:
-    await Validator.validate({"name": "x", "age": 12}, Profile)
-except ValidationException as exception:
-    assert set(exception.errors) == {"name", "age"}
-    assert len(exception.failures) == 2
-    payload = exception.error()
-    assert payload["message"]
-else:
-    raise AssertionError("invalid profile was accepted")
+
+async def check_invalid_profile() -> None:
+    try:
+        await Validator.validate({"name": "x", "age": 12}, Profile)
+    except ValidationException as exception:
+        assert set(exception.errors) == {"name", "age"}
+        assert len(exception.failures) == 2
+        payload = exception.error()
+        assert payload["message"]
+    else:
+        raise AssertionError("invalid profile was accepted")
+
+
+asyncio.run(check_invalid_profile())
 ```
 
 

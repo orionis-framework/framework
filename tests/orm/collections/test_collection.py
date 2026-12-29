@@ -33,6 +33,23 @@ class TestModelCollection(TestCase):
         self.assertIs(Collection, FrameworkCollection)
         self.assertIs(ModelCollection, FrameworkCollection)
 
+    def testOrmCollectionsAggregateMethodNamedFields(self) -> None:
+        """
+        Read row keys that coincide with dictionary methods through both aliases.
+
+        Returns
+        -------
+        None
+            Verify literal row data across extraction and aggregation.
+        """
+        for alias in (Collection, ModelCollection):
+            rows = alias([{"items": 2}, {"items": 4}, {}])
+            self.assertEqual(rows.pluck("items").all(), [2, 4])
+            self.assertEqual(rows.sum("items"), 6)
+            self.assertEqual(rows.avg("items"), 3)
+            self.assertEqual(rows.min("items"), 2)
+            self.assertEqual(rows.max("items"), 4)
+
     def testCollectionSerializesModelsThroughTheirPublicSerializer(self) -> None:
         """Serialize ORM instances without exposing hidden model attributes.
 

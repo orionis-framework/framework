@@ -11,6 +11,7 @@ from typing import Self
 from unittest.mock import patch
 from orionis.cache.stores.database import DatabaseCacheBackend
 from orionis.database.connection import Connection
+from orionis.database.exceptions import QueryException
 from orionis.test import TestCase
 
 
@@ -354,6 +355,142 @@ class TestDatabaseCacheBackend(TestCase):
             ["value", "value", "missing"],
         )
 
+    async def testMultiGetBoundsCollatedMisses(self: Self) -> None:
+        """
+        Resolve aliases and misses in bounded reads without sharing decoded objects.
+
+        Returns
+        -------
+        None
+            Check query counts and per-position results across batch boundaries.
+        """
+        await self._connection.statement(
+            "CREATE TABLE cache (cache_key TEXT PRIMARY KEY COLLATE NOCASE, "
+            "cache_value TEXT, expiration REAL)",
+        )
+        await self._backend.set("lower", [1])
+        await self._backend.set("null", None)
+        missing = object()
+        absent = [f"miss-{index}" for index in range(499)]
+        with patch.object(
+            Connection,
+            "select",
+            wraps=self._connection.select,
+        ) as select:
+            values = await self._backend.multiGet(["LOWER", *absent], missing)
+            self.assertEqual(values, [[1], *([missing] * 499)])
+            self.assertLessEqual(select.await_count, 3)
+            select.reset_mock()
+            keys = ["lower", "LOWER", "Null", "LOWER", *absent, "Lower"]
+            values = await self._backend.multiGet(keys, missing)
+            self.assertEqual(values, [[1], [1], None, [1], *([missing] * 499), [1]])
+            self.assertIsNot(values[1], values[3])
+            self.assertIsNot(values[1], values[-1])
+            self.assertLessEqual(select.await_count, 6)
+
+    async def testMultiGetAvoidsShadowingThePhysicalTable(self: Self) -> None:
+        """
+        Resolve aliases when the prefixed table shares the lookup relation's name.
+
+        Returns
+        -------
+        None
+            Read the value from the physical cache table through its collation.
+        """
+        connection = Connection(
+            "sqlite",
+            {"driver": "sqlite", "database": ":memory:", "prefix": "re"},
+        )
+        self.addAsyncCleanup(connection.disconnect)
+        backend = DatabaseCacheBackend(connection, "quested")
+        await connection.statement(
+            "CREATE TABLE requested (cache_key TEXT PRIMARY KEY COLLATE NOCASE, "
+            "cache_value TEXT, expiration REAL)",
+        )
+        await backend.set("lower", [1])
+        self.assertEqual(await backend.multiGet(["LOWER", "missing"]), [[1], None])
+
+    async def testMultiSetUsesBoundedWrites(self: Self) -> None:
+        """
+        Limit insert and overwrite operations while preserving key order and TTL.
+
+        Returns
+        -------
+        None
+            Verify the final payload and expiration after each operation.
+        """
+        await self._connection.statement(
+            "CREATE TABLE cache (cache_key TEXT PRIMARY KEY COLLATE NOCASE, "
+            "cache_value TEXT, expiration REAL)",
+        )
+        await self._backend.migrate()
+        pairs = [(f"k{i}", [i]) for i in range(700)]
+        with patch.object(Connection, "_run", wraps=self._connection._run) as run:
+            self.assertTrue(await self._backend.multiSet([], ttl=0))
+            run.assert_not_awaited()
+            self.assertTrue(await self._backend.multiSet(pairs, ttl=0))
+            self.assertLessEqual(run.await_count, 3)
+            self.assertIsNone(await self._backend.get("k10"))
+            run.reset_mock()
+            self.assertTrue(
+                await self._backend.multiSet(
+                    [*pairs, ("K0", {"last": True}), ("k1", None), ("k2", 0)],
+                ),
+            )
+            self.assertLessEqual(run.await_count, 3)
+        missing = object()
+        values = await self._backend.multiGet(["k0", "k1", "k2", "K699"], missing)
+        self.assertEqual(values, [{"last": True}, None, 0, [699]])
+        self.assertEqual(
+            await self._connection.select(
+                "SELECT cache_key FROM cache WHERE cache_key = 'K0'",
+            ),
+            [{"cache_key": "k0"}],
+        )
+
+    async def testMultiSetPreservesPrefixOnFailure(self: Self) -> None:
+        """
+        Keep preceding writes when a later value or database constraint fails.
+
+        Returns
+        -------
+        None
+            Check that each failure leaves subsequent pairs untouched.
+        """
+        await self._connection.statement(
+            "CREATE TABLE cache (cache_key TEXT PRIMARY KEY "
+            "CHECK (cache_key != 'bad'), "
+            "cache_value TEXT, expiration REAL)",
+        )
+        with self.assertRaises(TypeError):
+            await self._backend.multiSet([("a", 1), ("b", object()), ("c", 3)])
+        with self.assertRaises(QueryException):
+            await self._backend.multiSet([("d", 4), ("bad", 5), ("f", 6)])
+        with self.assertRaises(UnicodeEncodeError):
+            await self._backend.multiSet([("g", 7), (chr(0xD800), 8), ("i", 9)])
+        self.assertEqual(
+            await self._backend.multiGet(["a", "b", "c", "d", "bad", "f", "g", "i"]),
+            [1, None, None, 4, None, None, 7, None],
+        )
+
+    async def testMultiSetRespectsCallerTransaction(self: Self) -> None:
+        """
+        Roll back every batch write when the caller rolls back a transaction.
+
+        Returns
+        -------
+        None
+            Check visibility during and after the caller's transaction.
+        """
+        await self._backend.set("a", "existing")
+        await self._connection.begin()
+        try:
+            await self._backend.multiSet([("a", 1), ("b", 2)])
+            self.assertEqual(await self._backend.multiGet(["a", "b"]), [1, 2])
+        finally:
+            await self._connection.rollback()
+        self.assertEqual(await self._backend.multiGet(["a", "b"]), ["existing", None])
+
     async def testMultiSetStoresAllPairs(self: Self) -> None:
         """Store every key/value pair from a batch write.
 
@@ -641,6 +778,24 @@ class TestDatabaseCacheBackendConcurrency(TestCase):
             table="cache",
         )
         await self._backend._ensureSchema()
+
+    async def testConcurrentBatchWritersKeepCompleteValues(self: Self) -> None:
+        """
+        Keep one complete payload per key while writers compete for the same rows.
+
+        Returns
+        -------
+        None
+            Check every writer succeeds and unrelated keys remain available.
+        """
+        writes = [
+            self._backend.multiSet([("common", [i, i]), (f"own-{i}", i)])
+            for i in range(8)
+        ]
+        self.assertTrue(all(await asyncio.gather(*writes)))
+        self.assertIn(await self._backend.get("common"), [[i, i] for i in range(8)])
+        keys = [f"own-{i}" for i in range(8)]
+        self.assertEqual(await self._backend.multiGet(keys), list(range(8)))
 
     async def testConcurrentAddGrantsASingleWinner(self: Self) -> None:
         """Let exactly one concurrent caller create the key.

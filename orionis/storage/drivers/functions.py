@@ -16,6 +16,8 @@ from orionis.storage.exceptions import (
     MissingStorageDependencyException,
     UnsupportedStorageOperationException,
 )
+from orionis.storage.paths import normalize_path
+from orionis.support.concurrency import complete_on_cancel
 
 _SPOOL_THRESHOLD = 8 * 1024 * 1024
 """Maximum in-memory bytes before a cloud driver's temporary buffer spills to disk."""
@@ -446,6 +448,59 @@ def resolve_download_target(normalized: str, destination: str | Path) -> Path:
         target = target / PurePosixPath(normalized).name
     target.parent.mkdir(parents=True, exist_ok=True)
     return target
+
+
+def _acl_for(visibility: str, levels: dict[str, str]) -> str:
+    """
+    Resolve a visibility level using the provider's access control names.
+
+    Parameters
+    ----------
+    visibility : str
+        Requested visibility level.
+    levels : dict[str, str]
+        Provider-specific mapping from visibility to ACL names.
+
+    Returns
+    -------
+    str
+        ACL name accepted by the provider.
+
+    Raises
+    ------
+    orionis.storage.exceptions.UnsupportedStorageOperationException
+        If the provider does not support the visibility level.
+    """
+    acl = levels.get(str(visibility))
+    if acl is None:
+        error_msg = f"Unsupported visibility level [{visibility}]."
+        raise UnsupportedStorageOperationException(error_msg)
+    return acl
+
+
+async def _list_keys(
+    path: str,
+    list_keys: Callable[[str], list[str]],
+) -> tuple[str, list[str]]:
+    """
+    List objects by directory prefix and drain the SDK call on cancellation.
+
+    Parameters
+    ----------
+    path : str
+        Root-relative directory path.
+    list_keys : collections.abc.Callable
+        Blocking provider operation accepting a prefix, empty for the root.
+
+    Returns
+    -------
+    tuple[str, list[str]]
+        Normalized directory and unfiltered object keys, including markers.
+    """
+    normalized = normalize_path(path)
+    prefix = f"{normalized}/" if normalized else ""
+    keys = await complete_on_cancel(asyncio.to_thread(list_keys, prefix))
+    return normalized, keys
 
 
 def filter_files(

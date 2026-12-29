@@ -19,7 +19,7 @@ After `create()` or a valid compiled restore, `app.path("config")` returns one r
 
 ## Enable and check compiled bootstrap
 
-`app.compile(path=None, invalidation_paths=None)` is synchronous and returns `None`. Invoke it before bootstrap setters and `create()`. It sets up the storage directory and restores any valid snapshot. Its default directory is `<basePath>/storage/framework/cache`. The checkout's bootstrap explicitly selects `storage/framework/bootstrap` and registers its own inputs. [Checkout bootstrap](../../../../bootstrap/app.py)
+`app.compile(path=None, invalidation_paths=None)` is synchronous and returns `None`. Invoke it before bootstrap setters and `create()`. It sets up the storage directory and restores any valid snapshot. Its default directory is `<basePath>/storage/framework/cache`. An application can select `storage/framework/bootstrap` explicitly and register its own inputs in `bootstrap/app.py`.
 
 - `app.compiled` indicates that compilation is enabled, including on a cache miss. `app.compiledPath` identifies the directory. The two `compiledInvalidationPaths...` properties return lists of the explicitly registered inputs.
 - On a cache miss, `create()` assembles the bootstrap data and writes the `config` artifact. On a hit, `compile()` commits the restored bootstrap snapshot and bootstrap setters retain the cached settings. Lifecycle callbacks registered with `app.on(...)` are registered again on each process.

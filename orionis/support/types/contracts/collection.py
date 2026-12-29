@@ -26,7 +26,7 @@ class ICollection[T = Any](ABC):
         Returns
         -------
         orionis.support.types.contracts.collection.ICollection
-            A new Collection containing the specified number of items.
+            Selected items, preserving keys and values for mappings.
         """
 
     @abstractmethod
@@ -46,7 +46,7 @@ class ICollection[T = Any](ABC):
         Returns
         -------
         object
-            The first item in the filtered collection, or None if empty.
+            First matching item or mapping key, or None when absent.
         """
 
     @abstractmethod
@@ -65,7 +65,7 @@ class ICollection[T = Any](ABC):
         Returns
         -------
         object
-            The last item in the filtered collection, or None if empty.
+            Last matching item or mapping key, or None when absent.
         """
 
     @abstractmethod
@@ -325,7 +325,7 @@ class ICollection[T = Any](ABC):
         Returns
         -------
         orionis.support.types.contracts.collection.ICollection
-            A new Collection containing the paginated items.
+            A new collection retaining the page's items or key-value pairs.
         """
 
     @overload
@@ -378,7 +378,7 @@ class ICollection[T = Any](ABC):
         Returns
         -------
         str
-            A string with all items joined by the specified glue.
+            Joined items or mapping keys, in iteration order.
         """
 
     @abstractmethod
@@ -845,7 +845,7 @@ class ICollection[T = Any](ABC):
         Returns
         -------
         orionis.support.types.contracts.collection.ICollection
-            A new collection containing items where the key's value is in values.
+            Items matching a candidate by equality or string representation.
         """
 
     @abstractmethod
@@ -867,7 +867,7 @@ class ICollection[T = Any](ABC):
         Returns
         -------
         orionis.support.types.contracts.collection.ICollection
-            A new Collection containing items where the key's value is not in values.
+            Items matching no candidate by equality or string representation.
         """
 
     @abstractmethod

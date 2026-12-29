@@ -18,7 +18,6 @@ from functools import partial
 from pathlib import Path, PurePosixPath
 from stat import S_ISDIR, S_ISREG
 from typing import BinaryIO, NoReturn, Self
-from urllib.parse import quote
 from orionis.storage.buffering import _close_buffer, read_chunks
 from orionis.storage.contracts.driver import IStorageDriver
 from orionis.storage.entities.file_info import FileInfo
@@ -28,7 +27,7 @@ from orionis.storage.exceptions import (
     StoragePathException,
     UnsupportedStorageOperationException,
 )
-from orionis.storage.paths import normalizeFilePath, normalizePath
+from orionis.storage.paths import _public_url, normalizeFilePath, normalizePath
 from orionis.storage.stream import AsyncStream
 from orionis.support.concurrency import complete_on_cancel
 from orionis.support.facades.datetime import DateTime
@@ -765,24 +764,8 @@ class LocalStorageDriver(IStorageDriver):
             createdAt=created_at,
             etag=etag.hexdigest(),
             checksum=checksum.hexdigest(),
-            url=self.__buildUrl(normalized) if self._base_url else None,
+            url=_public_url(self._base_url, normalized) if self._base_url else None,
         )
-
-    def __buildUrl(self: Self, normalized: str) -> str:
-        """
-        Build the public URL for *normalized*.
-
-        Parameters
-        ----------
-        normalized : str
-            Canonical root-relative file path.
-
-        Returns
-        -------
-        str
-            URL composed from the configured base URL.
-        """
-        return f"{self._base_url}/{quote(normalized, safe='/')}"
 
     def __downloadSync(self: Self, normalized: str, destination: str | Path) -> Path:
         """
@@ -1421,11 +1404,7 @@ class LocalStorageDriver(IStorageDriver):
         orionis.storage.exceptions.UnsupportedStorageOperationException
             If the disk has no base URL configured.
         """
-        normalized = normalizeFilePath(path)
-        if self._base_url is None:
-            error_msg = f"This disk does not expose public URLs for [{normalized}]."
-            raise UnsupportedStorageOperationException(error_msg)
-        return self.__buildUrl(normalized)
+        return _public_url(self._base_url, normalizeFilePath(path))
 
     async def temporaryUrl(
         self: Self,

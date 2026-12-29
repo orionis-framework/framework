@@ -432,7 +432,7 @@ class VarDumper(IVarDumper):
             padding=(0, 1),
         )
 
-    def __render(self, console: Console, *, show_header: bool) -> None:
+    def __render(self, console: Console) -> None:
         """
         Render the stored values to the selected console without exiting.
 
@@ -440,21 +440,18 @@ class VarDumper(IVarDumper):
         ----------
         console : orionis.console.Console
             Destination for the formatted output.
-        show_header : bool
-            Whether to include the caller's module and line.
 
         Returns
         -------
         None
             Write the formatted values to the selected console.
         """
-        if show_header:
-            header = (
-                f"🐞 [white]Module([/white][bold blue]{self.__module_path}"
-                f"[/bold blue][white]) [/white]"
-                f"[bright_black]#{self.__line_number}[/bright_black]"
-            )
-            console.print(header)
+        header = (
+            f"🐞 [white]Module([/white][bold blue]{self.__module_path}"
+            f"[/bold blue][white]) [/white]"
+            f"[bright_black]#{self.__line_number}[/bright_black]"
+        )
+        console.print(header)
 
         _console_print = console.print
         _make_panel = self.__makePanel
@@ -769,7 +766,7 @@ class VarDumper(IVarDumper):
             self.__printLine(insert_line=insert_line)
 
             self.__resolveCallerInfo()
-            self.__render(self.__console, show_header=True)
+            self.__render(self.__console)
 
             # Optionally insert a blank line after the dump output
             self.__printLine(insert_line=insert_line)

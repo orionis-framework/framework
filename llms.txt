@@ -14,7 +14,8 @@
 ## Verify a call
 
 In an application, run `uv run --no-sync python -I -B -m orionis.guidelines`.
-In this checkout, omit `-I`. Add `--find Route.get --module support` to locate
+In this checkout, omit `-I`. Use `--operation Route.get` for all declared
+overloads and scope notes. Add `--find Route.get --module support` to locate
 the facade declaration. Cross-check the public export, implementation, caller
 and relevant tests. A search result alone cannot prove a call is valid.
 If the version or behavior is uncertain, identify the gap before generating code.

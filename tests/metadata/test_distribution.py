@@ -2,18 +2,29 @@
 # Use framework TestCase assertions for archive contents and build failures.
 """Verify the source and wheel boundaries of the framework distribution."""
 
+import json
 import os
 import subprocess
 import sys
 import sysconfig
 import tarfile
 import time
+import tomllib
 from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 from orionis.foundation.core_config import CORE_CONFIG_SECTIONS
 from orionis.test import TestCase
+
+_MANUAL = "orionis/http/docs/en/checkout.md"
+_LOCAL_LINKS = (
+    "[Tests](../../../../tests/http/test_example.py#L22)\n"
+    "[Config](../../../../config/app.py)\n"
+    "[Implementation](../../config/settings.py)\n"
+    "[Guide](README.md#section)\n"
+    "[External](https://example.org/reference)\n"
+)
 
 _RESOURCES = (
     "orionis/__init__.py",
@@ -23,6 +34,7 @@ _RESOURCES = (
     "orionis/metadata/icon.svg",
     "orionis/console/templates/job.stub",
     "orionis/guidelines/INDEX.md",
+    "orionis/guidelines/catalog.py",
     "orionis/http/docs/llms.txt",
     "orionis/http/openapi/reference.html",
     "orionis/http/default/assets/openapi.js",
@@ -30,6 +42,7 @@ _RESOURCES = (
     "orionis/inertia/docs/en/README.md",
     "orionis/inertia/docs/es/README.md",
     "orionis/inertia/http/dispatcher.py",
+    "orionis/support/facades/__init__.py",
     "orionis/support/facades/inertia.py",
     "orionis/support/facades/inertia.pyi",
     "orionis/support/facades/router.pyi",
@@ -108,9 +121,25 @@ class TestDistributionContents(TestCase):
             ZipFile(source / "dist" / direct.name) as rebuilt,
         ):
             self.assertCountEqual(wheel.namelist(), rebuilt.namelist())
+            with (root / "pyproject.toml").open("rb") as stream:
+                project = tomllib.load(stream)["project"]
+            tag = f"{project['urls']['Repository']}/blob/v{project['version']}/"
+            links = _LOCAL_LINKS.replace("../../../../", tag).encode()
+            self.assertEqual((source / _MANUAL).read_bytes(), links)
+            self.assertEqual(wheel.read(_MANUAL), links)
+            self.assertEqual(rebuilt.read(_MANUAL), links)
+            self.assertEqual((root / _MANUAL).read_bytes(), _LOCAL_LINKS.encode())
+            indexes = []
+            for owner, method in (("Inertia", "render"), ("Route", "get")):
+                index = f"orionis/guidelines/operations/{owner}.json"
+                indexes.append(index)
+                contents = (source / index).read_bytes()
+                self.assertIn(method, json.loads(contents)["methods"])
+                self.assertEqual(wheel.read(index), contents)
+                self.assertEqual(rebuilt.read(index), contents)
             self.assertCountEqual(
                 [p for p in wheel.namelist() if ".dist-info/" not in p],
-                expected,
+                [*expected, *indexes, _MANUAL],
             )
             for target, original in expected.items():
                 data = (root / original).read_bytes()
@@ -145,6 +174,8 @@ class TestDistributionContents(TestCase):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 copyfile(checkout / name, path)
+            (root / _MANUAL).parent.mkdir(parents=True, exist_ok=True)
+            (root / _MANUAL).write_bytes(_LOCAL_LINKS.encode())
             project_files = (
                 "resources/__init__.py",
                 "tools/pydoctor/source.py",
@@ -165,6 +196,7 @@ class TestDistributionContents(TestCase):
                 "orionis/metadata/.env",
                 "orionis/__pycache__/obsolete.pyc",
                 "orionis/console/templates/config/obsolete.stub",
+                "orionis/guidelines/operations/Unknown.json",
             )
             build_files = (
                 "build/lib/resources/stale.txt",
@@ -193,6 +225,7 @@ class TestDistributionContents(TestCase):
                 "orionis/metadata/icon.svg",
                 "orionis/pyproject.toml",
                 "orionis/console/templates/config/inertia.stub",
+                "orionis/guidelines/operations/Route.json",
             ):
                 path = root / "build/lib" / name
                 path.parent.mkdir(parents=True, exist_ok=True)

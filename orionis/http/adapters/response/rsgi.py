@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from orionis.failure.runtime import capture
 from orionis.http.adapters.response.contracts.response import ResponseAdapter
+from orionis.http.adapters.response.framing import empty_response_headers
 from orionis.http.adapters.response.ranges import parse_range
 from orionis.http.adapters.response.streams import close_stream, send_until_disconnect
 from orionis.http.responses import EventStreamResponse, FileResponse, Response
@@ -56,14 +57,15 @@ class RSGIResponseAdapter(ResponseAdapter):
 
         # Read response headers as name/value string tuples.
         try:
-            headers: list[tuple[str, str]] = response.getStringHeaders()
+            empty = empty_response_headers(response, adapter.method(), status)
+            headers = response.getStringHeaders() if empty is None else empty
         except BaseException as failure:
             await close_stream(response.getStream(), failure)
             raise
 
         # Send the selected response representation.
-        if adapter.method() == "HEAD":
-            await self.__sendHead(response, protocol, status, headers)
+        if empty is not None:
+            await self.__sendEmpty(response, protocol, status, headers)
         elif isinstance(response, FileResponse):
             self.__sendFile(adapter, response, protocol, status, headers)
         elif response.hasStream():
@@ -121,7 +123,7 @@ class RSGIResponseAdapter(ResponseAdapter):
         finally:
             await event_stream.aclose()
 
-    async def __sendHead(
+    async def __sendEmpty(
         self,
         response: Response,
         protocol: HTTPProtocol,
@@ -129,7 +131,7 @@ class RSGIResponseAdapter(ResponseAdapter):
         headers: list[tuple[str, str]],
     ) -> None:
         """
-        Send HEAD metadata without starting an event producer.
+        Send an empty response without starting a body producer.
 
         Parameters
         ----------
@@ -145,9 +147,8 @@ class RSGIResponseAdapter(ResponseAdapter):
         Returns
         -------
         None
-            Close an unstarted event stream after sending the empty response.
+            Close the unstarted stream after sending the empty response.
         """
-        self.__ensureContentLength(headers, response)
         failure = None
         try:
             protocol.response_empty(status, headers)
@@ -268,31 +269,3 @@ class RSGIResponseAdapter(ResponseAdapter):
             ),
         )
         protocol.response_file_range(206, headers, path, start, end)
-
-    def __ensureContentLength(
-        self,
-        headers: list[tuple[str, str]],
-        response: Response,
-    ) -> None:
-        """
-        Add content-length to headers if absent, reflecting the body size.
-
-        Parameters
-        ----------
-        headers : list of tuple of str
-            Mutable headers list to append content-length into.
-        response : orionis.http.Response
-            Response object used to compute the expected body size.
-
-        Returns
-        -------
-        None
-            Headers list is mutated in place; no value is returned.
-        """
-        # Check whether a content-length header is already present.
-        if response.hasHeader("content-length"):
-            return
-        if isinstance(response, FileResponse):
-            headers.append(("content-length", str(response.getFileSize())))
-        elif not response.hasStream():
-            headers.append(("content-length", str(len(response.getBody() or b""))))

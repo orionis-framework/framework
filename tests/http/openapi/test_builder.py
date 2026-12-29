@@ -8,6 +8,7 @@ import json
 import socket
 import sqlite3
 from pathlib import Path
+from types import SimpleNamespace
 from typing import TYPE_CHECKING, Annotated, NotRequired, TypedDict
 import msgspec
 from jsonschema import Draft202012Validator
@@ -29,6 +30,7 @@ from orionis.http.openapi import (
     ParameterSpec,
     ResponseSpec,
     builder,
+    privacy,
 )
 from orionis.http.openapi.builder import build_document
 from orionis.http.openapi.diagnostics import BuildResult
@@ -703,6 +705,84 @@ class TestContract(TestCase):
             self.assertIn("OAS007", {issue["code"] for issue in result.report})
             self.assertNotIn("secret_canary", json.dumps(result.report).lower())
             self.assertNotIn("secret_canary", json.dumps(result.document).lower())
+
+    def testClassifyNamesPerScanAndInspectEveryValue(self) -> None:
+        """
+        Recheck each sample under a repeated name within one document.
+
+        Returns
+        -------
+        None
+            Verify per-scan key reuse and independent content decisions.
+        """
+        search = privacy._SECRET.search
+        checked = []
+
+        def record(text: str) -> object:
+            """
+            Record the text inspected by the credential detector.
+
+            Parameters
+            ----------
+            text : str
+                Field name or string value to inspect.
+
+            Returns
+            -------
+            object
+                Original match or None.
+            """
+            checked.append(text)
+            return search(text)
+
+        samples = [{"token": None, "label": "visible"}] * 2
+        document = {"properties": {"token": {"type": "string"}}, "examples": samples}
+        with replace_attribute(privacy, "_SECRET", SimpleNamespace(search=record)):
+            self.assertFalse(privacy.sensitive(document))
+            self.assertEqual(checked.count("token"), 1)
+            self.assertEqual(checked.count("visible"), 2)
+            samples.append({"token": "private"})
+            self.assertTrue(privacy.sensitive(document))
+            self.assertEqual(checked.count("token"), 2)
+            self.assertEqual(checked.count("visible"), 4)
+
+    def testKeepPrivacyResultsAcrossRouteCacheRestoration(self) -> None:
+        """
+        Compare shared and distinct actions with a private example.
+
+        Returns
+        -------
+        None
+            Check the paths, diagnostics and publication result after restoration.
+        """
+        for visibility in ("hidden", "internal"):
+            routes = (
+                api("GET", "/shared"),
+                api("GET", "/visible"),
+                api("POST", "/preview", typed),
+                api("GET", "/metadata", manual),
+                api("POST", "/private", with_secret).document(visibility=visibility),
+            )
+            definitions = [route.export() for route in routes]
+            table, _ = RouteCompiler().compile(definitions, None)
+            cache = RouteCache()
+            restored, _ = cache.fromCache(
+                json.loads(json.dumps(cache.toCache(table, None))),
+            )
+            result = build_document(table, app=Settings())
+            self.assertEqual(result, build_document(restored, app=Settings()))
+            codes = {issue["code"] for issue in result.report}
+            self.assertIn("OAS003", codes)
+            if visibility == "hidden":
+                self.assertFalse(result.has_errors, result.report)
+                self.assertEqual(
+                    set(result.document["paths"]),
+                    {"/shared", "/visible", "/preview", "/metadata"},
+                )
+            else:
+                self.assertIn("OAS007", codes)
+                self.assertTrue(result.has_errors)
+                self.assertEqual(result.document, {})
 
     def testRetainReturnMetadataAndRefineUnstructuredJson(self) -> None:
         """Reject injected schema keywords and allow documented dictionary fields.

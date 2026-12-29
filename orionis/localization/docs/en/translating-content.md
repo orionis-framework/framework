@@ -23,6 +23,8 @@ Pass `locale=` for request-specific choices. Keep `setLocale()` and missing-key 
 
 Use named keyword arguments to fill placeholders. A value for `name` is converted with `str()` and replaces `:name` as supplied, `:Name` with `str.capitalize()`, and `:NAME` with `str.upper()`. Longer matching names take precedence, unspecified placeholders stay as written, and inserted text is never expanded as another placeholder.
 
+Placeholder names consist of letters, digits and underscores. With only `name` defined, `:name_full, :name!` becomes `:name_full, Ada!` for `name="Ada"`. The same rule applies to plural forms.
+
 Register `missing(handler)` on a translator to receive the key and the requested locale after catalog lookup. Return a string to supply a line or `None` to let the key pass through. Remove the handler with `missing(None)`. Keep application handlers quick and avoid calling translation recursively from them.
 
 ```python

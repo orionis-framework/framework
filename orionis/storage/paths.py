@@ -1,7 +1,11 @@
 """Provide storage operations through ``normalize_path``, ``normalize_file_path``."""
 
 from __future__ import annotations
-from orionis.storage.exceptions import StoragePathException
+from urllib.parse import quote
+from orionis.storage.exceptions import (
+    StoragePathException,
+    UnsupportedStorageOperationException,
+)
 
 
 def normalize_path(path: str) -> str:
@@ -91,6 +95,33 @@ def normalize_file_path(path: str) -> str:
         raise StoragePathException(error_msg)
 
     return normalized
+
+
+def _public_url(base_url: str | None, normalized: str) -> str:
+    """
+    Append an encoded file path to the disk's configured URL prefix.
+
+    Parameters
+    ----------
+    base_url : str | None
+        Public URL prefix without a trailing slash, or None when disabled.
+    normalized : str
+        Canonical root-relative file path.
+
+    Returns
+    -------
+    str
+        Public URL with directory separators preserved.
+
+    Raises
+    ------
+    orionis.storage.exceptions.UnsupportedStorageOperationException
+        If the disk has no public URL prefix.
+    """
+    if base_url is None:
+        error_msg = f"This disk does not expose public URLs for [{normalized}]."
+        raise UnsupportedStorageOperationException(error_msg)
+    return f"{base_url}/{quote(normalized, safe='/')}"
 
 
 _LEGACY_EXPORTS = {

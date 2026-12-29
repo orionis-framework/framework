@@ -124,10 +124,10 @@ are not automatically converted to field failures.
 ## Combine registration and confirmation
 
 This example checks the original password, its confirmation and explicit
-acceptance. It does not persist or authenticate anything. Run the snippet
-inside an async function or an async-aware shell.
+acceptance. It does not persist or authenticate anything. Run it as a script. In an async function, use `await check_registration()` instead of `asyncio.run`.
 
 ```python
+import asyncio
 from orionis.schemas import Schema
 from orionis.schemas.fields import Field
 from orionis.schemas.rules import Accepted, ConfirmPassword, Email, StrongPassword
@@ -141,16 +141,20 @@ class Registration(Schema):
     accepted_terms: Field[bool, Accepted()]
 
 
-registration = await Validator.validate(
-    {
-        "email": "ada@example.com",
-        "password": "Example42",
-        "password_confirmation": "Example42",
-        "accepted_terms": True,
-    },
-    Registration,
-)
-assert registration.email == "ada@example.com"
+async def check_registration() -> None:
+    registration = await Validator.validate(
+        {
+            "email": "ada@example.com",
+            "password": "Example42",
+            "password_confirmation": "Example42",
+            "accepted_terms": True,
+        },
+        Registration,
+    )
+    assert registration.email == "ada@example.com"
+
+
+asyncio.run(check_registration())
 ```
 
 Sources: [Rule](../../rule.py) · [Rules](../../rules/__init__.py) · [Validator](../../validator.py).

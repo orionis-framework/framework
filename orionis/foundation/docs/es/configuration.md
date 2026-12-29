@@ -82,9 +82,12 @@ assert app.config("payments.receipt_limit") == 100
 - `app.timezone` admite una zona IANA válida y vale `UTC` por defecto. Foundation la aplica a `DateTime` y al proceso antes de registrar los primeros providers. En el arranque, `app.locale` configura la localización de fechas, `LC_ALL` y `LANG`. Un cambio de zona por clave surte efecto de inmediato y un valor inválido lanza `ValueError` antes de guardarse. Si se cambia el mapa activo directamente, `DateTime` toma la zona en su siguiente acceso. El restablecimiento reaplica la zona de arranque.
 - La entidad de aplicación admite `AES-256-GCM` por defecto y `AES-128-GCM` como alternativa. La clave normalizada mide exactamente 32 o 16 bytes, respectivamente. Si falta la clave, se genera y persiste un nuevo `APP_KEY`. CBC se rechaza antes de generar la clave. Coordina los cambios de clave o algoritmo con la migración de los datos cifrados. Consulta la [configuración de cifrado](../../../encrypter/docs/es/README.md).
 - La configuración de Argon2 limita la memoria y el coste temporal a `2**32 - 1`, el paralelismo a `2**24 - 1` y exige al menos 8 KiB por carril. Estas comprobaciones validan los valores de entrada. Consulta [hashing](../../../hashing/docs/es/README.md).
-
-[Índice del módulo](README.md) · [English](../en/configuration.md)
+- [`SecretKey.random(length=32)`](../../config/session/helpers/secret_key.py) devuelve una cadena hexadecimal. `length` indica la cantidad de bytes, por lo que el resultado predeterminado tiene 64 caracteres. La función no guarda el valor ni actualiza la configuración.
 
 ## Inertia v3
 
 Registra las páginas con `app.withRouting(inertia="routes/pages.py")`. Define las opciones en `config/inertia.py` o mediante `app.withConfigInertia(...)` antes de `create()`. Los campos del archivo tienen prioridad. Lee la configuración con `app.config("inertia")`. Consulta la [guía de páginas](../../../inertia/docs/es/README.md).
+
+Antes de `create()`, llama a `app.withRouting(docs="/docs", inertia="routes/pages.py")` en una instancia de `Application` importada desde `orionis`. La instancia devuelve la propia aplicación de forma síncrona. La fachada homónima de `orionis.support.facades` declara un resultado esperable. Ambos argumentos solo se aceptan por nombre.
+
+[Índice del módulo](README.md) · [English](../en/configuration.md)

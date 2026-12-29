@@ -3178,7 +3178,13 @@
     <loc>https://api.orionis-framework.com/orionis.guidelines.__main__.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.guidelines.catalog.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.guidelines.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.guidelines.operations.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.guidelines.search.html</loc>
@@ -3365,6 +3371,9 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.http.adapters.response.files.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.adapters.response.framing.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.http.adapters.response.html</loc>
@@ -5579,6 +5588,9 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.orm.query.expressions.JoinType.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.orm.query.expressions.KeyValues.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.orm.query.expressions.LockMode.html</loc>

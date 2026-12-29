@@ -662,7 +662,7 @@
 
 
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId40646">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId40690">
 
                 </input>
 
@@ -1252,7 +1252,7 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id2505">
+          <table class="children sortable" id="id2510">
 
 
   <tr class="method">
@@ -1795,7 +1795,7 @@ If None, use all items.</td></tr></table><table class="fieldTable"><tr class="fi
   <div class="docstring functionBody">
     <div class="interfaceinfo">overridden in <code><a href="orionis.support.types.Collection.html" class="internal-link">orionis.support.types.Collection</a></code></div>
     <div><p>Return the first item in the collection, optionally filtered by a callback.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">callback:</span><code>collections.abc.Callable | None, <em>optional</em></code></td><td class="fieldArgDesc">A function to filter items before returning the first one,
-by default None.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">The first item in the filtered collection, or None if empty.</td></tr></table></div>
+by default None.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">First matching item or mapping key, or None when absent.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1876,7 +1876,7 @@ by default None.</td></tr></table><table class="fieldTable"><tr class="fieldStar
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overridden in <code><a href="orionis.support.types.Collection.html" class="internal-link">orionis.support.types.Collection</a></code></div>
-    <div><p>Slice the collection for pagination.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">page:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">The page number to retrieve.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">number:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">The number of items per page.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.support.types.contracts.collection.ICollection.html" class="internal-link">orionis.support.types.contracts.collection.ICollection</a></code></td><td class="fieldArgDesc">A new Collection containing the paginated items.</td></tr></table></div>
+    <div><p>Slice the collection for pagination.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">page:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">The page number to retrieve.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">number:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">The number of items per page.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.support.types.contracts.collection.ICollection.html" class="internal-link">orionis.support.types.contracts.collection.ICollection</a></code></td><td class="fieldArgDesc">A new collection retaining the page's items or key-value pairs.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1959,7 +1959,7 @@ sharing that key.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overridden in <code><a href="orionis.support.types.Collection.html" class="internal-link">orionis.support.types.Collection</a></code></div>
-    <div><p>Join all items in the collection into a single string.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">glue:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <em>optional</em></code></td><td class="fieldArgDesc">String used to join the items. Default is ",".</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">key:</span><code>str | None, <em>optional</em></code></td><td class="fieldArgDesc">Key to extract from each item before joining. Default is None.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">A string with all items joined by the specified glue.</td></tr></table></div>
+    <div><p>Join all items in the collection into a single string.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">glue:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <em>optional</em></code></td><td class="fieldArgDesc">String used to join the items. Default is ",".</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">key:</span><code>str | None, <em>optional</em></code></td><td class="fieldArgDesc">Key to extract from each item before joining. Default is None.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Joined items or mapping keys, in iteration order.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -2013,7 +2013,7 @@ sharing that key.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overridden in <code><a href="orionis.support.types.Collection.html" class="internal-link">orionis.support.types.Collection</a></code></div>
-    <div><p>Return the last item in the collection, optionally filtered by a callback.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">callback:</span><code>collections.abc.Callable | None, <em>optional</em></code></td><td class="fieldArgDesc">Function to filter items before returning the last one, by default None.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">The last item in the filtered collection, or None if empty.</td></tr></table></div>
+    <div><p>Return the last item in the collection, optionally filtered by a callback.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">callback:</span><code>collections.abc.Callable | None, <em>optional</em></code></td><td class="fieldArgDesc">Function to filter items before returning the last one, by default None.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Last matching item or mapping key, or None when absent.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -2581,7 +2581,7 @@ or None if the collection is empty.</td></tr></table><table class="fieldTable"><
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overridden in <code><a href="orionis.support.types.Collection.html" class="internal-link">orionis.support.types.Collection</a></code></div>
-    <div><p>Take a specific number of items from the collection.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">number:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">The number of items to take. If negative, takes from the end.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.support.types.contracts.collection.ICollection.html" class="internal-link">orionis.support.types.contracts.collection.ICollection</a></code></td><td class="fieldArgDesc">A new Collection containing the specified number of items.</td></tr></table></div>
+    <div><p>Take a specific number of items from the collection.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">number:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">The number of items to take. If negative, takes from the end.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.support.types.contracts.collection.ICollection.html" class="internal-link">orionis.support.types.contracts.collection.ICollection</a></code></td><td class="fieldArgDesc">Selected items, preserving keys and values for mappings.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -2716,7 +2716,7 @@ or None if the collection is empty.</td></tr></table><table class="fieldTable"><
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overridden in <code><a href="orionis.support.types.Collection.html" class="internal-link">orionis.support.types.Collection</a></code></div>
-    <div><p>Filter items where a given key's value is in a list of values.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">key:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">The key to filter by.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">values:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">typing.Any</a>] | collections.abc.Collection</code></td><td class="fieldArgDesc">The list of values to check against.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.support.types.contracts.collection.ICollection.html" class="internal-link">orionis.support.types.contracts.collection.ICollection</a></code></td><td class="fieldArgDesc">A new collection containing items where the key's value is in values.</td></tr></table></div>
+    <div><p>Filter items where a given key's value is in a list of values.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">key:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">The key to filter by.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">values:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">typing.Any</a>] | collections.abc.Collection</code></td><td class="fieldArgDesc">The list of values to check against.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.support.types.contracts.collection.ICollection.html" class="internal-link">orionis.support.types.contracts.collection.ICollection</a></code></td><td class="fieldArgDesc">Items matching a candidate by equality or string representation.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -2743,7 +2743,7 @@ or None if the collection is empty.</td></tr></table><table class="fieldTable"><
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overridden in <code><a href="orionis.support.types.Collection.html" class="internal-link">orionis.support.types.Collection</a></code></div>
-    <div><p>Filter items where a given key's value is not in a list of values.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">key:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">The key to filter by.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">values:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">typing.Any</a>] | collections.abc.Collection</code></td><td class="fieldArgDesc">The list of values to check against.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.support.types.contracts.collection.ICollection.html" class="internal-link">orionis.support.types.contracts.collection.ICollection</a></code></td><td class="fieldArgDesc">A new Collection containing items where the key's value is not in values.</td></tr></table></div>
+    <div><p>Filter items where a given key's value is not in a list of values.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">key:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">The key to filter by.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">values:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">typing.Any</a>] | collections.abc.Collection</code></td><td class="fieldArgDesc">The list of values to check against.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.support.types.contracts.collection.ICollection.html" class="internal-link">orionis.support.types.contracts.collection.ICollection</a></code></td><td class="fieldArgDesc">Items matching no candidate by equality or string representation.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -2783,7 +2783,7 @@ or None if the collection is empty.</td></tr></table><table class="fieldTable"><
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-29 10:31:39.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-29 15:40:15.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

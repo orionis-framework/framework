@@ -3,14 +3,263 @@
 """Exercise ``orionis.support.types.collection``."""
 
 import inspect
+from itertools import permutations
+from types import SimpleNamespace
 from orionis.support.types.collection import Collection
 from orionis.support.types.contracts.collection import ICollection
 from orionis.test import TestCase
 
 
+class _TrackedInt(int):
+    """
+    Count candidate comparisons without relying on timing thresholds.
+
+    Retain integer hashing so disjoint ranges can use an index.
+    """
+
+    comparisons = 0
+    __hash__ = int.__hash__
+
+    def __eq__(self, other: object) -> bool:
+        """
+        Record one equality check and compare using integer semantics.
+
+        Parameters
+        ----------
+        other : object
+            Value compared with the candidate.
+
+        Returns
+        -------
+        bool
+            Native integer comparison result.
+        """
+        self.comparisons += 1
+        return super().__eq__(other)
+
+
 class TestCollection(TestCase):
-    # ------------------------------------------------ __init__ / all
     """Test ``Collection``."""
+
+    def testAggregatesPreferLiteralDictionaryKeys(self) -> None:
+        """
+        Read literal fields without leaking dictionary methods into aggregates.
+
+        Returns
+        -------
+        None
+            Check collisions, missing keys, zero, null and object attributes.
+        """
+        for key in ("items", "keys", "values", "get", "", "a.b", "*"):
+            with self.subTest(key=key):
+                rows = Collection([{key: 2}, {}, {key: 4}, {key: 0}])
+                self.assertEqual(rows.sum(key), 6)
+                self.assertEqual(rows.avg(key), 2)
+                self.assertEqual(rows.min(key), 0)
+                self.assertEqual(rows.max(key), 4)
+                single = Collection([{key: 9}])
+                for method in ("sum", "avg", "min", "max"):
+                    self.assertEqual(getattr(single, method)(key), 9)
+                    self.assertEqual(getattr(Collection([{}]), method)(key), 0)
+                self.assertIsNone(Collection([{key: None}]).min(key))
+        rows = Collection([{"a": {"b": 8}}, {"a.b": 1}])
+        self.assertEqual(rows.sum("a.b"), 1)
+        self.assertEqual(Collection([SimpleNamespace(items=5)]).sum("items"), 5)
+
+    def testPluckRetainsNestedWildcardAndSequenceLookups(self) -> None:
+        """
+        Resolve paths and indices only where the operation supports them.
+
+        Returns
+        -------
+        None
+            Preserve nested reads and omit missing sequence indices.
+        """
+        rows = Collection([{"a": [{"b": 1}, {"b": 2}]}, {}])
+        self.assertEqual(rows.pluck("a.0.b").all(), [1])
+        self.assertEqual(rows.pluck("a.*.b").all(), [[1, 2]])
+        self.assertEqual(rows.sum("a.0.b"), 0)
+        pairs = Collection([(3, 4), [5, 6], []])
+        self.assertEqual(pairs.pluck("1").all(), [4, 6])
+        self.assertEqual(pairs.pluck("2").all(), [])
+
+    def testHashIgnoresDictionaryOrderAndAcceptsGroupValues(self) -> None:
+        """
+        Keep equal mappings interchangeable as dictionary keys and set entries.
+
+        Returns
+        -------
+        None
+            Include nested lists and retain list-backed hash restrictions.
+        """
+        pairs = [("x", [1]), ("y", 2), ("z", {"item": 3})]
+        original = Collection(dict(pairs))
+        lookup = {original: "payload"}
+        for order in permutations(pairs):
+            other = Collection(dict(order))
+            self.assertEqual(original, other)
+            self.assertEqual(hash(original), hash(other))
+            self.assertEqual(lookup[other], "payload")
+            self.assertEqual(len({original, other}), 1)
+        self.assertNotEqual(original, Collection({"x": 1, "y": 2, "z": 3}))
+        with self.assertRaises(TypeError):
+            hash(Collection([[]]))
+
+    def testGroupedWindowsPreserveKeysAndValues(self) -> None:
+        """
+        Apply positional reads to ordered keys and retain each selected group.
+
+        Returns
+        -------
+        None
+            Check text and integer keys, reverse slices and callback behavior.
+        """
+        for first, last in (("alpha", "beta"), (-1, 0)):
+            with self.subTest(first=first, last=last):
+                a, b = {"g": first}, {"g": last}
+                grouped = Collection([b, a]).groupBy("g")
+                self.assertEqual(grouped.first(), first)
+                self.assertEqual(grouped.last(), last)
+                self.assertEqual(grouped.first(lambda key, end=last: key == end), last)
+                self.assertEqual(
+                    grouped.last(lambda key, start=first: key == start),
+                    first,
+                )
+                self.assertEqual(grouped.implode(","), f"{first},{last}")
+                self.assertEqual(grouped.take(1).all(), {first: [a]})
+                self.assertEqual(grouped.take(-1).all(), {last: [b]})
+                self.assertEqual(grouped.take(0).all(), {})
+                self.assertEqual(grouped.forPage(2, 1).all(), {last: [b]})
+                self.assertEqual(grouped.forPage(3, 1).all(), {})
+                self.assertEqual(
+                    [part.all() for part in grouped.chunk(1)],
+                    [{first: [a]}, {last: [b]}],
+                )
+                self.assertEqual(list(grouped[::-1]), [last, first])
+                self.assertEqual(grouped[first], [a])
+                self.assertIs(grouped.get(first), grouped.take(1).get(first))
+                self.assertEqual(grouped.serialize(), [first, last])
+                self.assertEqual(list(grouped), [first, last])
+        empty = Collection().groupBy("g")
+        self.assertIsNone(empty.first())
+        self.assertIsNone(empty.last())
+        self.assertEqual(empty.forPage(1, 2).all(), {})
+        self.assertEqual(empty.take(-1).all(), {})
+        self.assertEqual(empty.implode(","), "")
+
+    def testMappingWindowsFollowPythonSliceRules(self) -> None:
+        """
+        Retain mapping entries when slicing across arbitrary boundaries.
+
+        Returns
+        -------
+        None
+            Compare stepped and reversed selections with list slicing.
+        """
+        mapping = {"d": 4, "a": 1, "c": 3, "b": 2}
+        rows = Collection(mapping)
+        huge = 10**100
+        for section in (
+            slice(1, 4, 2),
+            slice(-1, -4, -2),
+            slice(9, 12),
+            slice(-9, 2),
+            slice(None, None, huge),
+            slice(None, None, -huge),
+        ):
+            with self.subTest(section=section):
+                self.assertEqual(
+                    list(rows[section].all().items()),
+                    list(mapping.items())[section],
+                )
+        with self.assertRaises(ValueError):
+            _ = rows[::0]
+        self.assertEqual([chunk.all() for chunk in rows.chunk(huge)], [mapping])
+        self.assertEqual(Collection({}).chunk(huge).all(), [])
+
+    def testMembershipPreservesEqualityAcrossHashabilityAndText(self) -> None:
+        """
+        Match mixed candidate types by equality or by text.
+
+        Returns
+        -------
+        None
+            Verify inclusive and exclusive filters against a linear reference.
+        """
+        rows = Collection(
+            [
+                {"id": 1},
+                {"id": "1"},
+                {"id": bytearray(b"a")},
+                {"id": b"b"},
+                {"id": [2]},
+                {"id": {"a": 1, "b": 2}},
+                {},
+                {"id": None},
+                {"id": 9},
+            ],
+        )
+        candidates = ["1", b"a", bytearray(b"b"), [2], {"b": 2, "a": 1}, None]
+        for values in (candidates, [1], [b"a"], [bytearray(b"b")], [], ["None"]):
+            with self.subTest(values=values):
+                strings = {str(value) for value in values}
+                matched, rejected = [], []
+                for item in rows:
+                    value = item.get("id")
+                    target = (
+                        matched
+                        if value in values or str(value) in strings
+                        else rejected
+                    )
+                    target.append(item)
+                self.assertEqual(rows.whereIn("id", values).all(), matched)
+                self.assertEqual(
+                    rows.whereNotIn("id", Collection(values)).all(),
+                    rejected,
+                )
+
+    def testMixedCandidatesIndexHashableValues(self) -> None:
+        """
+        Keep one unhashable candidate from forcing repeated linear scans.
+
+        Returns
+        -------
+        None
+            Bound comparisons for disjoint ranges of hashable integers.
+        """
+        numbers = [_TrackedInt(i) for i in range(128)]
+        candidates = [*numbers, []]
+        rows = Collection([{"id": i} for i in range(128, 256)])
+        self.assertEqual(rows.whereIn("id", candidates).all(), [])
+        self.assertEqual(rows.whereNotIn("id", candidates).all(), rows.all())
+        self.assertLessEqual(sum(n.comparisons for n in numbers), len(numbers))
+
+    def testCallbackValidationPrecedesIteration(self) -> None:
+        """
+        Reject invalid callbacks even when there is nothing to iterate.
+
+        Returns
+        -------
+        None
+            Preserve the documented validation error across all callers.
+        """
+        for name in (
+            "first",
+            "last",
+            "each",
+            "every",
+            "filter",
+            "map",
+            "reject",
+            "transform",
+        ):
+            with (
+                self.subTest(name=name),
+                self.assertRaisesRegex(ValueError, "callback"),
+            ):
+                getattr(Collection(), name)(42)
+
+    # ------------------------------------------------ __init__ / all
 
     def testInitWithNoArguments(self) -> None:
         """Initialize collection with no arguments.

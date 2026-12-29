@@ -164,16 +164,6 @@
 
 
 
-            <div class="itemName"><code><a href="#__ensureContentLength" class="internal-link" title="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__ensureContentLength">__ensure<wbr></wbr>Content<wbr></wbr>Length</a></code>
-            </div>
-
-
-    </li><li class="">
-
-
-
-
-
             <div class="itemName"><code><a href="#__fileRangeIterator" class="internal-link" title="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__fileRangeIterator">__file<wbr></wbr>Range<wbr></wbr>Iterator</a></code>
             </div>
 
@@ -184,7 +174,7 @@
 
 
 
-            <div class="itemName"><code><a href="#__sendHead" class="internal-link" title="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__sendHead">__send<wbr></wbr>Head</a></code>
+            <div class="itemName"><code><a href="#__sendEmpty" class="internal-link" title="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__sendEmpty">__send<wbr></wbr>Empty</a></code>
             </div>
 
 
@@ -285,7 +275,7 @@
 
 
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11983">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11999">
 
                 </input>
 
@@ -315,16 +305,6 @@
 
 
 
-            <div class="itemName"><code><a href="#__ensureContentLength" class="internal-link" title="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__ensureContentLength">__ensure<wbr></wbr>Content<wbr></wbr>Length</a></code>
-            </div>
-
-
-    </li><li class="">
-
-
-
-
-
             <div class="itemName"><code><a href="#__fileRangeIterator" class="internal-link" title="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__fileRangeIterator">__file<wbr></wbr>Range<wbr></wbr>Iterator</a></code>
             </div>
 
@@ -335,7 +315,7 @@
 
 
 
-            <div class="itemName"><code><a href="#__sendHead" class="internal-link" title="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__sendHead">__send<wbr></wbr>Head</a></code>
+            <div class="itemName"><code><a href="#__sendEmpty" class="internal-link" title="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__sendEmpty">__send<wbr></wbr>Empty</a></code>
             </div>
 
 
@@ -490,7 +470,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">ASGIResponseAdapter</span>(<a href="orionis.http.adapters.response.contracts.response.ResponseAdapter.html" class="internal-link" title="orionis.http.adapters.response.contracts.response.ResponseAdapter">ResponseAdapter</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L21" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.http.adapters.response.asgi.ASGIResponseAdapter">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">ASGIResponseAdapter</span>(<a href="orionis.http.adapters.response.contracts.response.ResponseAdapter.html" class="internal-link" title="orionis.http.adapters.response.contracts.response.ResponseAdapter">ResponseAdapter</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L22" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.http.adapters.response.asgi.ASGIResponseAdapter">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -498,15 +478,10 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id1129">
+          <table class="children sortable" id="id1132">
 
 
   <tr class="method">
-
-    <td>Method</td>
-    <td><code><a href="#__ensureContentLength" class="internal-link" title="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__ensureContentLength">__ensure<wbr></wbr>Content<wbr></wbr>Length</a></code></td>
-    <td>Add content-length to headers if absent, reflecting the body size.</td>
-  </tr><tr class="method">
 
     <td>Async Method</td>
     <td><code><a href="#__fileRangeIterator" class="internal-link" title="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__fileRangeIterator">__file<wbr></wbr>Range<wbr></wbr>Iterator</a></code></td>
@@ -514,8 +489,8 @@
   </tr><tr class="method">
 
     <td>Async Method</td>
-    <td><code><a href="#__sendHead" class="internal-link" title="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__sendHead">__send<wbr></wbr>Head</a></code></td>
-    <td>Send HEAD framing without starting an event producer.</td>
+    <td><code><a href="#__sendEmpty" class="internal-link" title="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__sendEmpty">__send<wbr></wbr>Empty</a></code></td>
+    <td>Send an empty response without starting a body producer.</td>
   </tr><tr class="method">
 
     <td>Async Method</td>
@@ -557,33 +532,6 @@
           <div class="basemethod">
 
 
-  <a name="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__ensureContentLength">
-
-  </a>
-  <a name="__ensureContentLength">
-
-  </a>
-  <div class="functionHeader">
-
-
-    <span class="py-keyword">def</span>&#160;<span class="py-defname">__ensureContentLength</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">headers: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>]]</code>, </span><span class="rst-sig-param">response: <code>Response</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L330">
-
-      (source)
-    </a>
-    <a class="headerLink" href="#__ensureContentLength" title="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__ensureContentLength">
-
-
-      ¶
-    </a>
-  </div>
-  <div class="docstring functionBody">
-
-    <div><p>Add content-length to headers if absent, reflecting the body size.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">headers:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a></code></td><td class="fieldArgDesc">Mutable headers list to append content-length into.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">response:</span><code><a href="orionis.http.Response.html" class="internal-link">orionis.http.Response</a></code></td><td class="fieldArgDesc">Response object used to compute the expected body size.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Headers list is mutated in place; no value is returned.</td></tr></table></div>
-  </div>
-</div><div class="basemethod">
-
-
   <a name="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__fileRangeIterator">
 
   </a>
@@ -594,7 +542,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__fileRangeIterator</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code>, </span><span class="rst-sig-param">start: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">end: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">chunk_size: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> = 64 * 1024</span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.AsyncGenerator" class="intersphinx-link">AsyncGenerator</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L359">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L334">
 
       (source)
     </a>
@@ -611,21 +559,21 @@
 </div><div class="basemethod">
 
 
-  <a name="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__sendHead">
+  <a name="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__sendEmpty">
 
   </a>
-  <a name="__sendHead">
+  <a name="__sendEmpty">
 
   </a>
   <div class="functionHeader">
 
 
-    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__sendHead</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">response: <code>Response</code>, </span><span class="rst-sig-param">status: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">headers: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>]]</code>, </span><span class="rst-sig-param">send: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr><span class="rst-variable-ellipsis">...</span>, <wbr></wbr><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Awaitable" class="intersphinx-link">Awaitable</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>]]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L172">
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__sendEmpty</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">response: <code>Response</code>, </span><span class="rst-sig-param">status: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">headers: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>]]</code>, </span><span class="rst-sig-param">send: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr><span class="rst-variable-ellipsis">...</span>, <wbr></wbr><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Awaitable" class="intersphinx-link">Awaitable</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>]]</code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L177">
 
       (source)
     </a>
-    <a class="headerLink" href="#__sendHead" title="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__sendHead">
+    <a class="headerLink" href="#__sendEmpty" title="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__sendEmpty">
 
 
       ¶
@@ -633,7 +581,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Send HEAD framing without starting an event producer.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">response:</span><code><a href="orionis.http.Response.html" class="internal-link">orionis.http.Response</a></code></td><td class="fieldArgDesc">Response whose metadata is sent.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">status:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Response status code.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">headers:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>]]</code></td><td class="fieldArgDesc">Encoded response headers.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">send:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">collections.abc.Callable</a>[<tt class="rst-docutils rst-literal">...</tt>, <a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Awaitable" class="intersphinx-link">collections.abc.Awaitable</a>[<a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>]]</code></td><td class="fieldArgDesc">ASGI response writer.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Close an unstarted event stream, then run successful background work.</td></tr></table></div>
+    <div><p>Send an empty response without starting a body producer.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">response:</span><code><a href="orionis.http.Response.html" class="internal-link">orionis.http.Response</a></code></td><td class="fieldArgDesc">Response whose metadata is sent.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">status:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Response status code.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">headers:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>]]</code></td><td class="fieldArgDesc">Encoded response headers.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">send:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">collections.abc.Callable</a>[<tt class="rst-docutils rst-literal">...</tt>, <a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Awaitable" class="intersphinx-link">collections.abc.Awaitable</a>[<a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>]]</code></td><td class="fieldArgDesc">ASGI response writer.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Close the unstarted stream before successful background work.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -648,7 +596,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__sendStream</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">iterator: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.AsyncIterator" class="intersphinx-link">AsyncIterator</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>]</code>, </span><span class="rst-sig-param">status: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">headers: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>]]</code>, </span><span class="rst-sig-param">send: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr><span class="rst-variable-ellipsis">...</span>, <wbr></wbr><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Awaitable" class="intersphinx-link">Awaitable</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>]]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L265">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L269">
 
       (source)
     </a>
@@ -675,7 +623,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__waitDisconnect</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">receive: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr><span class="rst-variable-ellipsis">...</span>, <wbr></wbr><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Awaitable" class="intersphinx-link">Awaitable</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>]]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L235">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L239">
 
       (source)
     </a>
@@ -702,7 +650,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">send</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">adapter: <code><a href="orionis.http.adapters.request.contracts.transport.TransportAdapter.html" class="internal-link" title="orionis.http.adapters.request.contracts.transport.TransportAdapter">TransportAdapter</a></code>, </span><span class="rst-sig-param">response: <code>Response</code>, </span><span class="rst-sig-param">_receive: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr><span class="rst-variable-ellipsis">...</span>, <wbr></wbr><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Awaitable" class="intersphinx-link">Awaitable</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>]]</code>, </span><span class="rst-sig-param">send: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr><span class="rst-variable-ellipsis">...</span>, <wbr></wbr><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Awaitable" class="intersphinx-link">Awaitable</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>]]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L32">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L33">
 
       (source)
     </a>
@@ -730,7 +678,7 @@ an event stream, which owns receive during response delivery.</td></tr><tr><td c
   <div class="functionHeader">
 
     <span class="py-defname">RESPONSE_BODY</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L26">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L27">
 
       (source)
     </a>
@@ -757,7 +705,7 @@ an event stream, which owns receive during response delivery.</td></tr><tr><td c
   <div class="functionHeader">
 
     <span class="py-defname">RESPONSE_START</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L24">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L25">
 
       (source)
     </a>
@@ -784,7 +732,7 @@ an event stream, which owns receive during response delivery.</td></tr><tr><td c
   <div class="functionHeader">
 
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L29">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/adapters/response/asgi.py#L30">
 
       (source)
     </a>
@@ -810,7 +758,7 @@ an event stream, which owns receive during response delivery.</td></tr><tr><td c
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-29 10:31:39.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-29 15:40:15.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

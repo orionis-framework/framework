@@ -12,11 +12,27 @@
 Run a focused lookup from the project root. If the project uses another
 environment manager, replace `uv run --no-sync python` with its interpreter.
 
+Use `--operation Class.method` for an exact facade declaration. Add `--lang es`
+for Spanish. The header identifies the interpreter's package. The card names
+the import, source revision, overloads and manual. Some cards include scope,
+usage and tests. Paths starting with `tests/` refer to the matching source
+checkout. Other paths start at the package. A declaration alone cannot prove
+how a dynamically bound service behaves. When sources disagree, describe
+the mismatch and check the implementation before proposing a call.
+
 ```sh
+uv run --no-sync python -I -B -m orionis.guidelines --operation Queue.dispatch
+uv run --no-sync python -I -B -m orionis.guidelines --operation Application.withRouting --lang es
 uv run --no-sync python -I -B -m orionis.guidelines --find Route.get --module support
 uv run --no-sync python -I -B -m orionis.guidelines --find unique_id --module queues --lang es
 uv run --no-sync python -I -B -m orionis.guidelines queues/docs/es/jobs-and-dispatch.md --lines 175:204
 ```
+
+`Application.withRouting` shows the bootstrap instance and the facade separately.
+Qualify the import to choose one. `Schema.validate` identifies the validator,
+distinct from the schema base and the database facade. A missing declaration
+leaves dynamic behavior open. Fall back to `--find` and inspect a caller.
+If the packaged index is stale the reader reports it and parses the source.
 
 1. Check the release and path in the header against the intended project.
    Read `MODULE/docs/llms.txt` for vocabulary and links. Search manuals with

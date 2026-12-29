@@ -122,8 +122,8 @@ después de crear `teams` y `members` con sus claves `id`, usa
 `await Schema.createFromDefinition(TEAM_MEMBERS_V1)` en una migración
 (`Schema` está en `orionis.support.facades`). Un modelo con una sola clave
 puede usar la definición versionada como `table_definition`. El
-[modelo de usuario](../../../../app/models/user.py) y la
-[migración](../../../../database/migrations/m0000000005_create_users_table.py)
+modelo (`app/models/user.py`) y la
+migración (`database/migrations/m0000000005_create_users_table.py`)
 de ejemplo comparten así una definición.
 
 `CompositeForeignKey(columns, ref_table, ref_columns, name=None)`

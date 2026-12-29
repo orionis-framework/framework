@@ -240,7 +240,37 @@
 
 
 
+            <div class="itemName"><code><a href="orionis.cache.stores.database.DatabaseCacheBackend.html#__readAliases" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__readAliases">__read<wbr></wbr>Aliases</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="orionis.cache.stores.database.DatabaseCacheBackend.html#__readBatch" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__readBatch">__read<wbr></wbr>Batch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.cache.stores.database.DatabaseCacheBackend.html#__storeBatch" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__storeBatch">__store<wbr></wbr>Batch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.cache.stores.database.DatabaseCacheBackend.html#__storeEntry" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__storeEntry">__store<wbr></wbr>Entry</a></code>
             </div>
 
 
@@ -582,6 +612,16 @@
             </div>
 
 
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_WRITE_BATCH_SIZE" class="internal-link" title="orionis.cache.stores.database._WRITE_BATCH_SIZE">_WRITE<wbr></wbr>_BATCH<wbr></wbr>_SIZE</a></code>
+            </div>
+
+
     </li>
 </ul>
 
@@ -720,6 +760,16 @@
 
 
             <div class="itemName"><code><a href="#_READ_BATCH_SIZE" class="internal-link" title="orionis.cache.stores.database._READ_BATCH_SIZE">_READ<wbr></wbr>_BATCH<wbr></wbr>_SIZE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_WRITE_BATCH_SIZE" class="internal-link" title="orionis.cache.stores.database._WRITE_BATCH_SIZE">_WRITE<wbr></wbr>_BATCH<wbr></wbr>_SIZE</a></code>
             </div>
 
 
@@ -1164,6 +1214,11 @@
     <td>Constant</td>
     <td><code><a href="#_READ_BATCH_SIZE" class="internal-link" title="orionis.cache.stores.database._READ_BATCH_SIZE">_READ<wbr></wbr>_BATCH<wbr></wbr>_SIZE</a></code></td>
     <td>Bound IN lists and leave room for the expiration parameter on eviction.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_WRITE_BATCH_SIZE" class="internal-link" title="orionis.cache.stores.database._WRITE_BATCH_SIZE">_WRITE<wbr></wbr>_BATCH<wbr></wbr>_SIZE</a></code></td>
+    <td>Keep three parameters per row below SQLite's historical 999-variable limit.</td>
   </tr>
 </table>
 
@@ -1185,7 +1240,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_build_entries_table</span><span class="function-signature">(<span class="rst-sig-param">table: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="orionis.orm.schema.table.TableDefinition.html" class="internal-link" title="orionis.orm.schema.table.TableDefinition">TableDefinition</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L42">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L49">
 
       (source)
     </a>
@@ -1214,7 +1269,7 @@ precision, nullable) columns.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_build_locks_table</span><span class="function-signature">(<span class="rst-sig-param">table: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="orionis.orm.schema.table.TableDefinition.html" class="internal-link" title="orionis.orm.schema.table.TableDefinition">TableDefinition</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L79">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L86">
 
       (source)
     </a>
@@ -1242,7 +1297,7 @@ precision, nullable) columns.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">build</span><span class="function-signature long-signature">(<span class="rst-sig-param">connection: <code>IConnection</code>, </span><span class="rst-sig-param">table: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">lock_table: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="orionis.cache.stores.database.DatabaseCacheBackend.html" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend">DatabaseCacheBackend</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L962">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L1066">
 
       (source)
     </a>
@@ -1268,7 +1323,7 @@ precision, nullable) columns.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">_DEFAULT_LOCK_TABLE</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L31">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L35">
 
       (source)
     </a>
@@ -1295,7 +1350,7 @@ precision, nullable) columns.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">_INCREMENT_ATTEMPTS</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L35">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L39">
 
       (source)
     </a>
@@ -1322,7 +1377,7 @@ precision, nullable) columns.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">_MISSING</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L27">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L31">
 
       (source)
     </a>
@@ -1349,7 +1404,7 @@ precision, nullable) columns.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">_READ_BATCH_SIZE</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L38">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L42">
 
       (source)
     </a>
@@ -1364,6 +1419,33 @@ precision, nullable) columns.</td></tr></table></div>
     <div><p>Bound IN lists and leave room for the expiration parameter on eviction.</p></div>
     <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>500</code></pre></td></tr></table>
   </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.cache.stores.database._WRITE_BATCH_SIZE">
+
+  </a>
+  <a name="_WRITE_BATCH_SIZE">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_WRITE_BATCH_SIZE</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L45">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_WRITE_BATCH_SIZE" title="orionis.cache.stores.database._WRITE_BATCH_SIZE">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Keep three parameters per row below SQLite's historical 999-variable limit.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>300</code></pre></td></tr></table>
+  </div>
 </div>
         </div>
 
@@ -1375,7 +1457,7 @@ precision, nullable) columns.</td></tr></table></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-29 10:31:39.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-29 15:40:15.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

@@ -22,7 +22,7 @@ APP_ENV=production
 APP_DEBUG=false
 ```
 
-Con el arranque del checkout, Granian importa `bootstrap.app:app` desde la raíz del proyecto. Este ejemplo usa ASGI y escucha en loopback para un proxy local o una prueba básica. Usa `--interface rsgi` para el adaptador RSGI de Granian. Si la aplicación cambió el punto de importación o sirve el disco público mediante Granian, usa los valores que muestra `serve --export` en el supervisor. [CLI y opciones de despliegue de Granian](https://github.com/emmett-framework/granian#readme) · [Arranque del checkout](../../../../bootstrap/app.py)
+Con el arranque predeterminado de una aplicación, Granian importa `bootstrap.app:app` desde la raíz del proyecto. Este ejemplo usa ASGI y escucha en loopback para un proxy local o una prueba básica. Usa `--interface rsgi` para el adaptador RSGI de Granian. Si la aplicación cambió el punto de importación o sirve el disco público mediante Granian, usa los valores que muestra `serve --export` en el supervisor. [CLI y opciones de despliegue de Granian](https://github.com/emmett-framework/granian#readme) · Ruta de ejemplo (`bootstrap/app.py`)
 
 ```shell
 uv run --locked python -B -m granian --interface asgi --host 127.0.0.1 --port 8000 --no-reload bootstrap.app:app

@@ -4,6 +4,7 @@
 
 import asyncio
 from collections import deque
+from itertools import product
 from typing import TYPE_CHECKING, Self
 from orionis.background.task import BackgroundTask
 from orionis.http import EventStreamResponse, ServerSentEvent, StreamingResponse
@@ -319,7 +320,7 @@ class TestSSETransport(TestCase):
         self,
         name: str,
         wire: _Wire,
-        response: EventStreamResponse,
+        response: StreamingResponse,
         method: str = "GET",
     ) -> None:
         """Deliver through either real adapter using equivalent metadata.
@@ -330,7 +331,7 @@ class TestSSETransport(TestCase):
             Adapter identifier, either ``"asgi"`` or ``"rsgi"``.
         wire : _Wire
             Transport double used for response operations.
-        response : EventStreamResponse
+        response : StreamingResponse
             Response delivered through the selected adapter.
         method : str, optional
             Request method supplied to the transport adapter.
@@ -662,6 +663,58 @@ class TestSSETransport(TestCase):
             self.assertEqual(source.closed, 1)
             self.assertNotIn("background", wire.history)
             self.assertNoTasks()
+
+    async def testBodylessStatusClosesWithoutStartingAnIterator(self) -> None:
+        """
+        Release regular streams and event producers before successful background work.
+
+        Returns
+        -------
+        None
+            Verify ownership, order and empty delivery without a disconnect watcher.
+        """
+        cases = product(
+            ("asgi", "rsgi"),
+            ("GET", "HEAD"),
+            (204, 205, 304),
+            (StreamingResponse, EventStreamResponse),
+        )
+        for name, method, status, kind in cases:
+            with self.subTest(protocol=name, method=method, status=status, kind=kind):
+                wire = _Wire()
+                source = _Producer(wire.history)
+                response = kind(source, background=BackgroundTask(wire.background))
+                response.withStatusCode(status)
+                await self.deliver(name, wire, response, method)
+                self.assertEqual(wire.status, status)
+                self.assertEqual(source.pulls, 0)
+                self.assertEqual(source.closed, 1)
+                self.assertEqual(wire.history, ["end", "close", "background"])
+                self.assertFalse(wire.watching.is_set())
+
+    async def testBodylessCancellationClosesAndSkipsBackground(self) -> None:
+        """
+        Propagate cancellation during metadata delivery without advancing the stream.
+
+        Returns
+        -------
+        None
+            Release the source once and suppress the background task.
+        """
+        for name in ("asgi", "rsgi"):
+            wire = _Wire()
+            wire.error_stage = "start"
+            wire.error = asyncio.CancelledError()
+            source = _Producer(wire.history)
+            response = EventStreamResponse(
+                source,
+                status_code=204,
+                background=BackgroundTask(wire.background),
+            )
+            with self.subTest(protocol=name), self.assertRaises(asyncio.CancelledError):
+                await self.deliver(name, wire, response)
+            self.assertEqual(source.pulls, 0)
+            self.assertEqual(wire.history, ["close"])
 
     async def testHeadClosesUnstartedSourceOnSuccessOrFailure(self) -> None:
         """Close owned custom sources on HEAD even if headers fail to send.

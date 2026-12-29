@@ -20,6 +20,7 @@ from orionis.foundation.application import Application
 from orionis.foundation.config.app import App
 from orionis.foundation.core_config import get_core_config_mapping
 from orionis.foundation.core_paths import CORE_APP_PATHS
+from orionis.support.facades import Application as ApplicationFacade
 from orionis.support.facades.datetime import DateTime
 from orionis.support.structures.freezer import FreezeThaw
 from orionis.test import TestCase
@@ -344,6 +345,66 @@ class TestApplicationConfiguration(TestCase):
                 f"{SecondProvider.__module__}.{SecondProvider.__name__}",
             ],
         )
+
+    def testSectionOverridesReplaceValuesOnlyDuringMutableBootstrap(self) -> None:
+        """
+        Verify chaining, replacement and immutability for typed section setters.
+
+        Returns
+        -------
+        None
+            Ensure compiled state takes precedence over the bootstrap lock.
+        """
+        sections = (
+            ("App", "app", {"debug": True}),
+            ("Auth", "auth", {"identity": {}}),
+            ("Mcp", "mcp", {"max_request_size": 1024}),
+            ("Cache", "cache", {"prefix": "test"}),
+            ("Http", "http", {"monitor_disconnects": True}),
+            ("HttpClient", "http_client", {"read_timeout": 3.0}),
+            ("Vite", "vite", {"build_directory": "build"}),
+            ("OpenAPI", "openapi", {"spec_version": "3.1.0"}),
+            ("Database", "database", {"default": "sqlite"}),
+            ("Filesystems", "filesystems", {"default": "local"}),
+            ("Logging", "logging", {"queue_capacity": 10}),
+            ("Mail", "mail", {"mailers": {}}),
+            ("Queue", "queue", {"worker": {}}),
+            ("Session", "session", {"lifetime": 30}),
+            ("Testing", "testing", {"fail_fast": True}),
+        )
+        for suffix, section, overrides in sections:
+            with self.subTest(section=section):
+                app = make_application()
+                configure = getattr(app, f"withConfig{suffix}")
+                self.assertIs(configure(**overrides), app)
+                config = app._Application__bootstrap["config"]
+                self.assertEqual(config[section], overrides)
+                self.assertIs(configure(), app)
+                self.assertEqual(config[section], {})
+                app._Application__booted = True
+                with self.assertRaisesRegex(RuntimeError, "Cannot modify config"):
+                    configure(**overrides)
+                app._Application__is_compiled = True
+                self.assertIs(configure(**overrides), app)
+                self.assertEqual(config[section], {})
+
+    def testCompiledInertiaOverridesRemainAvailableForReconciliation(self) -> None:
+        """
+        Retain new page options separately from the cached configuration.
+
+        Returns
+        -------
+        None
+            Verify the next bootstrap can compare the old and current declarations.
+        """
+        app = make_application()
+        self.assertIs(app.withConfigInertia(version="first"), app)
+        bootstrap = app._Application__bootstrap
+        app._Application__is_compiled = True
+        self.assertIs(app.withConfigInertia(version="second"), app)
+        self.assertEqual(bootstrap["config"]["inertia"], {"version": "first"})
+        self.assertEqual(bootstrap["page_options"], {"version": "first"})
+        self.assertEqual(app._Application__page_options, {"version": "second"})
 
     def testInvalidKnownPathDoesNotReplaceConfiguredDirectories(self) -> None:
         """
@@ -766,6 +827,33 @@ class TestApplicationConfiguration(TestCase):
         app._Application__commitConfig()
         self.assertEqual(app.routingPaths()["docs"], "/api/reference")
         self.assertIsNone(app.routingPaths("docs"))
+
+    async def testRoutingFacadePreservesBootstrapLock(self) -> None:
+        """
+        Reject routing changes through deferred and pinned facade dispatch.
+
+        Returns
+        -------
+        None
+            Keep the route configured through the instance before boot.
+        """
+        app = make_application()
+        self.assertIs(app.withRouting(docs="/docs", inertia=None), app)
+        with (
+            patch.object(ApplicationFacade, "_application", app),
+            patch.object(ApplicationFacade, "_pinned_instance", None),
+        ):
+            deferred = ApplicationFacade.withRouting(docs="/other", inertia=None)
+            with self.assertRaisesRegex(RuntimeError, "not booted"):
+                await deferred
+            app._Application__booted = True
+            with patch.object(ApplicationFacade, "resolve", return_value=app):
+                with self.assertRaisesRegex(RuntimeError, "Cannot modify"):
+                    await ApplicationFacade.withRouting(docs="/other", inertia=None)
+                await ApplicationFacade.pin()
+                with self.assertRaisesRegex(RuntimeError, "Cannot modify"):
+                    ApplicationFacade.withRouting(docs="/other", inertia=None)
+        self.assertEqual(app.routeDocs, "/docs")
 
     def testDocumentationRouteRejectsInvalidConfiguration(self) -> None:
         """

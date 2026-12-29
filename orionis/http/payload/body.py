@@ -25,6 +25,53 @@ class PayloadTooLargeException(ValueError):
     """Raise when the request body exceeds the configured size limit."""
 
 
+def _chunk_size(chunk: bytes | bytearray | memoryview) -> int:
+    """
+    Count payload bytes even when a memory view contains multi-byte elements.
+
+    Parameters
+    ----------
+    chunk : bytes, bytearray or memoryview
+        Fragment supplied by the transport.
+
+    Returns
+    -------
+    int
+        Number of bytes charged against each body limit.
+    """
+    return chunk.nbytes if isinstance(chunk, memoryview) else len(chunk)
+
+
+def _append_chunk(
+    buffer: bytes | bytearray,
+    chunk: bytes | bytearray | memoryview,
+) -> bytes | bytearray:
+    """
+    Retain a single immutable chunk and allocate an accumulator only when needed.
+
+    Parameters
+    ----------
+    buffer : bytes or bytearray
+        Body prefix that has already passed the size checks.
+    chunk : bytes, bytearray or memoryview
+        Fragment to snapshot before the transport can reuse its storage.
+
+    Returns
+    -------
+    bytes or bytearray
+        Updated body prefix independent of mutable transport storage.
+    """
+    if not buffer:
+        return chunk if type(chunk) is bytes else bytes(chunk)
+    if isinstance(buffer, bytes):
+        buffer = bytearray(buffer)
+    if isinstance(chunk, memoryview) and not chunk.c_contiguous:
+        buffer.extend(chunk.tobytes())
+    else:
+        buffer.extend(chunk)
+    return buffer
+
+
 class BodyStream(IBodyStream):
     """
     Own and manage the raw HTTP request body stream.
@@ -185,7 +232,7 @@ class BodyStream(IBodyStream):
             async for chunk in self.__receive:
                 if not chunk:
                     continue
-                total += len(chunk)
+                total += _chunk_size(chunk)
                 if max_size is not None and total > max_size:
                     error_msg = "Request body too large"
                     raise PayloadTooLargeException(error_msg)
@@ -200,7 +247,7 @@ class BodyStream(IBodyStream):
                 raise ConnectionError(error_msg)
             chunk = message.get("body", b"")
             if chunk:
-                total += len(chunk)
+                total += _chunk_size(chunk)
                 if max_size is not None and total > max_size:
                     error_msg = "Request body too large"
                     raise PayloadTooLargeException(error_msg)
@@ -210,10 +257,10 @@ class BodyStream(IBodyStream):
 
     async def read(self) -> bytes:
         """
-        Buffer and return the full request body.  Idempotent.
+        Buffer and return the complete request body.
 
-        Subsequent calls return the cached buffer without re-reading
-        the transport.
+        Reuse a single immutable chunk only after transport completion.
+        Subsequent reads return the same cached bytes.
 
         Returns
         -------
@@ -225,6 +272,8 @@ class BodyStream(IBodyStream):
         RuntimeError
             If the stream was consumed by a streaming consumer
             without having been buffered first.
+        ConnectionError
+            If the client disconnects before the last ASGI frame.
         orionis.http.payload.body.PayloadTooLargeException
             If the body exceeds ``max_body_size`` or ``max_buffer_size``.
         """
@@ -233,15 +282,12 @@ class BodyStream(IBodyStream):
         if body is not None:
             return body
 
-        # Collect the transport chunks into the complete body buffer.
-        buffer = bytearray()
+        limit = self.__max_buffer_size
+        buffer: bytes | bytearray = b""
         async for chunk in self.stream():
-            if (
-                self.__max_buffer_size is not None
-                and len(buffer) + len(chunk) > self.__max_buffer_size
-            ):
+            if limit is not None and len(buffer) + _chunk_size(chunk) > limit:
                 error_msg = "Request body exceeds the buffering limit"
                 raise PayloadTooLargeException(error_msg)
-            buffer.extend(chunk)
-        self.__body = bytes(buffer)
+            buffer = _append_chunk(buffer, chunk)
+        self.__body = buffer if isinstance(buffer, bytes) else bytes(buffer)
         return self.__body

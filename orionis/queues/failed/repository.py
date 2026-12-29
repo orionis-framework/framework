@@ -22,6 +22,38 @@ from orionis.queues.entities.failed_job import FailedJob
 from orionis.queues.entities.reserved_job import ReservedJob
 from orionis.queues.functions import current_time
 from orionis.queues.schema import build_failed_jobs_table
+from orionis.support.types.sentinel import MISSING, _MissingType
+
+
+def _failure_key(failed_id: str | _MissingType, failure_id: str | _MissingType) -> str:
+    """
+    Resolve the contract keyword or the SQL repository's original spelling.
+
+    Parameters
+    ----------
+    failed_id : str or _MissingType
+        Identifier supplied through the repository contract.
+    failure_id : str or _MissingType
+        Identifier supplied through the original SQL keyword.
+
+    Returns
+    -------
+    str
+        The single supplied identifier.
+
+    Raises
+    ------
+    TypeError
+        If neither keyword, both keywords or a non-string value is supplied.
+    """
+    if failed_id is not MISSING and failure_id is not MISSING:
+        message = "Pass either failed_id or failure_id, not both."
+        raise TypeError(message)
+    key = failure_id if failed_id is MISSING else failed_id
+    if not isinstance(key, str):
+        message = "A string failed_id is required."
+        raise TypeError(message)
+    return key
 
 
 class DatabaseFailedJobRepository(_DatabaseStorage, IFailedJobRepository):
@@ -163,50 +195,76 @@ class DatabaseFailedJobRepository(_DatabaseStorage, IFailedJobRepository):
         )
         return tuple(FailedJob(**row) for row in rows)
 
-    async def find(self: Self, failure_id: str) -> FailedJob | None:
+    async def find(
+        self: Self,
+        failed_id: str | _MissingType = MISSING,
+        *,
+        failure_id: str | _MissingType = MISSING,
+    ) -> FailedJob | None:
         """
         Find one persisted failure by identifier.
 
         Parameters
         ----------
-        failure_id : str
-            Stable failure identifier returned by the repository.
+        failed_id : str
+            Stable identifier of the failed job.
+        failure_id : str, optional
+            Original SQL repository keyword, accepted in place of ``failed_id``.
 
         Returns
         -------
         orionis.queues.entities.failed_job.FailedJob or None
             Recorded failure or no matching record.
+
+        Raises
+        ------
+        TypeError
+            If the call does not supply exactly one string identifier.
         """
+        key = _failure_key(failed_id, failure_id)
         await self._ensureSchema()
         rows = await self._connection.select(
             SelectPlan(
                 table=self._definition,
-                wheres=[WhereClause("id", value=failure_id)],
+                wheres=[WhereClause("id", value=key)],
                 limit_value=1,
             ),
         )
         return FailedJob(**rows[0]) if rows else None
 
-    async def forget(self: Self, failure_id: str) -> bool:
+    async def forget(
+        self: Self,
+        failed_id: str | _MissingType = MISSING,
+        *,
+        failure_id: str | _MissingType = MISSING,
+    ) -> bool:
         """
         Remove one recorded failure.
 
         Parameters
         ----------
-        failure_id : str
-            Stable identifier of the failure to remove.
+        failed_id : str
+            Stable identifier of the failed job.
+        failure_id : str, optional
+            Original SQL repository keyword, accepted in place of ``failed_id``.
 
         Returns
         -------
         bool
             Whether a failure was removed.
+
+        Raises
+        ------
+        TypeError
+            If the call does not supply exactly one string identifier.
         """
+        key = _failure_key(failed_id, failure_id)
         await self._ensureSchema()
         return (
             await self._connection.delete(
                 DeletePlan(
                     table=self._definition,
-                    wheres=[WhereClause("id", value=failure_id)],
+                    wheres=[WhereClause("id", value=key)],
                 ),
             )
             == 1

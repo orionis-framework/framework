@@ -372,7 +372,7 @@ class ModelQueryBuilder[TModel: _orm.Model](
         Returns
         -------
         orionis.orm.Model or None
-            First matching model, or ``None`` without matches.
+            First matching model, or ``None`` for no matches or a zero limit.
 
         Raises
         ------
@@ -382,6 +382,8 @@ class ModelQueryBuilder[TModel: _orm.Model](
             If an eager-loaded relationship name does not resolve to one.
         """
         self._beforeExecute()
+        if self._plan.limit_value == 0:
+            return None
         probe = self._plan.clone()
         probe.limit_value = 1
         connection = self._connection()

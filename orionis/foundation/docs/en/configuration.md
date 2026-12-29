@@ -82,9 +82,12 @@ assert app.config("payments.receipt_limit") == 100
 - `app.timezone` accepts a valid IANA zone and defaults to `UTC`. Foundation applies it to `DateTime` and the process before initial provider registration. At startup, `app.locale` configures the date locale, `LC_ALL`, and `LANG`. A keyed timezone update takes effect immediately and an invalid value raises `ValueError` before storing it. When a caller edits the live mapping directly, `DateTime` picks up the zone on its next access. Reset reapplies the bootstrap timezone.
 - The native application entity accepts `AES-256-GCM` by default and `AES-128-GCM` as an alternative. The normalized key is exactly 32 or 16 bytes respectively. A missing key generates and persists a new `APP_KEY`. CBC is rejected before key generation. Coordinate key or cipher changes with migration of existing ciphertext. See [encryption configuration](../../../encrypter/docs/en/README.md).
 - Argon2 configuration bounds memory and time costs at `2**32 - 1`, parallelism at `2**24 - 1`, and requires at least 8 KiB per lane. These checks validate inputs only. See [hashing](../../../hashing/docs/en/README.md).
-
-[Module index](README.md) · [Español](../es/configuration.md)
+- [`SecretKey.random(length=32)`](../../config/session/helpers/secret_key.py) returns a hexadecimal string. The length counts bytes, so the default result has 64 characters. The helper leaves storage and configuration to the caller.
 
 ## Inertia v3
 
 Register page routes with `app.withRouting(inertia="routes/pages.py")`. Configure pages in `config/inertia.py` or use `app.withConfigInertia(...)` before `create()`. Fields in the file take precedence. Read the section with `app.config("inertia")`. See the [page guide](../../../inertia/docs/en/README.md).
+
+Before `create()`, call `app.withRouting(docs="/docs", inertia="routes/pages.py")` on an instance of the `Application` imported from `orionis`. The instance returns itself synchronously. The same-named facade in `orionis.support.facades` declares an awaitable result. Both options are keyword-only.
+
+[Module index](README.md) · [Español](../es/configuration.md)

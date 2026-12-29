@@ -21,6 +21,8 @@ from orionis.storage.contracts.driver import IStorageDriver
 from orionis.storage.drivers.functions import (
     _SPOOL_THRESHOLD,
     _ModeBuffer,
+    _acl_for,
+    _list_keys,
     _open_spooled_buffer,
     assertBinaryMode,
     deriveDirectories,
@@ -245,31 +247,6 @@ class GoogleStorageDriver(IStorageDriver):
         bucket = self.__bucket()
         return [blob.name for blob in bucket.list_blobs(prefix=prefix or None)]
 
-    def __aclFor(self: Self, visibility: str) -> str:
-        """
-        Map a visibility level onto a GCS predefined ACL.
-
-        Parameters
-        ----------
-        visibility : str
-            Visibility level (``'public'`` or ``'private'``).
-
-        Returns
-        -------
-        str
-            Predefined ACL name.
-
-        Raises
-        ------
-        orionis.storage.exceptions.UnsupportedStorageOperationException
-            If *visibility* is not a supported level.
-        """
-        acl = _ACL_MAP.get(str(visibility))
-        if acl is None:
-            error_msg = f"Unsupported visibility level [{visibility}]."
-            raise UnsupportedStorageOperationException(error_msg)
-        return acl
-
     def __urlFor(self: Self, normalized: str) -> str:
         """
         Compose the public URL of an object without SDK involvement.
@@ -462,7 +439,7 @@ class GoogleStorageDriver(IStorageDriver):
         data = (
             contents.encode("utf-8") if isinstance(contents, str) else bytes(contents)
         )
-        acl = self.__aclFor(visibility) if visibility is not None else None
+        acl = _acl_for(visibility, _ACL_MAP) if visibility is not None else None
 
         def _write() -> None:
             """
@@ -513,7 +490,7 @@ class GoogleStorageDriver(IStorageDriver):
             No return value.
         """
         normalized = normalizeFilePath(path)
-        acl = self.__aclFor(visibility) if visibility is not None else None
+        acl = _acl_for(visibility, _ACL_MAP) if visibility is not None else None
         buffer = await spool_stream(stream, max_size=_SPOOL_THRESHOLD)
 
         def _upload() -> None:
@@ -812,7 +789,7 @@ class GoogleStorageDriver(IStorageDriver):
         normalized = normalizeFilePath(path)
 
         # Validate the level before any network activity.
-        self.__aclFor(visibility)
+        _acl_for(visibility, _ACL_MAP)
         make_public = str(visibility) == Visibility.PUBLIC.value
 
         def _apply() -> None:
@@ -1060,9 +1037,7 @@ class GoogleStorageDriver(IStorageDriver):
         list[str]
             Sorted root-relative file paths.
         """
-        normalized = normalizePath(path)
-        prefix = f"{normalized}/" if normalized else ""
-        keys = await complete_on_cancel(asyncio.to_thread(self.__listKeysSync, prefix))
+        normalized, keys = await _list_keys(path, self.__listKeysSync)
         return filterFiles(keys, normalized, recursive=recursive)
 
     async def directories(
@@ -1086,9 +1061,7 @@ class GoogleStorageDriver(IStorageDriver):
         list[str]
             Sorted root-relative directory paths.
         """
-        normalized = normalizePath(path)
-        prefix = f"{normalized}/" if normalized else ""
-        keys = await complete_on_cancel(asyncio.to_thread(self.__listKeysSync, prefix))
+        normalized, keys = await _list_keys(path, self.__listKeysSync)
         return deriveDirectories(keys, normalized, recursive=recursive)
 
     # ── URLs and transfers ───────────────────────────────────────────────────

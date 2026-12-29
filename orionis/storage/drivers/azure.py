@@ -21,6 +21,7 @@ from orionis.storage.drivers.functions import (
     _SPOOL_THRESHOLD,
     _ModeBuffer,
     _close_failed_buffer,
+    _list_keys,
     _open_spooled_buffer,
     assertBinaryMode,
     deriveDirectories,
@@ -1114,9 +1115,7 @@ class AzureStorageDriver(IStorageDriver):
         list[str]
             Sorted root-relative file paths.
         """
-        normalized = normalizePath(path)
-        prefix = f"{normalized}/" if normalized else ""
-        keys = await complete_on_cancel(asyncio.to_thread(self.__listKeysSync, prefix))
+        normalized, keys = await _list_keys(path, self.__listKeysSync)
         return filterFiles(keys, normalized, recursive=recursive)
 
     async def directories(
@@ -1140,9 +1139,7 @@ class AzureStorageDriver(IStorageDriver):
         list[str]
             Sorted root-relative directory paths.
         """
-        normalized = normalizePath(path)
-        prefix = f"{normalized}/" if normalized else ""
-        keys = await complete_on_cancel(asyncio.to_thread(self.__listKeysSync, prefix))
+        normalized, keys = await _list_keys(path, self.__listKeysSync)
         return deriveDirectories(keys, normalized, recursive=recursive)
 
     # ── URLs and transfers ───────────────────────────────────────────────────

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from orionis.failure.runtime import capture
 from orionis.http.adapters.response.contracts.response import ResponseAdapter
 from orionis.http.adapters.response.files import complete_file_read, open_file
+from orionis.http.adapters.response.framing import empty_response_headers
 from orionis.http.adapters.response.ranges import parse_range
 from orionis.http.adapters.response.streams import close_stream, send_until_disconnect
 from orionis.http.responses import EventStreamResponse, FileResponse, Response
@@ -71,14 +72,18 @@ class ASGIResponseAdapter(ResponseAdapter):
 
         # Encode the response headers for ASGI messages.
         try:
-            headers: list[tuple[bytes, bytes]] = response.getRawHeaders()
+            empty = empty_response_headers(response, method, status)
+            headers = (
+                response.getRawHeaders()
+                if empty is None
+                else [(k.encode("latin-1"), v.encode("latin-1")) for k, v in empty]
+            )
         except BaseException as failure:
             await close_stream(response.getStream(), failure)
             raise
 
-        # HEAD requests must receive an empty body.
-        if method == "HEAD":
-            await self.__sendHead(response, status, headers, send)
+        if empty is not None:
+            await self.__sendEmpty(response, status, headers, send)
             return
 
         # Select the requested file interval or the response stream.
@@ -169,7 +174,7 @@ class ASGIResponseAdapter(ResponseAdapter):
         ):
             await response.runBackground()
 
-    async def __sendHead(
+    async def __sendEmpty(
         self,
         response: Response,
         status: int,
@@ -177,7 +182,7 @@ class ASGIResponseAdapter(ResponseAdapter):
         send: Callable[..., Awaitable[None]],
     ) -> None:
         """
-        Send HEAD framing without starting an event producer.
+        Send an empty response without starting a body producer.
 
         Parameters
         ----------
@@ -193,9 +198,8 @@ class ASGIResponseAdapter(ResponseAdapter):
         Returns
         -------
         None
-            Close an unstarted event stream, then run successful background work.
+            Close the unstarted stream before successful background work.
         """
-        self.__ensureContentLength(headers, response)
         started = False
         failure = None
         try:
@@ -326,35 +330,6 @@ class ASGIResponseAdapter(ResponseAdapter):
                 "more_body": False,
             },
         )
-
-    def __ensureContentLength(
-        self,
-        headers: list[tuple[bytes, bytes]],
-        response: Response,
-    ) -> None:
-        """
-        Add content-length to headers if absent, reflecting the body size.
-
-        Parameters
-        ----------
-        headers : list of tuple of bytes
-            Mutable headers list to append content-length into.
-        response : orionis.http.Response
-            Response object used to compute the expected body size.
-
-        Returns
-        -------
-        None
-            Headers list is mutated in place; no value is returned.
-        """
-        # Check whether a content-length header is already present.
-        if response.hasHeader("content-length"):
-            return
-        if isinstance(response, FileResponse):
-            headers.append((b"content-length", str(response.getFileSize()).encode()))
-        elif not response.hasStream():
-            body_len = len(response.getBody() or b"")
-            headers.append((b"content-length", str(body_len).encode()))
 
     async def __fileRangeIterator(
         self,

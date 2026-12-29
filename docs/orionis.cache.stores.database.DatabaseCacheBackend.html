@@ -214,7 +214,37 @@
 
 
 
+            <div class="itemName"><code><a href="#__readAliases" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__readAliases">__read<wbr></wbr>Aliases</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#__readBatch" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__readBatch">__read<wbr></wbr>Batch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__storeBatch" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__storeBatch">__store<wbr></wbr>Batch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__storeEntry" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__storeEntry">__store<wbr></wbr>Entry</a></code>
             </div>
 
 
@@ -565,7 +595,37 @@
 
 
 
+            <div class="itemName"><code><a href="#__readAliases" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__readAliases">__read<wbr></wbr>Aliases</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#__readBatch" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__readBatch">__read<wbr></wbr>Batch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__storeBatch" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__storeBatch">__store<wbr></wbr>Batch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__storeEntry" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__storeEntry">__store<wbr></wbr>Entry</a></code>
             </div>
 
 
@@ -907,6 +967,16 @@
             </div>
 
 
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.cache.stores.database.html#_WRITE_BATCH_SIZE" class="internal-link" title="orionis.cache.stores.database._WRITE_BATCH_SIZE">_WRITE<wbr></wbr>_BATCH<wbr></wbr>_SIZE</a></code>
+            </div>
+
+
     </li>
 </ul>
 
@@ -966,7 +1036,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">DatabaseCacheBackend</span>: <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L115" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__init__">DatabaseCacheBackend(connection, table, lock_table)</a></code></p><p><a href="classIndex.html#orionis.cache.stores.database.DatabaseCacheBackend">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">DatabaseCacheBackend</span>: <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L122" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__init__">DatabaseCacheBackend(connection, table, lock_table)</a></code></p><p><a href="classIndex.html#orionis.cache.stores.database.DatabaseCacheBackend">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -1012,8 +1082,23 @@ require Redis or Memcached to support locking.</p>
   </tr><tr class="method">
 
     <td>Async Method</td>
+    <td><code><a href="#__readAliases" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__readAliases">__read<wbr></wbr>Aliases</a></code></td>
+    <td>Resolve non-exact matches with the database column's own collation.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
     <td><code><a href="#__readBatch" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__readBatch">__read<wbr></wbr>Batch</a></code></td>
     <td>Fetch a bounded key group and evict only rows that remain expired.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#__storeBatch" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__storeBatch">__store<wbr></wbr>Batch</a></code></td>
+    <td>Upsert a bounded batch or fall back to individual writes in input order.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#__storeEntry" class="internal-link" title="orionis.cache.stores.database.DatabaseCacheBackend.__storeEntry">__store<wbr></wbr>Entry</a></code></td>
+    <td>Update or insert one encoded entry using portable statements.</td>
   </tr><tr class="method">
 
     <td>Async Method</td>
@@ -1150,7 +1235,7 @@ require Redis or Memcached to support locking.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__currentCounter</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L811">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L915">
 
       (source)
     </a>
@@ -1179,7 +1264,7 @@ compare-and-swap witness, together with its integer value.
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__decode</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">raw: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L240">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L247">
 
       (source)
     </a>
@@ -1206,7 +1291,7 @@ compare-and-swap witness, together with its integer value.
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__encode</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L224">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L231">
 
       (source)
     </a>
@@ -1233,7 +1318,7 @@ compare-and-swap witness, together with its integer value.
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">connection: <code>IConnection</code>, </span><span class="rst-sig-param">table: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">lock_table: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L138">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L145">
 
       (source)
     </a>
@@ -1261,7 +1346,7 @@ compare-and-swap witness, together with its integer value.
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__insertOrRetryUpdate</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">encoded: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">expiration: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L360">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L386">
 
       (source)
     </a>
@@ -1278,6 +1363,33 @@ compare-and-swap witness, together with its integer value.
 </div><div class="basemethod">
 
 
+  <a name="orionis.cache.stores.database.DatabaseCacheBackend.__readAliases">
+
+  </a>
+  <a name="__readAliases">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__readAliases</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">keys: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L674">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#__readAliases" title="orionis.cache.stores.database.DatabaseCacheBackend.__readAliases">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Resolve non-exact matches with the database column's own collation.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">keys:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Distinct keys missing from the exact-match index.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Matching rows indexed by the original requested spelling.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
   <a name="orionis.cache.stores.database.DatabaseCacheBackend.__readBatch">
 
   </a>
@@ -1288,7 +1400,7 @@ compare-and-swap witness, together with its integer value.
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__readBatch</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">keys: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>, </span><span class="rst-sig-param">default: <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L581">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L607">
 
       (source)
     </a>
@@ -1305,6 +1417,60 @@ compare-and-swap witness, together with its integer value.
 </div><div class="basemethod">
 
 
+  <a name="orionis.cache.stores.database.DatabaseCacheBackend.__storeBatch">
+
+  </a>
+  <a name="__storeBatch">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__storeBatch</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">rows: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]]</code>, </span><span class="rst-sig-param">ttl: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L764">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#__storeBatch" title="orionis.cache.stores.database.DatabaseCacheBackend.__storeBatch">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Upsert a bounded batch or fall back to individual writes in input order.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">rows:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Serialized entries in caller order, including repeated keys.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">ttl:</span><code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Entry lifetime to apply when writing individual rows.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Keep successful earlier writes if a later entry fails.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.cache.stores.database.DatabaseCacheBackend.__storeEntry">
+
+  </a>
+  <a name="__storeEntry">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__storeEntry</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">encoded: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">ttl: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L356">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#__storeEntry" title="orionis.cache.stores.database.DatabaseCacheBackend.__storeEntry">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Update or insert one encoded entry using portable statements.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">key:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Cache key.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">encoded:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Serialized JSON value.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">ttl:</span><code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Time to live in seconds, or None for no expiration.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Store the entry or propagate the write failure.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
   <a name="orionis.cache.stores.database.DatabaseCacheBackend._compareAndSet">
 
   </a>
@@ -1315,7 +1481,7 @@ compare-and-swap witness, together with its integer value.
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_compareAndSet</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">expected: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">replacement: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">ttl: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L417">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L443">
 
       (source)
     </a>
@@ -1342,7 +1508,7 @@ compare-and-swap witness, together with its integer value.
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_ensureSchema</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L204">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L211">
 
       (source)
     </a>
@@ -1369,7 +1535,7 @@ compare-and-swap witness, together with its integer value.
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">acquireLock</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">owner: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">lease: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L847">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L951">
 
       (source)
     </a>
@@ -1400,7 +1566,7 @@ self-owned row when the insert conflicts, mirroring
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">add</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>, </span><span class="rst-sig-param">ttl: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L686">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L790">
 
       (source)
     </a>
@@ -1432,7 +1598,7 @@ already taken.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">clear</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L544">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L570">
 
       (source)
     </a>
@@ -1459,7 +1625,7 @@ already taken.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">delete</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L522">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L548">
 
       (source)
     </a>
@@ -1486,7 +1652,7 @@ already taken.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">exists</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L506">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L532">
 
       (source)
     </a>
@@ -1513,7 +1679,7 @@ already taken.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">get</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">default: <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L272">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L279">
 
       (source)
     </a>
@@ -1543,7 +1709,7 @@ mirroring <tt class="rst-docutils rst-literal"><span class="pre">DatabaseStore::
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">increment</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">delta: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> = 1</span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L751">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L855">
 
       (source)
     </a>
@@ -1576,7 +1742,7 @@ that not every dialect supports.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">migrate</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L188">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L195">
 
       (source)
     </a>
@@ -1603,7 +1769,7 @@ that not every dialect supports.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">multiGet</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">keys: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>, </span><span class="rst-sig-param">default: <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L557">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L583">
 
       (source)
     </a>
@@ -1630,7 +1796,7 @@ that not every dialect supports.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">multiSet</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">pairs: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]]</code>, </span><span class="rst-sig-param">ttl: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L658">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L722">
 
       (source)
     </a>
@@ -1657,7 +1823,7 @@ that not every dialect supports.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">releaseLock</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">owner: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L935">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L1039">
 
       (source)
     </a>
@@ -1684,7 +1850,7 @@ that not every dialect supports.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">replace</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>, </span><span class="rst-sig-param">ttl: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L459">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L485">
 
       (source)
     </a>
@@ -1711,7 +1877,7 @@ that not every dialect supports.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">set</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>, </span><span class="rst-sig-param">ttl: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L318">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L325">
 
       (source)
     </a>
@@ -1741,7 +1907,7 @@ without relying on driver-specific <tt class="rst-docutils rst-literal">ON CONFL
   <div class="functionHeader">
 
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L127">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L134">
 
       (source)
     </a>
@@ -1768,7 +1934,7 @@ without relying on driver-specific <tt class="rst-docutils rst-literal">ON CONFL
   <div class="functionHeader">
 
     <span class="py-defname">_connection</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L168">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L175">
 
       (source)
     </a>
@@ -1795,7 +1961,7 @@ without relying on driver-specific <tt class="rst-docutils rst-literal">ON CONFL
   <div class="functionHeader">
 
     <span class="py-defname">_entry_definition</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L177">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L184">
 
       (source)
     </a>
@@ -1822,7 +1988,7 @@ without relying on driver-specific <tt class="rst-docutils rst-literal">ON CONFL
   <div class="functionHeader">
 
     <span class="py-defname">_lock_definition</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L179">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L186">
 
       (source)
     </a>
@@ -1849,7 +2015,7 @@ without relying on driver-specific <tt class="rst-docutils rst-literal">ON CONFL
   <div class="functionHeader">
 
     <span class="py-defname">_lock_table</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L172">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L179">
 
       (source)
     </a>
@@ -1877,7 +2043,7 @@ not provided.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">_ready</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L181">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L188">
 
       (source)
     </a>
@@ -1904,7 +2070,7 @@ not provided.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">_ready_lock</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L183">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L190">
 
       (source)
     </a>
@@ -1931,7 +2097,7 @@ not provided.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">_table</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L170">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/cache/stores/database.py#L177">
 
       (source)
     </a>
@@ -1957,7 +2123,7 @@ not provided.</p></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-29 10:31:39.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-29 15:40:15.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

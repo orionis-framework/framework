@@ -117,11 +117,18 @@ relationship keys when selecting models that will later be saved or related.
 
 `limit`, `offset`, `take`, `skip` and `forPage(page, per_page=15)` compose
 bounds without executing. Use a deterministic order that includes a unique
-key for stable pages. The aggregate terminals ignore read ordering and
-limit/offset. `exists()` ignores those bounds but preserves explicit
-projections, unions, grouping and `having`. `sum`, `min`, `max` and `avg`
-over a union operate on its projected rows; project the target column in
-each branch.
+key for stable pages. `first()` respects the offset and returns `None` for
+`limit(0)` without changing the builder. Aggregates and `exists()` ignore
+the outer ordering, limit and offset. Each appended `union` or `unionAll`
+branch keeps its own ordering and bounds.
+
+With `distinct`, `groupBy`, `having` or a union, aggregates operate on the
+projected rows. `count()` counts rows and `count("name")` skips null names.
+On a grouped query without an explicit projection, only the grouping
+columns are available. Project any other aggregate input under an alias.
+For example, `await DB.table("orders").groupBy("user_id").selectRaw("SUM(total)", alias="spent").avg("spent")`
+returns the average amount spent per user. A missing projected column
+raises `QueryException`. For unions, project compatible columns in each branch.
 
 `paginate` sets the builder's bounds. Page and page size must be positive
 integers. Count and fetch are separate queries and may observe different

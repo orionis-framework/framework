@@ -4,7 +4,7 @@ El manejador de una aplicación recibe la excepción original o un resultado que
 
 ## Registrar el manejador de la aplicación
 
-Define una subclase importable de `BaseExceptionHandler` y llama a `app.withExceptionHandler(YourHandler)` en el arranque antes de `app.create()`. La aplicación guarda el módulo y el nombre de la clase. El valor predeterminado del framework es `BaseExceptionHandler`. Con un arranque compilado se reutiliza la selección guardada hasta invalidar la instantánea. [Manejador de la aplicación de ejemplo](../../../../app/exceptions/handler.py) · [Caché de arranque](../../../foundation/docs/es/paths-and-caching.md)
+Define una subclase importable de `BaseExceptionHandler` y llama a `app.withExceptionHandler(YourHandler)` en el arranque antes de `app.create()`. La aplicación guarda el módulo y el nombre de la clase. El valor predeterminado del framework es `BaseExceptionHandler`. Con un arranque compilado se reutiliza la selección guardada hasta invalidar la instantánea. Ruta de ejemplo (`app/exceptions/handler.py`) · [Caché de arranque](../../../foundation/docs/es/paths-and-caching.md)
 
 La aplicación construye el manejador configurado mediante el contenedor y guarda una instancia compartida. La construcción se realiza fuera de los ámbitos de petición y operación. Mantén el estado de una petición o un incidente dentro del método y sus callbacks. Una implementación directa de `IBaseExceptionHandler` debe implementar los dos métodos asíncronos.
 

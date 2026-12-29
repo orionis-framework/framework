@@ -170,7 +170,7 @@ compiladas (`routes`), incluidos los descriptores de rutas WebSocket y
 Hub. Los metadatos de rutas tienen una comprobación adicional de versión
 de formato. El despacho de métodos de Hub en Realtime tiene su propia
 caché de metadatos en el proceso.
-[Arranque de ejemplo](../../../../bootstrap/app.py) ·
+Ruta de ejemplo (`bootstrap/app.py`) ·
 [Despliegue y arranque](../../../foundation/docs/es/deployment-and-reference.md) ·
 [Cargador de comandos](../../../console/core/loader.py) ·
 [Cargador de rutas](../../../http/routes/loader.py) ·

@@ -22,7 +22,7 @@ APP_ENV=production
 APP_DEBUG=false
 ```
 
-With the stock bootstrap, Granian imports `bootstrap.app:app` from the application root. This example binds an ASGI listener to loopback for a local proxy or smoke test. Use `--interface rsgi` for Granian's RSGI adapter. If the application changed its import target or serves a public disk through Granian, use the values shown by `serve --export` in the supervisor configuration. [Granian CLI and deployment settings](https://github.com/emmett-framework/granian#readme) · [Stock bootstrap](../../../../bootstrap/app.py)
+With the stock bootstrap, Granian imports `bootstrap.app:app` from the application root. This example binds an ASGI listener to loopback for a local proxy or smoke test. Use `--interface rsgi` for Granian's RSGI adapter. If the application changed its import target or serves a public disk through Granian, use the values shown by `serve --export` in the supervisor configuration. [Granian CLI and deployment settings](https://github.com/emmett-framework/granian#readme) · Example path (`bootstrap/app.py`)
 
 ```shell
 uv run --locked python -B -m granian --interface asgi --host 127.0.0.1 --port 8000 --no-reload bootstrap.app:app

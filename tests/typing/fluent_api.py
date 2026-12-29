@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from pathlib import Path
     from typing import assert_type
+    from orionis import Application as BootstrapApplication
     from orionis import IApplication
     from orionis.aio import Loop
     from orionis.auth import JwtTokenPair
@@ -137,6 +138,17 @@ if TYPE_CHECKING:
         None
             Assert the inferred types of service and request operations.
         """
+        assert_type(
+            BootstrapApplication().withRouting(
+                docs="/docs",
+                inertia=["routes/pages.py"],
+            ),
+            BootstrapApplication,
+        )
+        assert_type(
+            await Application.withRouting(docs="/docs", inertia="routes/pages.py"),
+            IApplication,
+        )
         assert_type(app.withConfigVite(build_directory="web"), IApplication)
         assert_type(
             await Application.withConfigVite(dev_origin="https://vite.example.test"),

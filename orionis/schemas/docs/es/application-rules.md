@@ -128,10 +128,10 @@ lanzada por tu regla no se convierte automáticamente en un fallo de campo.
 ## Componer registro y confirmación
 
 Este ejemplo verifica la contraseña original, su confirmación y la aceptación
-explícita. No persiste datos ni autentica usuarios. Ejecútalo dentro de una
-función async o una consola que admite `await`.
+explícita. No persiste datos ni autentica usuarios. Ejecútalo como script. En una función async, usa `await check_registration()` en lugar de `asyncio.run`.
 
 ```python
+import asyncio
 from orionis.schemas import Schema
 from orionis.schemas.fields import Field
 from orionis.schemas.rules import Accepted, ConfirmPassword, Email, StrongPassword
@@ -145,16 +145,20 @@ class Registration(Schema):
     accepted_terms: Field[bool, Accepted()]
 
 
-registration = await Validator.validate(
-    {
-        "email": "ada@example.com",
-        "password": "Example42",
-        "password_confirmation": "Example42",
-        "accepted_terms": True,
-    },
-    Registration,
-)
-assert registration.email == "ada@example.com"
+async def check_registration() -> None:
+    registration = await Validator.validate(
+        {
+            "email": "ada@example.com",
+            "password": "Example42",
+            "password_confirmation": "Example42",
+            "accepted_terms": True,
+        },
+        Registration,
+    )
+    assert registration.email == "ada@example.com"
+
+
+asyncio.run(check_registration())
 ```
 
 Fuentes: [Rule](../../rule.py) · [Rules](../../rules/__init__.py) · [Validator](../../validator.py).

@@ -98,9 +98,20 @@ distribuida y `orionis` en la entidad base.
 | `pull`, `delete` | `pull` lee y después elimina. Dos consumidores concurrentes pueden leer el mismo valor. `delete` elimina una clave e indica si se borró. |
 
 El almacén de base de datos lee hasta 500 claves por lote y vuelve a
-comprobar la caducidad antes de eliminar filas vencidas. Si la base de
-datos considera equivalentes dos claves distintas, las consultas adicionales
-conservan el comportamiento de la lectura individual. En archivos, `add`
+comprobar la caducidad antes de eliminar filas vencidas. Las coincidencias
+exactas requieren una lectura. Si la base de datos considera equivalentes
+dos claves distintas, el almacén resuelve esas coincidencias con un máximo
+de dos lecturas adicionales por lote.
+
+En SQLite y PostgreSQL, `setMany` inserta o actualiza hasta 300 entradas
+por sentencia fuera de una transacción explícita. Con otros motores o dentro
+de una transacción explícita, escribe cada entrada en orden. Si una clave
+se repite, prevalece su último valor. Si una fila infringe una restricción,
+Orionis reintenta el lote rechazado en orden. Las escrituras anteriores pueden
+persistir tras un fallo. Usa una transacción explícita para revertir toda
+la operación en caso de error.
+
+En archivos, `add`
 verifica y reemplaza las entradas vencidas o mal formadas bajo un mismo
 bloqueo. Un error de entrada o salida durante la lectura impide la escritura.
 

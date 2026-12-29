@@ -7,7 +7,7 @@ import json
 import operator
 import secrets
 from functools import reduce
-from itertools import groupby
+from itertools import batched, groupby, islice
 from random import SystemRandom
 from collections.abc import Callable, Iterable, Iterator
 from typing import Any, Self, cast, overload
@@ -26,13 +26,37 @@ _OPERATORS: dict[str, Any] = {
 }
 """Map comparison names to their implementations."""
 
-# Sentinel object: distinguishes "attribute absent" from a legitimate None
-# value in getattr calls, eliminating the hasattr+getattr double-lookup.
 _MISSING: object = object()
 """
-Sentinel object: distinguishes "attribute absent" from a legitimate None value in
-getattr calls, eliminating the hasattr+getattr double-lookup.
+Distinguish an absent key or attribute from an explicit None value.
 """
+
+
+def _membership_index(values: list[object]) -> tuple[set[object], list[object]]:
+    """
+    Index hashable candidates and retain the rest for equality comparisons.
+
+    Parameters
+    ----------
+    values : list[object]
+        Candidate values supplied to a membership filter.
+
+    Returns
+    -------
+    tuple[set[object], list[object]]
+        Hash table and candidates requiring linear lookup.
+    """
+    try:
+        return set(values), []
+    except TypeError:
+        indexed: set[object] = set()
+        residual = []
+        for value in values:
+            try:
+                indexed.add(value)
+            except TypeError:
+                residual.append(value)
+        return indexed, residual
 
 
 class Collection[T = Any](ICollection[T]):
@@ -40,14 +64,26 @@ class Collection[T = Any](ICollection[T]):
 
     def __hash__(self: Self) -> int:
         """
-        Compute the hash value of the collection.
+        Hash sequence items in order or mapping keys independently of order.
 
         Returns
         -------
         int
-            Hash value of the collection based on its items.
+            Hash compatible with equality, even for mappings of mutable values.
+
+        Raises
+        ------
+        TypeError
+            If a list-backed collection contains an unhashable item.
+
+        Notes
+        -----
+        Keep the collection and its contents unchanged while using it as a
+        dictionary key or set member. Mapping values participate in equality
+        but need not be hashable.
         """
-        # Convert items to tuple for hashing
+        if isinstance(self._items, dict):
+            return hash(frozenset(self._items))
         return hash(tuple(self._items))
 
     def __init__(
@@ -87,7 +123,7 @@ class Collection[T = Any](ICollection[T]):
         Returns
         -------
         collections.abc.Collection
-            A new Collection containing the specified number of items.
+            Selected items, preserving keys and values for mappings.
         """
         # Take items from the end if number is negative, otherwise from the start
         if number < 0:
@@ -110,10 +146,10 @@ class Collection[T = Any](ICollection[T]):
         Returns
         -------
         object
-            The first item in the filtered collection, or None if empty.
+            First matching item or mapping key, or None when absent.
         """
         if callback is None:
-            return self._items[0] if self._items else None
+            return next(iter(self._items), None)
 
         self.__checkIsCallable(callback)
         for item in self._items:
@@ -136,10 +172,10 @@ class Collection[T = Any](ICollection[T]):
         Returns
         -------
         object
-            The last item in the filtered collection, or None if empty.
+            Last matching item or mapping key, or None when absent.
         """
         if callback is None:
-            return self._items[-1] if self._items else None
+            return next(reversed(self._items), None)
 
         self.__checkIsCallable(callback)
         result = None
@@ -266,8 +302,15 @@ class Collection[T = Any](ICollection[T]):
             error_msg = "Chunk size must be greater than 0"
             raise ValueError(error_msg)
 
-        # Divide the collection into chunks of the requested size.
-        items = [self[i : i + size] for i in range(0, len(self._items), size)]
+        if isinstance(self._items, dict):
+            # batched preallocates each tuple, even for a partial final batch.
+            limit = min(operator.index(size), len(self._items) or 1)
+            items = [
+                self.__class__(dict(batch))
+                for batch in batched(self._items.items(), limit, strict=False)
+            ]
+        else:
+            items = [self[i : i + size] for i in range(0, len(self._items), size)]
         collection_type = cast("type[Collection[C]]", type(self))
         return collection_type(items)
 
@@ -500,7 +543,7 @@ class Collection[T = Any](ICollection[T]):
         Returns
         -------
         collections.abc.Collection
-            A new Collection containing the paginated items.
+            A new collection retaining the page's items or key-value pairs.
         """
         # Validate parameters
         page = max(page, 1)
@@ -512,7 +555,7 @@ class Collection[T = Any](ICollection[T]):
 
         # Calculate start and end indices for the requested page
         start = (page - 1) * number
-        return self.__class__(self._items[start : start + number])
+        return self[start : start + number]
 
     @overload
     def get(self, key: int | str) -> T | None: ...
@@ -567,18 +610,14 @@ class Collection[T = Any](ICollection[T]):
         Returns
         -------
         str
-            A string with all items joined by the specified glue.
+            Joined items or mapping keys, in iteration order.
         """
         # Return empty string if collection is empty
         if not self:
             return ""
 
-        # Check the type of the first item; direct _items access skips
-        # the filter/callback machinery of first() for a plain index read
-        first = self._items[0]
-
         # If items are not strings and a key is provided, pluck the key values
-        if not isinstance(first, str) and key:
+        if key and not isinstance(self.first(), str):
             return glue.join(str(x) for x in self.pluck(key))
 
         # Otherwise, join string representations of all items
@@ -1281,34 +1320,9 @@ class Collection[T = Any](ICollection[T]):
         Returns
         -------
         collections.abc.Collection
-            A new collection containing items where the key's value is in values.
+            Items matching a candidate by equality or string representation.
         """
-        # Extract values from Collection if necessary
-        values = self.__getItems(values)
-        try:
-            value_set = set(values)
-            unhashable_values: list[Any] = []
-        except TypeError:
-            value_set = set()
-            unhashable_values = values
-        str_values: set[str] = {str(v) for v in values}
-        attributes: list[Any] = []
-
-        # Iterate and collect items where the key's value is in the provided values
-        for item in self._items:
-            comparison = self.__dataGet(item, key)
-            try:
-                matches_value = comparison in value_set
-            except TypeError:
-                matches_value = comparison in values
-            if (
-                matches_value
-                or comparison in unhashable_values
-                or str(comparison) in str_values
-            ):
-                attributes.append(item)
-
-        return self.__class__(attributes)
+        return self.__filterMembership(key, values, include=True)
 
     def whereNotIn(
         self: Self,
@@ -1328,34 +1342,53 @@ class Collection[T = Any](ICollection[T]):
         Returns
         -------
         collections.abc.Collection
-            A new Collection containing items where the key's value is not in values.
+            Items matching no candidate by equality or string representation.
         """
-        # Extract values from Collection if necessary
-        values = self.__getItems(values)
-        try:
-            value_set = set(values)
-            unhashable_values: list[Any] = []
-        except TypeError:
-            value_set = set()
-            unhashable_values = values
-        str_values: set[str] = {str(v) for v in values}
-        attributes: list[Any] = []
+        return self.__filterMembership(key, values, include=False)
 
-        # Iterate and collect items where the key's value is not in the provided values
+    def __filterMembership(
+        self,
+        key: str,
+        values: list[Any] | ICollection,
+        *,
+        include: bool,
+    ) -> Collection[T]:
+        """
+        Select items by native equality or matching string representations.
+
+        Parameters
+        ----------
+        key : str
+            Field to read from each item.
+        values : list or orionis.support.types.contracts.collection.ICollection
+            Candidates to index once for the entire filter.
+        include : bool
+            Keep matches when true, otherwise keep only nonmatches.
+
+        Returns
+        -------
+        orionis.support.types.Collection
+            Selected items in their original order.
+        """
+        candidates = values.all() if isinstance(values, ICollection) else values
+        if isinstance(candidates, dict):
+            candidates = list(candidates)
+        indexed, residual = _membership_index(candidates)
+        strings = {str(value) for value in candidates}
+        selected = []
+        read = self.__dataGet
         for item in self._items:
-            comparison = self.__dataGet(item, key)
+            comparison = read(item, key)
             try:
-                matches_value = comparison in value_set
+                matched = comparison in indexed
             except TypeError:
-                matches_value = comparison in values
-            if (
-                not matches_value
-                and comparison not in unhashable_values
-                and str(comparison) not in str_values
-            ):
-                attributes.append(item)
-
-        return self.__class__(attributes)
+                # An unhashable field can compare equal to an indexed candidate.
+                matched = comparison in candidates
+            else:
+                matched = matched or comparison in residual
+            if (matched or str(comparison) in strings) is include:
+                selected.append(item)
+        return self.__class__(selected)
 
     def zip[U](
         self: Self,
@@ -1442,80 +1475,64 @@ class Collection[T = Any](ICollection[T]):
 
     def __getValue(
         self: Self,
-        key: str | Callable | None,
-    ) -> list[Any] | None:
+        key: str | Callable,
+    ) -> list[Any]:
         """
-        Retrieve values from items using a key or callback.
+        Read aggregate values by literal dictionary key, attribute or callback.
 
         Parameters
         ----------
-        key : str | collections.abc.Callable | None
+        key : str | collections.abc.Callable
             The key to extract or callback to apply.
 
         Returns
         -------
-        list[typing.Any] | None
-            List of extracted values, or None if key is not provided.
+        list[typing.Any]
+            Selected values in order, skipping absent keys and attributes.
         """
-        if key is None:
-            return None
-
         items: list[Any] = []
-        # Iterate through each item and extract value by key or callback
         for item in self._items:
             if isinstance(key, str):
-                # Read the named attribute when it exists.
-                val = getattr(item, key, _MISSING)
-                if val is not _MISSING:
-                    items.append(val)
-                elif isinstance(item, dict) and key in item:
-                    items.append(item[key])
+                value = (
+                    dict.get(item, key, _MISSING)
+                    if isinstance(item, dict)
+                    else getattr(item, key, _MISSING)
+                )
+                if value is not _MISSING:
+                    items.append(value)
             elif callable(key):
                 result = key(item)
                 if result:
                     items.append(result)
         return items
 
-    def __dataGet(
-        self: Self,
-        item: object,
-        key: str,
-        default: object | None = None,
-    ) -> object:
+    @staticmethod
+    def __dataGet(item: object, key: str) -> object:
         """
-        Retrieve a value from an item using a nested key notation.
+        Retrieve a value from an item using nested key notation.
 
         Parameters
         ----------
-        item : typing.Any
+        item : object
             The item to extract data from.
         key : str
-            The key to look for, supports nested notation.
-        default : typing.Any, optional
-            The value to return if the key is not found. Defaults to None.
+            The key to look for, supporting nested notation.
 
         Returns
         -------
-        typing.Any
-            The extracted value if found, otherwise the default value.
+        object
+            The extracted value if found, otherwise None.
         """
         try:
             if isinstance(item, (list, tuple)):
-                return item[int(key)] if key.isdigit() else default
+                return item[int(key)] if key.isdigit() else None
             if isinstance(item, dict):
-                # Read a plain key directly from the item.
-                # dotty() is only needed for dot-notation or wildcard (*) keys.
                 if "." not in key and "*" not in key:
-                    return item.get(key, default)
-                dotty_key = key.replace("*", ":")
-                return dotty(item).get(dotty_key, default)
-            # Read the named attribute when it exists.
-            val = getattr(item, key, _MISSING)
-            if val is not _MISSING:
-                return val
-            return self.__value(default)
+                    return item.get(key)
+                return dotty(item).get(key.replace("*", ":"))
+            return getattr(item, key, None)
         except IndexError, AttributeError, KeyError, TypeError, ValueError:
-            return self.__value(default)
+            return None
 
     def __value(
         self: Self,
@@ -1540,39 +1557,29 @@ class Collection[T = Any](ICollection[T]):
             return cast("Callable[[], object]", value)()
         return value
 
-    def __checkIsCallable(
-        self: Self,
-        callback: object,
-        *,
-        raise_exception: bool = True,
-    ) -> bool:
+    @staticmethod
+    def __checkIsCallable(callback: object) -> None:
         """
-        Check if the given callback is callable.
+        Require a callable before processing collection items.
 
         Parameters
         ----------
-        callback : typing.Any
-            The callback to check.
-        raise_exception : bool, optional
-            Whether to raise an exception if not callable. Default is True.
+        callback : object
+            Candidate callback to check.
 
         Returns
         -------
-        bool
-            True if the callback is callable, otherwise False.
+        None
+            Allow valid callbacks to proceed.
 
         Raises
         ------
         ValueError
-            If callback is not callable and raise_exception is True.
+            If the callback is not callable.
         """
-        # Return False or raise an error if callback is not callable
         if not callable(callback):
-            if not raise_exception:
-                return False
             error_msg = "The 'callback' should be a function"
-            raise ValueError(error_msg)
-        return True
+            raise ValueError(error_msg)  # noqa: TRY004 - Preserve the callback contract.
 
     def __makeComparison(
         self: Self,
@@ -1660,8 +1667,9 @@ class Collection[T = Any](ICollection[T]):
 
         Parameters
         ----------
-        item : int or slice
-            The index or slice to retrieve.
+        item : int, str or slice
+            Index, dictionary key or positional slice. Slicing a mapping
+            retains the selected keys and their values in iteration order.
 
         Returns
         -------
@@ -1670,6 +1678,18 @@ class Collection[T = Any](ICollection[T]):
         """
         # Return a new Collection if a slice is provided, else return the item.
         if isinstance(item, slice):
+            if isinstance(self._items, dict):
+                size = len(self._items)
+                start, stop, step = item.indices(size)
+                stride = min(abs(step), size or 1)
+                pairs = self._items.items()
+                if step < 0:
+                    # Express the same window in offsets from the end.
+                    start, stop = size - 1 - start, size - 1 - stop
+                    window = islice(reversed(pairs), start, stop, stride)
+                else:
+                    window = islice(pairs, start, stop, stride)
+                return self.__class__(dict(window))
             return self.__class__(self._items[item])
         if isinstance(self._items, dict):
             return self._items[item]

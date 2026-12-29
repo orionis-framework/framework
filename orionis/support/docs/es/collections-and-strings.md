@@ -29,7 +29,18 @@ sin reemplazo, modifica la colección y la devuelve. Cero la vacía; en una
 colección ya vacía ambas llamadas devuelven `None`. `mapInto(Target, **kwargs)`
 pasa argumentos por nombre junto con cada elemento. Las operaciones que
 aceptan `ICollection` también admiten otras implementaciones del contrato.
-Los agregados por clave omiten claves ausentes y admiten una clave vacía.
+
+`sum`, `avg`, `min` y `max` leen claves literales de diccionarios, incluidas
+`"items"`, `"values"`, `""` y `"a.b"`. En objetos leen atributos. Omiten los
+campos ausentes y conservan el cero y el valor explícito `None`. Este último
+puede hacer que el cálculo numérico devuelva cero. Usa `pluck("a.b")` para
+recorrer una ruta anidada.
+
+`whereIn` admite coincidencias por igualdad o por representación textual.
+Por ejemplo, el candidato `1` coincide con `1` y `"1"`. Un campo ausente se
+compara como `None`. `whereNotIn` devuelve el complemento en el orden original.
+Ambos filtros indexan los candidatos hashables. Si hay muchos valores no
+hashables, la búsqueda por fila aún puede ser lineal.
 
 El texto de reemplazo de `replace()` es literal incluso en búsquedas que ignoran mayúsculas. `replaceArray()` consume en orden las coincidencias del texto original, sin volver a buscar en los valores insertados. `replaceMatches()` conserva la API de expresiones regulares. `stripTags(allowed_tags)` conserva las etiquetas permitidas con sus atributos, elimina las demás etiquetas y conserva su texto; una lista no vacía también decodifica entidades HTML. Esta operación no sanitiza HTML. `encrypt()` y `decrypt()` delegan en el servicio Crypt configurado y devuelven cadenas ordinarias.
 
@@ -52,6 +63,27 @@ agrupada recorre sus claves, así que `serialize()` no exporta ese diccionario.
 Sobre una lista usa `serialize()` o `to_dict()` de cada elemento si existe;
 si no, devuelve el elemento sin transformar. `toJson(**kwargs)` codifica la
 lista mediante `json.dumps`; un objeto arbitrario requiere un codificador compatible.
+
+En colecciones agrupadas o con un diccionario como base, `first()`, `last()`
+e `implode()` usan las claves en orden de iteración. Usa `get(key)` para
+obtener un grupo. Los cortes, `take`, `forPage` y las partes de `chunk`
+conservan cada clave con su valor.
+
+```python
+from orionis.support.types import Collection
+
+rows = Collection([{"g": "beta", "items": 4}, {"g": "alpha", "items": 2}])
+assert rows.sum("items") == 6
+groups = rows.groupBy("g")
+assert groups.first() == "alpha"
+assert groups.forPage(2, 1).all() == {"beta": [{"g": "beta", "items": 4}]}
+```
+
+Mantén la colección y sus elementos sin cambios mientras la uses como clave
+de diccionario o miembro de un conjunto. Los elementos de una lista deben
+ser hashables. En diccionarios el hash depende de las claves sin importar su
+orden. La igualdad también compara los valores, que pueden ser listas u otros
+datos no hashables.
 
 `unique(key=None)` tiene dos comportamientos de orden en listas. Sin clave,
 con elementos hashables, no dependas del orden. Con un campo o selector

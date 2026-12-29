@@ -3102,6 +3102,36 @@ class Application(Container, IApplication):
 
     # --- Configuration Subsystem Setup Methods ---
 
+    def __setConfigOverrides(
+        self: Self,
+        section: str,
+        values: Mapping[str, object],
+    ) -> Self:
+        """
+        Replace one section of overrides during mutable bootstrap.
+
+        Parameters
+        ----------
+        section : str
+            Configuration section selected by the typed public setter.
+        values : collections.abc.Mapping of str to object
+            Keyword arguments collected by that setter.
+
+        Returns
+        -------
+        typing.Self
+            This application, with compiled configuration left intact.
+
+        Raises
+        ------
+        RuntimeError
+            If a non-compiled application has already booted.
+        """
+        if not self.__is_compiled:
+            self.__assertConfigMutable()
+            self.__bootstrap["config"][section] = values
+        return self
+
     def withConfigApp(
         self: Self,
         **app_config: Unpack[options.AppOptions],
@@ -3124,18 +3154,7 @@ class Application(Container, IApplication):
         RuntimeError
             If bootstrap configuration is locked.
         """
-        # Return early if configuration is already cached
-        if self.__is_compiled:
-            return self
-
-        # Ensure configuration is not locked before modification
-        self.__assertConfigMutable()
-
-        # Store the provided application configuration
-        self.__bootstrap["config"]["app"] = app_config
-
-        # Return the application instance for method chaining
-        return self
+        return self.__setConfigOverrides("app", app_config)
 
     def withConfigAuth(
         self: Self,
@@ -3159,18 +3178,7 @@ class Application(Container, IApplication):
         RuntimeError
             If bootstrap configuration is locked.
         """
-        # Return early if configuration is already cached
-        if self.__is_compiled:
-            return self
-
-        # Ensure configuration is not locked before modification
-        self.__assertConfigMutable()
-
-        # Store the provided authentication configuration
-        self.__bootstrap["config"]["auth"] = auth_config
-
-        # Return the application instance for method chaining
-        return self
+        return self.__setConfigOverrides("auth", auth_config)
 
     def withConfigMcp(self: Self, **mcp_config: Unpack[options.McpOptions]) -> Self:
         """
@@ -3191,11 +3199,7 @@ class Application(Container, IApplication):
         RuntimeError
             If bootstrap configuration is locked.
         """
-        if self.__is_compiled:
-            return self
-        self.__assertConfigMutable()
-        self.__bootstrap["config"]["mcp"] = mcp_config
-        return self
+        return self.__setConfigOverrides("mcp", mcp_config)
 
     def withConfigCache(
         self: Self,
@@ -3219,18 +3223,7 @@ class Application(Container, IApplication):
         RuntimeError
             If bootstrap configuration is locked.
         """
-        # Return early if configuration is already cached
-        if self.__is_compiled:
-            return self
-
-        # Ensure configuration is not locked before modification
-        self.__assertConfigMutable()
-
-        # Store the provided cache configuration in the bootstrap config
-        self.__bootstrap["config"]["cache"] = cache_config
-
-        # Return the application instance for method chaining
-        return self
+        return self.__setConfigOverrides("cache", cache_config)
 
     def withConfigHttp(
         self: Self,
@@ -3254,18 +3247,7 @@ class Application(Container, IApplication):
         RuntimeError
             If bootstrap configuration is locked.
         """
-        # Return early if configuration is already cached
-        if self.__is_compiled:
-            return self
-
-        # Ensure configuration is not locked before modification
-        self.__assertConfigMutable()
-
-        # Store the provided HTTP configuration in the bootstrap config
-        self.__bootstrap["config"]["http"] = http_config
-
-        # Return the application instance for method chaining
-        return self
+        return self.__setConfigOverrides("http", http_config)
 
     def withConfigHttpClient(
         self: Self,
@@ -3289,11 +3271,7 @@ class Application(Container, IApplication):
         RuntimeError
             If bootstrap configuration is locked.
         """
-        if self.__is_compiled:
-            return self
-        self.__assertConfigMutable()
-        self.__bootstrap["config"]["http_client"] = http_client_config
-        return self
+        return self.__setConfigOverrides("http_client", http_client_config)
 
     def withConfigVite(
         self: Self,
@@ -3316,11 +3294,7 @@ class Application(Container, IApplication):
         RuntimeError
             If bootstrap configuration is locked.
         """
-        if self.__is_compiled:
-            return self
-        self.__assertConfigMutable()
-        self.__bootstrap["config"]["vite"] = vite_config
-        return self
+        return self.__setConfigOverrides("vite", vite_config)
 
     def withConfigInertia(
         self: Self,
@@ -3404,11 +3378,7 @@ class Application(Container, IApplication):
         RuntimeError
             If bootstrap configuration is locked.
         """
-        if self.__is_compiled:
-            return self
-        self.__assertConfigMutable()
-        self.__bootstrap["config"]["openapi"] = openapi_config
-        return self
+        return self.__setConfigOverrides("openapi", openapi_config)
 
     def withConfigDatabase(
         self: Self,
@@ -3432,18 +3402,7 @@ class Application(Container, IApplication):
         RuntimeError
             If bootstrap configuration is locked.
         """
-        # Return early if configuration is already cached
-        if self.__is_compiled:
-            return self
-
-        # Ensure configuration is not locked before modification
-        self.__assertConfigMutable()
-
-        # Store the provided database configuration in the bootstrap config
-        self.__bootstrap["config"]["database"] = database_config
-
-        # Return the application instance for method chaining
-        return self
+        return self.__setConfigOverrides("database", database_config)
 
     def withConfigFilesystems(
         self: Self,
@@ -3467,18 +3426,7 @@ class Application(Container, IApplication):
         RuntimeError
             If bootstrap configuration is locked.
         """
-        # Return early if already cached
-        if self.__is_compiled:
-            return self
-
-        # Ensure configuration is not locked before modification
-        self.__assertConfigMutable()
-
-        # Store the provided filesystems configuration
-        self.__bootstrap["config"]["filesystems"] = filesystems_config
-
-        # Return the application instance for method chaining
-        return self
+        return self.__setConfigOverrides("filesystems", filesystems_config)
 
     def withConfigLogging(
         self: Self,
@@ -3502,18 +3450,7 @@ class Application(Container, IApplication):
         RuntimeError
             If bootstrap configuration is locked.
         """
-        # Return early if already cached
-        if self.__is_compiled:
-            return self
-
-        # Ensure configuration is not locked before modification
-        self.__assertConfigMutable()
-
-        # Store the provided logging configuration in the bootstrap config
-        self.__bootstrap["config"]["logging"] = logging_config
-
-        # Return the application instance for method chaining
-        return self
+        return self.__setConfigOverrides("logging", logging_config)
 
     def withConfigMail(
         self: Self,
@@ -3537,18 +3474,7 @@ class Application(Container, IApplication):
         RuntimeError
             If bootstrap configuration is locked.
         """
-        # Return early if configuration is already cached
-        if self.__is_compiled:
-            return self
-
-        # Ensure configuration is not locked before modification
-        self.__assertConfigMutable()
-
-        # Store the provided mail configuration in the bootstrap config
-        self.__bootstrap["config"]["mail"] = mail_config
-
-        # Return the application instance for method chaining
-        return self
+        return self.__setConfigOverrides("mail", mail_config)
 
     def withConfigQueue(
         self: Self,
@@ -3572,18 +3498,7 @@ class Application(Container, IApplication):
         RuntimeError
             If bootstrap configuration is locked.
         """
-        # Return early if configuration is already cached
-        if self.__is_compiled:
-            return self
-
-        # Ensure configuration is not locked before modification
-        self.__assertConfigMutable()
-
-        # Store the provided queue configuration in the bootstrap config
-        self.__bootstrap["config"]["queue"] = queue_config
-
-        # Return the application instance for method chaining
-        return self
+        return self.__setConfigOverrides("queue", queue_config)
 
     def withConfigSession(
         self: Self,
@@ -3607,18 +3522,7 @@ class Application(Container, IApplication):
         RuntimeError
             If bootstrap configuration is locked.
         """
-        # Return early if configuration is already cached
-        if self.__is_compiled:
-            return self
-
-        # Ensure configuration is not locked before modification
-        self.__assertConfigMutable()
-
-        # Store the provided session configuration in the bootstrap config
-        self.__bootstrap["config"]["session"] = session_config
-
-        # Return the application instance for method chaining
-        return self
+        return self.__setConfigOverrides("session", session_config)
 
     def withConfigTesting(
         self: Self,
@@ -3642,18 +3546,7 @@ class Application(Container, IApplication):
         RuntimeError
             If bootstrap configuration is locked.
         """
-        # Return early if configuration is already cached
-        if self.__is_compiled:
-            return self
-
-        # Ensure configuration is not locked before modification
-        self.__assertConfigMutable()
-
-        # Store the provided testing configuration in the bootstrap config
-        self.__bootstrap["config"]["testing"] = testing_config
-
-        # Return the application instance for method chaining
-        return self
+        return self.__setConfigOverrides("testing", testing_config)
 
     def withConfigPaths(
         self: Self,

@@ -343,17 +343,33 @@ class TestStoreRegressions(TestCase):
             return rows
 
         try:
-            await backend.set("value", "expired", ttl=-1)
-            with patch.object(Connection, "select", paused):
-                pending = asyncio.create_task(backend.get("value", "missing"))
-                try:
-                    await asyncio.wait_for(selected.wait(), timeout=5)
-                    await backend.set("value", "renewed", ttl=60)
-                finally:
-                    resume.set()
-                    result = await pending
-            self.assertEqual(result, "missing")
-            self.assertEqual(await backend.get("value"), "renewed")
+            await connection.statement(
+                "CREATE TABLE entries (cache_key TEXT PRIMARY KEY COLLATE NOCASE, "
+                "cache_value TEXT, expiration REAL)",
+            )
+            for batch in (False, True):
+                with self.subTest(batch=batch):
+                    selected.clear()
+                    resume.clear()
+                    await backend.set("value", "expired", ttl=-1)
+                    with patch.object(Connection, "select", paused):
+                        read = (
+                            backend.multiGet(["value", "VALUE"], "missing")
+                            if batch
+                            else backend.get("value", "missing")
+                        )
+                        pending = asyncio.create_task(read)
+                        try:
+                            await asyncio.wait_for(selected.wait(), timeout=5)
+                            await backend.set("value", "renewed", ttl=60)
+                        finally:
+                            resume.set()
+                            result = await pending
+                    self.assertEqual(
+                        result,
+                        ["missing", "renewed"] if batch else "missing",
+                    )
+                    self.assertEqual(await backend.get("value"), "renewed")
         finally:
             await connection.disconnect()
 

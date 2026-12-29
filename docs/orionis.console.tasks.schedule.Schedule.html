@@ -274,6 +274,16 @@
 
 
 
+            <div class="itemName"><code><a href="#__notifyListener" class="internal-link" title="orionis.console.tasks.schedule.Schedule.__notifyListener">__notify<wbr></wbr>Listener</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#__shutdownCompleted" class="internal-link" title="orionis.console.tasks.schedule.Schedule.__shutdownCompleted">__shutdown<wbr></wbr>Completed</a></code>
             </div>
 
@@ -895,6 +905,16 @@
 
 
 
+            <div class="itemName"><code><a href="#__notifyListener" class="internal-link" title="orionis.console.tasks.schedule.Schedule.__notifyListener">__notify<wbr></wbr>Listener</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#__shutdownCompleted" class="internal-link" title="orionis.console.tasks.schedule.Schedule.__shutdownCompleted">__shutdown<wbr></wbr>Completed</a></code>
             </div>
 
@@ -1451,7 +1471,7 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id540">
+          <table class="children sortable" id="id541">
 
 
   <tr class="method">
@@ -1509,6 +1529,11 @@
     <td>Async Method</td>
     <td><code><a href="#__loadAvailableCommands" class="internal-link" title="orionis.console.tasks.schedule.Schedule.__loadAvailableCommands">__load<wbr></wbr>Available<wbr></wbr>Commands</a></code></td>
     <td>Cache command signatures exposed by the reactor.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#__notifyListener" class="internal-link" title="orionis.console.tasks.schedule.Schedule.__notifyListener">__notify<wbr></wbr>Listener</a></code></td>
+    <td>Dispatch a scheduler or task event through the supervised listener path.</td>
   </tr><tr class="method">
 
     <td>Method</td>
@@ -1756,7 +1781,7 @@ been started.</tt>.</td>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__addConfiguredJobStore</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L607">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L605">
 
       (source)
     </a>
@@ -1786,7 +1811,7 @@ unsupported.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__controlFailure</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">message: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">action: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" class="intersphinx-link">RuntimeError</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L578">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L576">
 
       (source)
     </a>
@@ -1813,7 +1838,7 @@ unsupported.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__createManagedTask</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">coroutine: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Coroutine" class="intersphinx-link">Coroutine</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.Task" class="intersphinx-link">asyncio.Task</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L419">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L417">
 
       (source)
     </a>
@@ -1841,7 +1866,7 @@ complete.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__drainListeners</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1374">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1372">
 
       (source)
     </a>
@@ -1868,7 +1893,7 @@ complete.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__drainTasks</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">pending: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/library/asyncio-future.html#asyncio.Future" class="intersphinx-link">asyncio.Future</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>], <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1392">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1390">
 
       (source)
     </a>
@@ -1895,7 +1920,7 @@ complete.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__finishShutdown</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1339">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1337">
 
       (source)
     </a>
@@ -1925,7 +1950,7 @@ The worker bridge returns only after the native loop callback finishes.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__gracefulShutdown</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1308">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1306">
 
       (source)
     </a>
@@ -1952,7 +1977,7 @@ The worker bridge returns only after the native loop callback finishes.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__handleListenerException</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">exception: <code><a href="https://docs.python.org/3/builtins/exceptions.html#Exception" class="intersphinx-link">Exception</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">legacy: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#True" class="intersphinx-link">True</a></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L535">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L533">
 
       (source)
     </a>
@@ -1980,7 +2005,7 @@ when <tt class="rst-docutils rst-literal">False</tt>.</td></tr></table><table cl
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__handleTaskException</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">exception: <code><a href="https://docs.python.org/3/builtins/exceptions.html#BaseException" class="intersphinx-link">BaseException</a></code>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L501">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L499">
 
       (source)
     </a>
@@ -2054,6 +2079,33 @@ when runtime reporting is unavailable.</td></tr></table></div>
 </div><div class="basemethod">
 
 
+  <a name="orionis.console.tasks.schedule.Schedule.__notifyListener">
+
+  </a>
+  <a name="__notifyListener">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">__notifyListener</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">listener: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a></code>, </span><span class="rst-sig-param">event_entity: <code>SchedulerEventEntity | TaskEventEntity</code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L371">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#__notifyListener" title="orionis.console.tasks.schedule.Schedule.__notifyListener">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Dispatch a scheduler or task event through the supervised listener path.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">listener:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">collections.abc.Callable</a></code></td><td class="fieldArgDesc">Synchronous or asynchronous listener registered for the event.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">event<wbr></wbr>_entity:</span><code><tt class="rst-docutils rst-literal">SchedulerEventEntity</tt> or <tt class="rst-docutils rst-literal">TaskEventEntity</tt></code></td><td class="fieldArgDesc">Payload constructed by the event-specific adapter.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Run synchronous handlers immediately and supervise asynchronous work.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
   <a name="orionis.console.tasks.schedule.Schedule.__shutdownCompleted">
 
   </a>
@@ -2064,7 +2116,7 @@ when runtime reporting is unavailable.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__shutdownCompleted</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">task: <code><a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.Task" class="intersphinx-link">asyncio.Task</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1290">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1288">
 
       (source)
     </a>
@@ -2091,7 +2143,7 @@ when runtime reporting is unavailable.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__startScheduler</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L688">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L686">
 
       (source)
     </a>
@@ -2200,7 +2252,7 @@ reporting failures. Do nothing when no listener is registered.</td></tr></table>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_dispatchTaskEventListener</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">event: <code>APJobEvent</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L332">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L308">
 
       (source)
     </a>
@@ -2228,7 +2280,7 @@ the registered listener when present.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">boot</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L637">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L635">
 
       (source)
     </a>
@@ -2256,7 +2308,7 @@ backend, or shutdown is still in progress.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">command</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">args: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">purpose: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="orionis.console.fluent.contracts.task.ITask.html" class="internal-link" title="orionis.console.fluent.contracts.task.ITask">ITask</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L913">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L911">
 
       (source)
     </a>
@@ -2314,7 +2366,7 @@ a list of strings or <tt class="rst-docutils rst-literal">None</tt>.</td></tr></
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">isPaused</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L889">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L887">
 
       (source)
     </a>
@@ -2341,7 +2393,7 @@ a list of strings or <tt class="rst-docutils rst-literal">None</tt>.</td></tr></
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">isRunning</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L877">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L875">
 
       (source)
     </a>
@@ -2368,7 +2420,7 @@ a list of strings or <tt class="rst-docutils rst-literal">None</tt>.</td></tr></
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">isStopped</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L901">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L899">
 
       (source)
     </a>
@@ -2395,7 +2447,7 @@ a list of strings or <tt class="rst-docutils rst-literal">None</tt>.</td></tr></
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">on</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">event: <code>SchedulerEvent</code>, </span><span class="rst-sig-param">listener: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr>[<wbr></wbr>SchedulerEventEntity], <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L817">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L815">
 
       (source)
     </a>
@@ -2422,7 +2474,7 @@ a list of strings or <tt class="rst-docutils rst-literal">None</tt>.</td></tr></
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">pause</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1181">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1179">
 
       (source)
     </a>
@@ -2449,7 +2501,7 @@ a list of strings or <tt class="rst-docutils rst-literal">None</tt>.</td></tr></
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">pauseTask</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L983">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L981">
 
       (source)
     </a>
@@ -2477,7 +2529,7 @@ pause operation fails.</td></tr><tr><td class="fieldArgContainer"><code><a href=
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">removeAllTasks</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1150">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1148">
 
       (source)
     </a>
@@ -2504,7 +2556,7 @@ pause operation fails.</td></tr><tr><td class="fieldArgContainer"><code><a href=
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">removeTask</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1095">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1093">
 
       (source)
     </a>
@@ -2532,7 +2584,7 @@ or paused, or the removal operation fails.</td></tr><tr><td class="fieldArgConta
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">resume</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1215">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1213">
 
       (source)
     </a>
@@ -2559,7 +2611,7 @@ or paused, or the removal operation fails.</td></tr><tr><td class="fieldArgConta
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">resumeTask</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1039">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1037">
 
       (source)
     </a>
@@ -2587,7 +2639,7 @@ resume operation fails.</td></tr><tr><td class="fieldArgContainer"><code><a href
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">shutdown</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">wait: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1249">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1247">
 
       (source)
     </a>
@@ -2618,7 +2670,7 @@ a grace period, drains managed listeners, and requests scheduler shutdown.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">state</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L865">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L863">
 
       (source)
     </a>
@@ -2645,7 +2697,7 @@ a grace period, drains managed listeners, and requests scheduler shutdown.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">wait</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1422">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/tasks/schedule.py#L1420">
 
       (source)
     </a>
@@ -3292,7 +3344,7 @@ been started.</tt>.</p></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-29 10:31:39.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-29 15:40:15.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

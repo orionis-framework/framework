@@ -4,7 +4,7 @@ An application handler receives the original exception or a result that the exec
 
 ## Register an application handler
 
-Define an importable subclass of `BaseExceptionHandler` and call `app.withExceptionHandler(YourHandler)` in bootstrap before `app.create()`. The application records the class's module and name. The framework default is `BaseExceptionHandler`. A compiled bootstrap reuses its saved handler selection until the snapshot is invalidated. [Example application handler](../../../../app/exceptions/handler.py) · [Bootstrap caching](../../../foundation/docs/en/paths-and-caching.md)
+Define an importable subclass of `BaseExceptionHandler` and call `app.withExceptionHandler(YourHandler)` in bootstrap before `app.create()`. The application records the class's module and name. The framework default is `BaseExceptionHandler`. A compiled bootstrap reuses its saved handler selection until the snapshot is invalidated. Example path (`app/exceptions/handler.py`) · [Bootstrap caching](../../../foundation/docs/en/paths-and-caching.md)
 
 The application builds the configured handler through the container and caches a shared instance. Its construction runs outside request and operation scopes. Keep request-specific or incident-specific state inside the hook and its callbacks. For a direct implementation of `IBaseExceptionHandler`, implement both async hooks:
 

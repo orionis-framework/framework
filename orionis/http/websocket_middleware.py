@@ -1,11 +1,11 @@
+# ruff: noqa: TC001
+# Resolve public signatures and type hints at runtime on Python 3.14.
 """Define a connection middleware resolved inside each WebSocket scope."""
 
 from abc import ABC, abstractmethod
 from collections.abc import Awaitable, Callable
-from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from orionis.http.websocket import WebSocket
+from orionis.http.websocket import WebSocket
 
 type WebSocketNext = Callable[[], Awaitable[None]]
 """Type alias for ``Callable[[], Awaitable[None]]``."""

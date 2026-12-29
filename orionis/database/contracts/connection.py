@@ -128,6 +128,24 @@ class IConnection(ABC):
             If the statement fails to compile or execute.
         """
 
+    # Keep the no-I/O fallback awaitable for existing connection implementations.
+    async def tryBatchUpsert(self, plan: InsertPlan) -> bool:  # NOSONAR(S7503)
+        """
+        Attempt an ordered batch insert with updates on primary-key conflicts.
+
+        Parameters
+        ----------
+        plan : orionis.orm.query.InsertPlan
+            Rows with a common shape and an explicit primary key.
+
+        Returns
+        -------
+        bool
+            Return True after a successful batch. Return False without writing
+            any rows to request the caller's ordered, single-row fallback.
+        """
+        return not plan.values
+
     @abstractmethod
     async def update(self, plan: UpdatePlan) -> int:
         """

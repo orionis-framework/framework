@@ -303,31 +303,7 @@ class Schedule(ISchedule):
             jobstore=getattr(event, "alias", None),
         )
 
-        # Handle synchronous listeners directly
-        if not inspect.iscoroutinefunction(listener):
-            try:
-                listener(event_entity)
-            except Exception as e:
-                self.__createManagedTask(self.__handleListenerException(e))
-            return
-
-        # Handle asynchronous listeners using an async wrapper
-        async def _async_listener_wrapper() -> None:
-            """
-            Invoke the asynchronous scheduler listener and report failures.
-
-            Returns
-            -------
-            None
-                Await the listener and route exceptions through error handling.
-            """
-            try:
-                await listener(event_entity)
-            except Exception as e:
-                await self.__handleListenerException(e)
-
-        # Schedule the async listener wrapper as a managed task
-        self.__createManagedTask(_async_listener_wrapper())
+        self.__notifyListener(listener, event_entity)
 
     def _dispatchTaskEventListener(
         self: Self,
@@ -390,6 +366,28 @@ class Schedule(ISchedule):
             traceback=getattr(event, "traceback", None),
         )
 
+        self.__notifyListener(listener, event_entity)
+
+    def __notifyListener(
+        self,
+        listener: Callable,
+        event_entity: SchedulerEventEntity | TaskEventEntity,
+    ) -> None:
+        """
+        Dispatch a scheduler or task event through the supervised listener path.
+
+        Parameters
+        ----------
+        listener : collections.abc.Callable
+            Synchronous or asynchronous listener registered for the event.
+        event_entity : ``SchedulerEventEntity`` or ``TaskEventEntity``
+            Payload constructed by the event-specific adapter.
+
+        Returns
+        -------
+        None
+            Run synchronous handlers immediately and supervise asynchronous work.
+        """
         # Handle synchronous listeners directly
         if not inspect.iscoroutinefunction(listener):
             try:
@@ -401,7 +399,7 @@ class Schedule(ISchedule):
         # Handle asynchronous listeners using an async wrapper
         async def _async_listener_wrapper() -> None:
             """
-            Invoke the asynchronous task listener and report failures.
+            Invoke the asynchronous listener and report failures.
 
             Returns
             -------

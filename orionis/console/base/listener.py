@@ -1,11 +1,10 @@
+# ruff: noqa: TC001
+# Resolve public signatures and type hints at runtime on Python 3.14.
 """Provide lifecycle hooks for scheduled task events."""
 
 from orionis.console.base.contracts.listener import IBaseTaskListener
+from orionis.console.entities.task_event import TaskEvent
 from orionis.console.output.console import Console
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from orionis.console.entities.task_event import TaskEvent
 
 
 class BaseTaskListener(Console, IBaseTaskListener):

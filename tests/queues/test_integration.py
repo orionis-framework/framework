@@ -6,6 +6,7 @@ import asyncio
 import json
 import os
 import sys
+from contextlib import chdir
 from importlib import import_module
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -449,6 +450,7 @@ class TestQueueApplicationIntegration(TestCase):
         None
             Assert the subprocess's persisted queue and CLI integration results.
         """
+        working_directory = Path(self.enterContext(TemporaryDirectory()))
         process = await asyncio.create_subprocess_exec(
             sys.executable,
             "-B",
@@ -456,7 +458,7 @@ class TestQueueApplicationIntegration(TestCase):
             "utf8",
             "-m",
             "tests.queues.test_integration",
-            cwd=self.enterContext(TemporaryDirectory()),
+            cwd=working_directory,
             env=checkout_environment(),
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
@@ -468,6 +470,7 @@ class TestQueueApplicationIntegration(TestCase):
             await process.wait()
             raise
         self.assertEqual(process.returncode, 0, (output + errors).decode("utf-8"))
+        self.assertFalse((working_directory / ".env").exists())
         result_line = next(
             (
                 line
@@ -485,4 +488,7 @@ class TestQueueApplicationIntegration(TestCase):
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    # Bootstrap can persist a generated key relative to the current directory.
+    # Isolate the standalone probe before opening its event loop.
+    with TemporaryDirectory() as directory, chdir(directory):
+        asyncio.run(main())

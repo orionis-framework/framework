@@ -25,7 +25,8 @@ in place of `uv run --no-sync python`.
 Follow this application's bootstrap, registrations and tests. Use its installed
 Orionis release. From the project root run
 `uv run --no-sync python -I -B -m orionis.guidelines APPLICATION.md`.
-For a focused lookup replace `APPLICATION.md` with `--find Route.get --module support`
+For an exact declaration replace `APPLICATION.md` with `--operation Route.get`.
+For a focused search try `--find Route.get --module support`
 or a relevant term and module. Read the returned manual near the reported line.
 Confirm the public import, signature, await behavior, return value and scope in
 that installation. Check one local caller or test before making changes.

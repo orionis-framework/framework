@@ -19,6 +19,16 @@ assert result.getHeader("x-request-id") == ["docs-example"]
 
 Usa `html()` o `text()` para texto o bytes. Escapa los datos no confiables antes de incorporarlos a HTML sin procesar o pásalos como variables de plantilla con el escape activado. `json()` serializa valores y admite opciones como `indent`, `ensure_ascii`, `separators` y `default`. `make()` crea una respuesta genérica con un tipo de medio opcional. `noContent()` usa 204 de forma predeterminada.
 
+ASGI y RSGI usan el estado final al enviar la respuesta, incluidos los cambios
+con `withStatusCode()`. Para 1xx, 204, 205 y 304 omiten el cuerpo, ignoran los
+rangos y cierran los flujos sin leerlos. La tarea en segundo plano se ejecuta
+una vez tras completar correctamente el envío y el cierre.
+
+Una respuesta `HEAD` ordinaria puede indicar la longitud conocida del contenido
+de `GET`. Para 1xx y 204 los adaptadores omiten `Content-Length`. Para 205 envían
+cero. Para 304 conservan una única longitud válida si se proporcionó. Usa solo
+la longitud de la representación que devolvería la respuesta 200.
+
 ## Devolver un esquema validado
 
 Al devolver un `Schema` directamente, el controlador responde con JSON y estado 200. Para cambiar el estado, añadir cabeceras o programar una tarea `BackgroundTask`, usa `response.schema()` dentro del controlador HTTP. Conserva la anotación de retorno con el tipo concreto.

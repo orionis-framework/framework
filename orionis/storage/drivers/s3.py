@@ -19,6 +19,8 @@ from orionis.storage.contracts.driver import IStorageDriver
 from orionis.storage.drivers.functions import (
     _SPOOL_THRESHOLD,
     _ModeBuffer,
+    _acl_for,
+    _list_keys,
     _open_spooled_buffer,
     assertBinaryMode,
     deriveDirectories,
@@ -281,31 +283,6 @@ class S3StorageDriver(IStorageDriver):
             keys.extend(entry["Key"] for entry in page.get("Contents", []))
         return keys
 
-    def __aclFor(self: Self, visibility: str) -> str:
-        """
-        Map a visibility level onto an S3 canned ACL.
-
-        Parameters
-        ----------
-        visibility : str
-            Visibility level (``'public'`` or ``'private'``).
-
-        Returns
-        -------
-        str
-            Canned ACL name.
-
-        Raises
-        ------
-        orionis.storage.exceptions.UnsupportedStorageOperationException
-            If *visibility* is not a supported level.
-        """
-        acl = _ACL_MAP.get(str(visibility))
-        if acl is None:
-            error_msg = f"Unsupported visibility level [{visibility}]."
-            raise UnsupportedStorageOperationException(error_msg)
-        return acl
-
     def __putArgs(
         self: Self,
         normalized: str,
@@ -331,7 +308,7 @@ class S3StorageDriver(IStorageDriver):
         if mime:
             args["ContentType"] = mime
         if visibility is not None:
-            args["ACL"] = self.__aclFor(visibility)
+            args["ACL"] = _acl_for(visibility, _ACL_MAP)
         return args
 
     def __visibilitySync(self: Self, normalized: str) -> str:
@@ -556,7 +533,7 @@ class S3StorageDriver(IStorageDriver):
         """
         normalized = normalizeFilePath(path)
         if visibility is not None:
-            self.__aclFor(visibility)
+            _acl_for(visibility, _ACL_MAP)
         data = (
             contents.encode("utf-8") if isinstance(contents, str) else bytes(contents)
         )
@@ -610,7 +587,7 @@ class S3StorageDriver(IStorageDriver):
         """
         normalized = normalizeFilePath(path)
         if visibility is not None:
-            self.__aclFor(visibility)
+            _acl_for(visibility, _ACL_MAP)
         buffer = await spool_stream(stream, max_size=_SPOOL_THRESHOLD)
 
         def _upload() -> None:
@@ -886,7 +863,7 @@ class S3StorageDriver(IStorageDriver):
             If *visibility* is not a supported level.
         """
         normalized = normalizeFilePath(path)
-        acl = self.__aclFor(visibility)
+        acl = _acl_for(visibility, _ACL_MAP)
 
         def _apply() -> None:
             """
@@ -1183,9 +1160,7 @@ class S3StorageDriver(IStorageDriver):
         list[str]
             Sorted root-relative file paths.
         """
-        normalized = normalizePath(path)
-        prefix = f"{normalized}/" if normalized else ""
-        keys = await complete_on_cancel(asyncio.to_thread(self.__listKeysSync, prefix))
+        normalized, keys = await _list_keys(path, self.__listKeysSync)
         return filterFiles(keys, normalized, recursive=recursive)
 
     async def directories(
@@ -1209,9 +1184,7 @@ class S3StorageDriver(IStorageDriver):
         list[str]
             Sorted root-relative directory paths.
         """
-        normalized = normalizePath(path)
-        prefix = f"{normalized}/" if normalized else ""
-        keys = await complete_on_cancel(asyncio.to_thread(self.__listKeysSync, prefix))
+        normalized, keys = await _list_keys(path, self.__listKeysSync)
         return deriveDirectories(keys, normalized, recursive=recursive)
 
     # ── URLs and transfers ───────────────────────────────────────────────────

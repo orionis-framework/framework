@@ -61,6 +61,7 @@ def _sensitive_field(
     *,
     example: bool,
     components: dict,
+    classified: dict[str, bool],
 ) -> bool:
     """
     Detect credentials in keys and sample values under protected names.
@@ -75,17 +76,23 @@ def _sensitive_field(
         Whether the current node contains sample data.
     components : dict
         Component schemas used to resolve local references.
+    classified : dict of str to bool
+        Protected field names classified during this inspection only.
 
     Returns
     -------
     bool
         Whether the field itself exposes private information.
     """
-    if _SECRET.search(key):
-        return True
-    if not _SENSITIVE.fullmatch(key):
-        return False
-    return (example and value is not None) or _has_sample(value, components, set())
+    protected = classified.get(key)
+    if protected is None:
+        if _SECRET.search(key):
+            return True
+        protected = _SENSITIVE.fullmatch(key) is not None
+        classified[key] = protected
+    return protected and (
+        (example and value is not None) or _has_sample(value, components, set())
+    )
 
 
 def sensitive(
@@ -114,11 +121,50 @@ def sensitive(
     bool
         Whether credentials or other protected examples were detected.
     """
+    return _inspect(
+        data,
+        {},
+        example=example,
+        components=components,
+        public_contact=public_contact,
+    )
+
+
+def _inspect(
+    data: object,
+    classified: dict[str, bool],
+    *,
+    example: bool,
+    components: dict | None,
+    public_contact: dict | None = None,
+) -> bool:
+    """
+    Reuse key classifications while checking each value in its own context.
+
+    Parameters
+    ----------
+    data : object
+        Contract fragment to inspect.
+    classified : dict of str to bool
+        Field classifications shared by descendants of the current document.
+    example : bool
+        Whether this fragment contains sample data.
+    components : dict or None
+        Component schemas used to resolve local references.
+    public_contact : dict or None, optional
+        Root contact allowed to publish an email address.
+
+    Returns
+    -------
+    bool
+        Whether the fragment exposes private information.
+    """
     if isinstance(data, str):
         return bool(_SECRET.search(data))
     if isinstance(data, (tuple, list)):
         return any(
-            sensitive(item, example=example, components=components) for item in data
+            _inspect(item, classified, example=example, components=components)
+            for item in data
         )
     if not isinstance(data, dict):
         return False
@@ -145,8 +191,10 @@ def sensitive(
             value,
             example=example,
             components=components,
-        ) or sensitive(
+            classified=classified,
+        ) or _inspect(
             value,
+            classified,
             example=example or key == "examples",
             components=components,
             public_contact=public_contact,

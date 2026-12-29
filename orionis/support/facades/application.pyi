@@ -307,8 +307,14 @@ class Application(Facade):
         ai: str | list[str] | None = None,
         *,
         websocket: str | list[str] | None = None,
+        docs: str | None = None,
+        inertia: str | list[str] | None = None,
     ) -> Awaitable[IApplication]:
-        """Configure route files and the built-in HTTP endpoints.
+        """
+        Configure route files and built-in endpoints before application creation.
+
+        Use the application instance during bootstrap. Deferred dispatch
+        requires resolution of the service and cannot unlock configuration.
 
         Parameters
         ----------
@@ -324,6 +330,10 @@ class Application(Facade):
             MCP registration files loaded before HTTP or CLI startup.
         websocket : str | list[str] | None, optional
             WebSocket and Hub route files using the web middleware profile.
+        docs : str | None, optional
+            Static URL for public API documentation, disabled by default.
+        inertia : str | list[str] | None, optional
+            Dedicated page and action route files, disabled by default.
 
         Returns
         -------

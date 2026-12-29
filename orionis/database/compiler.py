@@ -15,12 +15,12 @@ from weakref import WeakKeyDictionary
 import sqlalchemy
 from sqlalchemy import Column as SqlColumn
 from sqlalchemy import ForeignKey, MetaData, Table, and_, func, or_
-from sqlalchemy.dialects import mssql, mysql
+from sqlalchemy.dialects import mssql, mysql, postgresql, sqlite
 from sqlalchemy.engine import Connection as SqlConnection
 from sqlalchemy.engine import Dialect
 from sqlalchemy.exc import NoSuchModuleError
 from sqlalchemy.schema import CreateTable, DropTable
-from sqlalchemy.sql import CompoundSelect, Delete, Insert, Select, Update, operators
+from sqlalchemy.sql import Delete, Insert, Select, Update, operators
 from sqlalchemy.sql.elements import ClauseElement, ColumnElement
 from sqlalchemy.sql.expression import Executable
 from sqlalchemy.sql.selectable import Alias, Join, TableClause
@@ -40,6 +40,7 @@ from orionis.orm.query.expressions import (
     JoinCondition,
     JoinExpression,
     JoinType,
+    KeyValues,
     LockMode,
     RawExpression,
     SelectPlan,
@@ -531,7 +532,11 @@ class SQLCompiler:
             pending.extend(plan.wheres)
         if isinstance(plan, SelectPlan):
             pending.extend(plan.havings)
-            pending.extend(join.table for join in plan.joins)
+            pending.extend(
+                join.table
+                for join in plan.joins
+                if not isinstance(join.table, KeyValues)
+            )
             pending.extend(union.plan for union in plan.unions)
             pending.extend(
                 entry.plan
@@ -707,12 +712,12 @@ class SQLCompiler:
 
     # ── Statement compilation ───────────────────────────────────────────────
 
-    def compileSelect(self, plan: SelectPlan) -> Select[Any] | CompoundSelect:
+    def compileSelect(self, plan: SelectPlan) -> Select[Any]:
         """
         Compile a SELECT plan, including aggregates and union branches.
 
-        Use a derived query for aggregates over unions and ``COUNT(*)`` over
-        distinct or grouped results.
+        Aggregate the projected rows of unions, distinct and grouped queries
+        through a derived table.
 
         Parameters
         ----------
@@ -721,8 +726,8 @@ class SQLCompiler:
 
         Returns
         -------
-        ``sqlalchemy.sql.Select`` or ``sqlalchemy.sql.CompoundSelect``
-            Executable SELECT; union branches are wrapped in a derived table.
+        ``sqlalchemy.sql.Select``
+            Executable SELECT with branch-local ordering and pagination.
 
         Raises
         ------
@@ -736,8 +741,9 @@ class SQLCompiler:
         self,
         plan: SelectPlan,
         outer_sources: SourceMap,
-    ) -> Select[Any] | CompoundSelect:
-        """Compile every branch while retaining enclosing correlation sources.
+    ) -> Select[Any]:
+        """
+        Compile every branch while retaining enclosing correlation sources.
 
         Parameters
         ----------
@@ -748,17 +754,12 @@ class SQLCompiler:
 
         Returns
         -------
-        ``sqlalchemy.sql.Select`` or ``sqlalchemy.sql.CompoundSelect``
+        ``sqlalchemy.sql.Select``
             Complete query with its requested branches and global bounds.
         """
         self._validateSelectLock(plan)
         if plan.aggregate is not None and (
-            plan.unions
-            or (
-                plan.aggregate.function is AggregateFunction.COUNT
-                and plan.aggregate.column == "*"
-                and (plan.distinct or plan.groups or plan.havings)
-            )
+            plan.unions or plan.distinct or plan.groups or plan.havings
         ):
             return self._aggregateDerived(plan, outer_sources)
         if not plan.unions:
@@ -776,7 +777,8 @@ class SQLCompiler:
         plan: SelectPlan,
         outer_sources: SourceMap,
     ) -> Select[Any]:
-        """Aggregate the complete compound or grouped query through a derived table.
+        """
+        Aggregate projected rows from a union, grouped or distinct query.
 
         Parameters
         ----------
@@ -829,15 +831,22 @@ class SQLCompiler:
         ``sqlalchemy.sql.Select``
             SELECT over combined rows with the owning plan's order and bounds.
         """
-        branches: list[Any] = [statement]
+        branches = [statement]
         all_rows = plan.unions[0].all_rows
         for union in plan.unions:
             if union.all_rows != all_rows:
                 combine = sqlalchemy.union_all if all_rows else sqlalchemy.union
                 branches = [sqlalchemy.select(combine(*branches).subquery())]
                 all_rows = union.all_rows
-            branch = self._compileSelect(union.plan, outer_sources)
-            if isinstance(branch, CompoundSelect):
+            arm = union.plan
+            branch = self._compileSelect(arm, outer_sources)
+            # SQLite requires a simple SELECT here. Retain local bounds inside
+            # a derived table instead of moving them to the whole union.
+            if (
+                arm.orders
+                or arm.limit_value is not None
+                or arm.offset_value is not None
+            ):
                 branch = sqlalchemy.select(branch.subquery())
             branches.append(branch)
         combine = sqlalchemy.union_all if all_rows else sqlalchemy.union
@@ -1128,14 +1137,14 @@ class SQLCompiler:
         """
         # Collect references only when a source has no declared columns.
         if plan.table.columns and all(
-            isinstance(join.table, SelectPlan) or join.table.columns
+            not isinstance(join.table, TableDefinition) or join.table.columns
             for join in plan.joins
         ):
             return
         names = self._collectPlanColumnNames(plan)
         self._ensureRawColumns(plan.table, plan.alias, names)
         for join in plan.joins:
-            if not isinstance(join.table, SelectPlan):
+            if isinstance(join.table, TableDefinition):
                 self._ensureRawColumns(join.table, join.alias, names)
 
     def _resolveSources(
@@ -1179,12 +1188,12 @@ class SQLCompiler:
 
     def _joinSource(self, join: JoinExpression) -> tuple[str, SqlSource]:
         """
-        Build a joined table or an aliased subquery source.
+        Build a joined table, aliased subquery or bound key relation.
 
         Parameters
         ----------
         join : orionis.orm.query.expressions.JoinExpression
-            Table or SELECT plan to join, with an optional source alias.
+            Table, SELECT plan or key values with their source alias.
 
         Returns
         -------
@@ -1194,8 +1203,13 @@ class SQLCompiler:
         Raises
         ------
         orionis.database.QueryException
-            If a subquery has no alias or its SELECT plan cannot be compiled.
+            If a derived source lacks an alias, keys are empty or compilation fails.
         """
+        if isinstance(join.table, KeyValues):
+            if not join.alias or not join.table.keys:
+                error_msg = "A key join requires an alias and at least one value."
+                raise QueryException(error_msg)
+            return join.alias, self._keySource(join.table.keys, join.alias)
         if isinstance(join.table, SelectPlan):
             if not join.alias:
                 error_msg = "A subquery join requires an alias."
@@ -1203,6 +1217,42 @@ class SQLCompiler:
             return join.alias, self.compileSelect(join.table).subquery(join.alias)
 
         return join.alias or join.table.name, self._readSource(join.table, join.alias)
+
+    def _keySource(self, keys: tuple[str, ...], alias: str) -> SqlSource:
+        """
+        Build a bound relation that retains the requested spelling of each key.
+
+        Parameters
+        ----------
+        keys : tuple of str
+            Key spellings to bind, one parameter per row.
+        alias : str
+            Name available to the join and projection.
+
+        Returns
+        -------
+        orionis.database.compiler.SqlSource
+            Key rows using the dialect's supported table constructor.
+        """
+        if self._driver in {"sqlite", "pgsql", "sqlserver"}:
+            values = sqlalchemy.values(
+                sqlalchemy.column("requested_key", sqlalchemy.String()),
+                name=alias,
+            ).data([(key,) for key in keys])
+            if self._driver == "sqlserver":
+                return values
+            # Scope the CTE to the lookup so it cannot hide the physical
+            # cache table, even if a table prefix produces the same name.
+            local = values.cte(alias, nesting=True)
+            return sqlalchemy.select(local).subquery(alias)
+        # A union of parameterized selects also works on Oracle and MySQL
+        # versions without support for a VALUES clause in FROM.
+        return sqlalchemy.union_all(
+            *(
+                sqlalchemy.select(sqlalchemy.literal(key).label("requested_key"))
+                for key in keys
+            ),
+        ).subquery(alias)
 
     def _readSource(self, definition: TableDefinition, alias: str | None) -> SqlSource:
         """
@@ -1671,6 +1721,49 @@ class SQLCompiler:
             return statement
         rows = plan.values if len(plan.values) > 1 else plan.values[0]
         return sqlalchemy.insert(table).values(rows)
+
+    def compileBatchUpsert(self, plan: InsertPlan) -> Insert:
+        """
+        Build a multi-row insert that updates supplied fields on key conflicts.
+
+        Parameters
+        ----------
+        plan : orionis.orm.query.InsertPlan
+            Uniform rows whose primary key identifies the conflict target.
+
+        Returns
+        -------
+        ``sqlalchemy.sql.Insert``
+            Statement preserving the original primary-key spelling.
+
+        Raises
+        ------
+        orionis.database.QueryException
+            If the dialect or row shape cannot support this operation.
+        """
+        key = plan.table.primary_key
+        if (
+            self._driver not in {"sqlite", "pgsql"}
+            or plan.table.composite_primary_key
+            or not plan.values
+            or self.hasMixedInsertColumns(plan)
+            or key not in plan.values[0]
+            or len(plan.values[0]) == 1
+            or any(name not in plan.table.columns for name in plan.values[0])
+        ):
+            error_msg = (
+                "Batch upsert requires uniform rows with a declared primary key."
+            )
+            raise QueryException(error_msg)
+        dialect = sqlite if self._driver == "sqlite" else postgresql
+        table = self._sqlTable(plan.table)
+        statement = dialect.insert(table).values(plan.values)
+        return statement.on_conflict_do_update(
+            index_elements=[table.c[key]],
+            set_={
+                name: statement.excluded[name] for name in plan.values[0] if name != key
+            },
+        )
 
     @staticmethod
     def _mixedInsertTable(table: Table, names: set[str], logical_name: str) -> Table:

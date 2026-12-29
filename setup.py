@@ -1,5 +1,6 @@
 """Build Orionis distributions from the framework and its stock configuration."""
 
+import tomllib
 from contextlib import ExitStack
 from pathlib import Path
 from runpy import run_path
@@ -10,6 +11,11 @@ from setuptools.command.bdist_wheel import bdist_wheel
 from setuptools.command.build_py import build_py
 from setuptools.command.install_lib import install_lib
 from setuptools.command.sdist import sdist
+
+_PROJECT = Path("pyproject.toml")
+"""
+Identify the project metadata shared by release resources and documentation.
+"""
 
 
 def _templates() -> list[Path]:
@@ -28,6 +34,84 @@ def _templates() -> list[Path]:
             msg = f"Missing registered configuration template: {source}"
             raise FileNotFoundError(msg)
     return sources
+
+
+def _prepare_manuals(package: Path, version: str) -> None:
+    """
+    Link repository-only files to the release tag in staged manuals.
+
+    Parameters
+    ----------
+    package : pathlib.Path
+        Orionis package in the source archive or wheel staging tree.
+    version : str
+        Distribution version selected by the build backend.
+
+    Returns
+    -------
+    None
+        Preserve package-local links and leave checkout files untouched.
+    """
+    with _PROJECT.open("rb") as stream:
+        repository = tomllib.load(stream)["project"]["urls"]["Repository"]
+    prefix = f"]({repository.rstrip('/')}/blob/v{version}/".encode()
+    # Setuptools can hard-link the sdist to the checkout. Replace only staged
+    # directory entries and preserve the bytes of all unaffected resources.
+    with TemporaryDirectory(dir=package.parent) as directory:
+        staged = Path(directory) / "manual"
+        for path in package.glob("*/docs/**/*"):
+            if path.suffix != ".md" and path.name != "llms.txt":
+                continue
+            depth = len(path.parent.relative_to(package.parent).parts)
+            relative = b"](" + b"../" * depth
+            data = path.read_bytes()
+            if relative in data:
+                staged.write_bytes(data.replace(relative, prefix))
+                staged.replace(path)
+
+
+def _prepare_release(directory: Path, version: str) -> None:
+    """
+    Generate release-specific resources in a staging directory.
+
+    Parameters
+    ----------
+    directory : pathlib.Path
+        Source archive or wheel staging directory.
+    version : str
+        Distribution version.
+
+    Returns
+    -------
+    None
+        Prepare documentation and signature indexes for distribution.
+    """
+    package = directory / "orionis"
+    _prepare_manuals(package, version)
+    catalog = run_path("orionis/guidelines/catalog.py")
+    catalog["build_catalog"](package, version)
+
+
+def _operation_files(directory: Path) -> list[Path]:
+    """
+    List signature indexes expected from a built package.
+
+    Parameters
+    ----------
+    directory : pathlib.Path
+        Wheel staging directory.
+
+    Returns
+    -------
+    list of pathlib.Path
+        Paths declared by the checkout's public facades.
+    """
+    package = directory / "orionis"
+    catalog = run_path("orionis/guidelines/catalog.py")
+    # A --skip-build installation uses a fresh command instance. Recompute
+    # the expected names from source, excluding undeclared stale build files.
+    output = package / "guidelines" / "operations"
+    return [output / f"{owner}.json" for owner in catalog["exports"](Path("orionis"))]
 
 
 class SourceDistribution(sdist):
@@ -50,6 +134,7 @@ class SourceDistribution(sdist):
             Prepare the inputs for a wheel build from the source archive.
         """
         super().make_release_tree(base_dir, [*files, *map(str, _templates())])
+        _prepare_release(Path(base_dir), self.distribution.get_version())
 
 
 class BuildPy(build_py):
@@ -70,7 +155,7 @@ class BuildPy(build_py):
         package = Path(self.build_lib) / "orionis"
         templates = package / "console" / "templates" / "config"
         return {
-            Path("pyproject.toml"): package / "pyproject.toml",
+            _PROJECT: package / _PROJECT.name,
             **{path: templates / f"{path.stem}.stub" for path in _templates()},
         }
 
@@ -91,6 +176,7 @@ class BuildPy(build_py):
         outputs = super().get_outputs(include_bytecode)
         if not self.editable_mode:
             outputs.extend(map(str, self._release_files().values()))
+            outputs.extend(map(str, _operation_files(Path(self.build_lib))))
         return outputs
 
     def run(self) -> None:
@@ -111,6 +197,7 @@ class BuildPy(build_py):
         for source, destination in self._release_files().items():
             self.mkpath(str(destination.parent))
             self.copy_file(str(source), str(destination))
+        _prepare_release(Path(self.build_lib), self.distribution.get_version())
 
 
 class InstallLib(install_lib):

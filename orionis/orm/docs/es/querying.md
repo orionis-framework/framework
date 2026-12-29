@@ -120,10 +120,18 @@ relaciones, conserva la clave primaria y las claves de relación.
 
 `limit`, `offset`, `take`, `skip` y `forPage(page, per_page=15)` componen
 límites sin ejecutar. Usa orden determinista con una clave única para
-páginas estables. Los agregados ignoran el orden y los límites de lectura.
-`exists()` ignora esos límites pero conserva proyecciones explícitas,
-uniones, agrupación y `having`. `sum`, `min`, `max` y `avg` sobre una unión
-operan en las filas proyectadas; incluye la columna objetivo en cada rama.
+páginas estables. `first()` respeta el desplazamiento y devuelve `None` con
+`limit(0)` sin modificar el builder. Los agregados y `exists()` ignoran el
+orden, el límite y el desplazamiento externos. Cada rama añadida con
+`union` o `unionAll` conserva su propio orden y sus límites.
+
+Con `distinct`, `groupBy`, `having` o una unión, los agregados operan sobre
+las filas proyectadas. `count()` cuenta filas y `count("name")` omite los
+nombres nulos. En una consulta agrupada sin proyección explícita solo están
+disponibles las columnas de agrupación. Para agregar otro valor, proyéctalo
+con un alias. Por ejemplo, `await DB.table("orders").groupBy("user_id").selectRaw("SUM(total)", alias="spent").avg("spent")`
+devuelve el gasto promedio por usuario. Una columna ausente de la proyección
+produce `QueryException`. En las uniones, proyecta columnas compatibles en cada rama.
 
 `paginate` ajusta los límites del builder. Página y tamaño deben ser
 enteros positivos. El recuento y la lectura son dos consultas y pueden

@@ -97,9 +97,18 @@ defaults to `file` unless `CACHE_STORE` changes it. The stock configuration's
 | `pull`, `delete` | `pull` reads and then deletes. Concurrent consumers can both read the same value. `delete` removes one key and reports whether it was removed. |
 
 The database store reads up to 500 keys per batch and rechecks expiration
-before removing stale rows. When the database collation matches different
-spellings of a key, extra lookups preserve single-key behavior. The file
-store checks and replaces expired or malformed entries under one lock on
+before removing stale rows. Exact hits take one read. When different key
+spellings match under the database collation, the store resolves them in
+at most two additional reads per batch.
+
+On SQLite and PostgreSQL, `setMany` upserts up to 300 entries per statement
+outside a caller-managed transaction. Other drivers and explicit transactions
+use ordered single-entry writes. The last value for a repeated key wins.
+If a row violates a constraint, Orionis retries the rejected batch in order.
+Earlier writes can remain after a later failure. Use an explicit transaction
+when the entire call must roll back together.
+
+The file store checks and replaces expired or malformed entries under one lock on
 `add`. If reading the file fails with an I/O error, the write stops.
 
 TTL arguments use seconds. With the built-in default store settings,

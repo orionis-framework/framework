@@ -28,8 +28,19 @@ absent. `shift()` takes no key. On a nonempty list-backed collection,
 changes the collection and returns it. Zero empties it; an empty collection
 returns `None` for either call. `mapInto(Target, **kwargs)` passes keyword
 arguments alongside each item. Operations accepting `ICollection` also
-accept other implementations of that contract. Keyed aggregates skip
-missing keys and accept an empty-string key.
+accept other implementations of that contract.
+
+`sum`, `avg`, `min` and `max` read literal dictionary keys, including
+`"items"`, `"values"`, `""` and `"a.b"`. On objects they read attributes.
+Missing fields are skipped. Zero and explicit `None` are retained, so
+`None` can make a numeric calculation return its fallback of zero.
+Use `pluck("a.b")` to traverse a nested path.
+
+`whereIn` accepts a match by equality or by string representation. For
+example, the candidate `1` matches both `1` and `"1"`. A missing field
+compares as `None`. `whereNotIn` returns the complement in source order.
+Both filters index hashable candidates. Many unhashable values can still
+require linear scans for each row.
 
 Replacement text passed to `replace()` is literal even for case-insensitive searches. `replaceArray()` consumes matches from the original text in order; inserted values are not searched again. `replaceMatches()` remains the regular-expression API. `stripTags(allowed_tags)` preserves allowed tags and their attributes, removes other tags, and retains their text; a nonempty allowlist also decodes HTML entities. This operation does not sanitize HTML. `encrypt()` and `decrypt()` delegate to the configured Crypt service and return plain strings.
 
@@ -52,6 +63,25 @@ collection iterates its keys, so `serialize()` is not a grouped-dictionary
 export. On a list it uses each item's `serialize()` or `to_dict()` when
 available, otherwise returns the item unchanged. `toJson(**kwargs)` encodes
 that list with `json.dumps`; arbitrary objects need a supported encoder.
+
+For grouped or dictionary-backed collections, `first()`, `last()` and
+`implode()` use keys in iteration order. Use `get(key)` to read a group.
+Slices, `take`, `forPage` and the parts of `chunk` preserve key-value pairs.
+
+```python
+from orionis.support.types import Collection
+
+rows = Collection([{"g": "beta", "items": 4}, {"g": "alpha", "items": 2}])
+assert rows.sum("items") == 6
+groups = rows.groupBy("g")
+assert groups.first() == "alpha"
+assert groups.forPage(2, 1).all() == {"beta": [{"g": "beta", "items": 4}]}
+```
+
+Keep a collection and its contents unchanged while using it as a dictionary
+key or set member. List items must be hashable. Dictionary-backed collections
+hash their keys independently of order. Equality still compares values, which
+can include lists or other unhashable data.
 
 `unique(key=None)` has two distinct order contracts on lists. Without a key
 and with hashable items, do not depend on order. With a field or selector it

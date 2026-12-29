@@ -1,0 +1,1611 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+
+
+  <head>
+
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+
+
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+
+        </div>
+
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+
+        <div class="sidebar"><nav class="sidebar">
+
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code class="thisobject"><a href="orionis.guidelines.operations.html" class="internal-link" title="This module">operations</a></code>
+      </div>
+
+      <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_card" class="internal-link" title="orionis.guidelines.operations._card">_card</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_guidance" class="internal-link" title="orionis.guidelines.operations._guidance">_guidance</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_lookup" class="internal-link" title="orionis.guidelines.operations._lookup">_lookup</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_matches" class="internal-link" title="orionis.guidelines.operations._matches">_matches</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#operation" class="internal-link" title="orionis.guidelines.operations.operation">operation</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_ALIASES" class="internal-link" title="orionis.guidelines.operations._ALIASES">_ALIASES</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_BOOTSTRAP" class="internal-link" title="orionis.guidelines.operations._BOOTSTRAP">_BOOTSTRAP</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_COMPONENTS" class="internal-link" title="orionis.guidelines.operations._COMPONENTS">_COMPONENTS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_CONTRACTS" class="internal-link" title="orionis.guidelines.operations._CONTRACTS">_CONTRACTS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_DIRECT" class="internal-link" title="orionis.guidelines.operations._DIRECT">_DIRECT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MAIL_SEND" class="internal-link" title="orionis.guidelines.operations._MAIL_SEND">_MAIL<wbr></wbr>_SEND</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_NOTES" class="internal-link" title="orionis.guidelines.operations._NOTES">_NOTES</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_ROUTING" class="internal-link" title="orionis.guidelines.operations._ROUTING">_ROUTING</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_STREAM" class="internal-link" title="orionis.guidelines.operations._STREAM">_STREAM</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_VALIDATOR" class="internal-link" title="orionis.guidelines.operations._VALIDATOR">_VALIDATOR</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Package</span>
+        <code><a href="orionis.guidelines.html" class="internal-link" title="The parent of this module">guidelines</a></code>
+      </div>
+
+      <div>
+
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+
+    <li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11613">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId11613">
+
+
+                </label>
+
+                <code><a href="orionis.guidelines.catalog.html" class="internal-link" title="orionis.guidelines.catalog">catalog</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.catalog.html#_signature" class="internal-link" title="orionis.guidelines.catalog._signature">_signature</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.catalog.html#build_catalog" class="internal-link" title="orionis.guidelines.catalog.build_catalog">build<wbr></wbr>_catalog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.catalog.html#declarations" class="internal-link" title="orionis.guidelines.catalog.declarations">declarations</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.catalog.html#exports" class="internal-link" title="orionis.guidelines.catalog.exports">exports</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.catalog.html#revision" class="internal-link" title="orionis.guidelines.catalog.revision">revision</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.catalog.html#source" class="internal-link" title="orionis.guidelines.catalog.source">source</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.catalog.html#FACADE" class="internal-link" title="orionis.guidelines.catalog.FACADE">FACADE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.catalog.html#FORMAT" class="internal-link" title="orionis.guidelines.catalog.FORMAT">FORMAT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.catalog.html#Signatures" class="internal-link" title="orionis.guidelines.catalog.Signatures"><wbr></wbr>Signatures</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class=" thisobject">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11614">
+
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+
+
+                </label>
+
+                <code><a href="orionis.guidelines.operations.html" class="internal-link" title="orionis.guidelines.operations">operations</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_card" class="internal-link" title="orionis.guidelines.operations._card">_card</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_guidance" class="internal-link" title="orionis.guidelines.operations._guidance">_guidance</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_lookup" class="internal-link" title="orionis.guidelines.operations._lookup">_lookup</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_matches" class="internal-link" title="orionis.guidelines.operations._matches">_matches</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#operation" class="internal-link" title="orionis.guidelines.operations.operation">operation</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_ALIASES" class="internal-link" title="orionis.guidelines.operations._ALIASES">_ALIASES</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_BOOTSTRAP" class="internal-link" title="orionis.guidelines.operations._BOOTSTRAP">_BOOTSTRAP</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_COMPONENTS" class="internal-link" title="orionis.guidelines.operations._COMPONENTS">_COMPONENTS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_CONTRACTS" class="internal-link" title="orionis.guidelines.operations._CONTRACTS">_CONTRACTS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_DIRECT" class="internal-link" title="orionis.guidelines.operations._DIRECT">_DIRECT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MAIL_SEND" class="internal-link" title="orionis.guidelines.operations._MAIL_SEND">_MAIL<wbr></wbr>_SEND</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_NOTES" class="internal-link" title="orionis.guidelines.operations._NOTES">_NOTES</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_ROUTING" class="internal-link" title="orionis.guidelines.operations._ROUTING">_ROUTING</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_STREAM" class="internal-link" title="orionis.guidelines.operations._STREAM">_STREAM</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_VALIDATOR" class="internal-link" title="orionis.guidelines.operations._VALIDATOR">_VALIDATOR</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11615">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId11615">
+
+
+                </label>
+
+                <code><a href="orionis.guidelines.search.html" class="internal-link" title="orionis.guidelines.search">search</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.search.html#_locations" class="internal-link" title="orionis.guidelines.search._locations">_locations</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.search.html#_manual_matches" class="internal-link" title="orionis.guidelines.search._manual_matches">_manual<wbr></wbr>_matches</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.search.html#_methods" class="internal-link" title="orionis.guidelines.search._methods">_methods</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.search.html#_passages" class="internal-link" title="orionis.guidelines.search._passages">_passages</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.search.html#_snippet" class="internal-link" title="orionis.guidelines.search._snippet">_snippet</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.search.html#_walk" class="internal-link" title="orionis.guidelines.search._walk">_walk</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.search.html#find" class="internal-link" title="orionis.guidelines.search.find">find</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.search.html#safe_resource" class="internal-link" title="orionis.guidelines.search.safe_resource">safe<wbr></wbr>_resource</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.search.html#_EXCERPT" class="internal-link" title="orionis.guidelines.search._EXCERPT">_EXCERPT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.search.html#_MAX_HITS" class="internal-link" title="orionis.guidelines.search._MAX_HITS">_MAX<wbr></wbr>_HITS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.search.html#_SIGNATURE" class="internal-link" title="orionis.guidelines.search._SIGNATURE">_SIGNATURE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.search.html#HISTORICAL_DOCS" class="internal-link" title="orionis.guidelines.search.HISTORICAL_DOCS">HISTORICAL<wbr></wbr>_DOCS</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="private">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11616">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId11616">
+
+
+                </label>
+
+                <code><a href="orionis.guidelines.__main__.html" class="internal-link" title="orionis.guidelines.__main__">__main__</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.__main__.html#_document" class="internal-link" title="orionis.guidelines.__main__._document">_document</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.__main__.html#_excerpt" class="internal-link" title="orionis.guidelines.__main__._excerpt">_excerpt</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.__main__.html#_validate_operation" class="internal-link" title="orionis.guidelines.__main__._validate_operation">_validate<wbr></wbr>_operation</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.__main__.html#_validate_options" class="internal-link" title="orionis.guidelines.__main__._validate_options">_validate<wbr></wbr>_options</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.__main__.html#main" class="internal-link" title="orionis.guidelines.__main__.main">main</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.__main__.html#_DOC_PATH" class="internal-link" title="orionis.guidelines.__main__._DOC_PATH">_DOC<wbr></wbr>_PATH</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.__main__.html#_MAX_LINES" class="internal-link" title="orionis.guidelines.__main__._MAX_LINES">_MAX<wbr></wbr>_LINES</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.guidelines.__main__.html#_MAX_TERM" class="internal-link" title="orionis.guidelines.__main__._MAX_TERM">_MAX<wbr></wbr>_TERM</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div>
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+
+      </div>
+
+      <main class="">
+
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="module"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.guidelines.html" class="internal-link" title="orionis.guidelines">guidelines</a></code><wbr></wbr>.<code><a href="orionis.guidelines.operations.html" class="internal-link" title="orionis.guidelines.operations">operations</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          module documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/operations.py" class="sourceLink">(source)</a>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Read exact declarations and focused usage notes in the selected language.</p>
+<p>Avoid starting the application or treating a type stub as runtime proof.</p>
+</div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id1091">
+
+
+  <tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_card" class="internal-link" title="orionis.guidelines.operations._card">_card</a></code></td>
+    <td>Render a single public identity with its full declarations and evidence.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_guidance" class="internal-link" title="orionis.guidelines.operations._guidance">_guidance</a></code></td>
+    <td>Select localized usage notes only when signatures agree.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_lookup" class="internal-link" title="orionis.guidelines.operations._lookup">_lookup</a></code></td>
+    <td>Select one member from a matching index or parse its current source.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_matches" class="internal-link" title="orionis.guidelines.operations._matches">_matches</a></code></td>
+    <td>Compare overloads before displaying a contextual example.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#operation" class="internal-link" title="orionis.guidelines.operations.operation">operation</a></code></td>
+    <td>Resolve a case-sensitive operation without inferring dynamic members.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_ALIASES" class="internal-link" title="orionis.guidelines.operations._ALIASES">_ALIASES</a></code></td>
+    <td>Accept short names only for explicitly supported non-facade operations.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_BOOTSTRAP" class="internal-link" title="orionis.guidelines.operations._BOOTSTRAP">_BOOTSTRAP</a></code></td>
+    <td>Identify the application instance method available during bootstrap.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_COMPONENTS" class="internal-link" title="orionis.guidelines.operations._COMPONENTS">_COMPONENTS</a></code></td>
+    <td>Connect facade names to manuals when lowercasing the name is insufficient.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_CONTRACTS" class="internal-link" title="orionis.guidelines.operations._CONTRACTS">_CONTRACTS</a></code></td>
+    <td>Cross-check contextual guidance against the corresponding public contract.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_DIRECT" class="internal-link" title="orionis.guidelines.operations._DIRECT">_DIRECT</a></code></td>
+    <td>Map non-facade operations to their exact implementation and manual.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_MAIL_SEND" class="internal-link" title="orionis.guidelines.operations._MAIL_SEND">_MAIL<wbr></wbr>_SEND</a></code></td>
+    <td>Identify the three mail overloads independently of their implementation.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_NOTES" class="internal-link" title="orionis.guidelines.operations._NOTES">_NOTES</a></code></td>
+    <td>Pair contextual usage notes with public evidence under shared symbol IDs.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_ROUTING" class="internal-link" title="orionis.guidelines.operations._ROUTING">_ROUTING</a></code></td>
+    <td>Identify the short routing name shared by both public imports.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_STREAM" class="internal-link" title="orionis.guidelines.operations._STREAM">_STREAM</a></code></td>
+    <td>Identify the asynchronous generator on an MCP client instance.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_VALIDATOR" class="internal-link" title="orionis.guidelines.operations._VALIDATOR">_VALIDATOR</a></code></td>
+    <td>Identify the validator independently of the schema base and database facade.</td>
+  </tr>
+</table>
+
+
+
+        </div>
+
+        <div id="child-list">
+          <div class="basefunction">
+
+
+  <a name="orionis.guidelines.operations._card">
+
+  </a>
+  <a name="_card">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_card</span><span class="function-signature">(<span class="rst-sig-param">root: <code><a href="https://docs.python.org/3/library/importlib.resources.abc.html#importlib.resources.abc.Traversable" class="intersphinx-link">Traversable</a></code>, </span><span class="rst-sig-param">symbol: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">lang: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/operations.py#L361">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_card" title="orionis.guidelines.operations._card">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Render a single public identity with its full declarations and evidence.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">root:</span><code><tt class="rst-docutils rst-literal">Traversable</tt></code></td><td class="fieldArgDesc">Package root.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">symbol:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Public identity or unqualified facade lookup.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">lang:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Manual language.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Formatted record or an empty string for an undeclared operation.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.guidelines.operations._guidance">
+
+  </a>
+  <a name="_guidance">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_guidance</span><span class="function-signature">(<span class="rst-sig-param">root: <code><a href="https://docs.python.org/3/library/importlib.resources.abc.html#importlib.resources.abc.Traversable" class="intersphinx-link">Traversable</a></code>, </span><span class="rst-sig-param">symbol: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">lines: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>, </span><span class="rst-sig-param">lang: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/operations.py#L318">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_guidance" title="orionis.guidelines.operations._guidance">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Select localized usage notes only when signatures agree.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">root:</span><code><tt class="rst-docutils rst-literal">Traversable</tt></code></td><td class="fieldArgDesc">Package root for contract checks.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">symbol:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Exact contextual operation identifier.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">lines:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Declared signatures from the selected package.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">lang:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Manual language.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Usage with its references or a reason to inspect the sources.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.guidelines.operations._lookup">
+
+  </a>
+  <a name="_lookup">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_lookup</span><span class="function-signature long-signature">(<span class="rst-sig-param">root: <code><a href="https://docs.python.org/3/library/importlib.resources.abc.html#importlib.resources.abc.Traversable" class="intersphinx-link">Traversable</a></code>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">owner: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">member: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>], <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/operations.py#L226">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_lookup" title="orionis.guidelines.operations._lookup">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Select one member from a matching index or parse its current source.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">root:</span><code><tt class="rst-docutils rst-literal">Traversable</tt></code></td><td class="fieldArgDesc">Installed or checkout package.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">path:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Validated package-relative declaration path.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">owner:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Exact class name.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">member:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Exact member name.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code></td><td class="fieldArgDesc">Overloads, source revision and whether a packaged record was stale.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.guidelines.operations._matches">
+
+  </a>
+  <a name="_matches">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_matches</span><span class="function-signature">(<span class="rst-sig-param">root: <code><a href="https://docs.python.org/3/library/importlib.resources.abc.html#importlib.resources.abc.Traversable" class="intersphinx-link">Traversable</a></code>, </span><span class="rst-sig-param">symbol: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">lines: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/operations.py#L282">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_matches" title="orionis.guidelines.operations._matches">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Compare overloads before displaying a contextual example.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">root:</span><code><tt class="rst-docutils rst-literal">Traversable</tt></code></td><td class="fieldArgDesc">Package root.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">symbol:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Facade member or direct public identity.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">lines:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Bound signatures from the selected source.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether the corresponding contract allows the documented call.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.guidelines.operations.operation">
+
+  </a>
+  <a name="operation">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">operation</span><span class="function-signature">(<span class="rst-sig-param">root: <code><a href="https://docs.python.org/3/library/importlib.resources.abc.html#importlib.resources.abc.Traversable" class="intersphinx-link">Traversable</a></code>, </span><span class="rst-sig-param">term: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">lang: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/operations.py#L422">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#operation" title="orionis.guidelines.operations.operation">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Resolve a case-sensitive operation without inferring dynamic members.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">root:</span><code><tt class="rst-docutils rst-literal">Traversable</tt></code></td><td class="fieldArgDesc">Package resource from the selected interpreter.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">term:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Qualified symbol or short class and member pair.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">lang:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Selected language, English or Spanish.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Exact declarations or explicit guidance when evidence is missing.</td></tr></table></div>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.guidelines.operations._ALIASES">
+
+  </a>
+  <a name="_ALIASES">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_ALIASES</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/operations.py#L77">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_ALIASES" title="orionis.guidelines.operations._ALIASES">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Accept short names only for explicitly supported non-facade operations.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>{<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">Validator.validate</span><span class="rst-variable-quote">'</span>: <a href="#_VALIDATOR" class="internal-link" title="orionis.guidelines.operations._VALIDATOR">_VALIDATOR</a>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">Schema.validate</span><span class="rst-variable-quote">'</span>: <a href="#_VALIDATOR" class="internal-link" title="orionis.guidelines.operations._VALIDATOR">_VALIDATOR</a>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">McpTestClient.stream</span><span class="rst-variable-quote">'</span>: <a href="#_STREAM" class="internal-link" title="orionis.guidelines.operations._STREAM">_STREAM</a>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">orionis.foundation.application.Application.withRouting</span><span class="rst-variable-quote">'</span>: <a href="#_BOOTSTRAP" class="internal-link" title="orionis.guidelines.operations._BOOTSTRAP">_BOOTSTRAP</a>}</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.guidelines.operations._BOOTSTRAP">
+
+  </a>
+  <a name="_BOOTSTRAP">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_BOOTSTRAP</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/operations.py#L48">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_BOOTSTRAP" title="orionis.guidelines.operations._BOOTSTRAP">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Identify the application instance method available during bootstrap.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">orionis.Application.withRouting</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.guidelines.operations._COMPONENTS">
+
+  </a>
+  <a name="_COMPONENTS">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_COMPONENTS</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/operations.py#L24">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_COMPONENTS" title="orionis.guidelines.operations._COMPONENTS">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Connect facade names to manuals when lowercasing the name is insufficient.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>{<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">Application</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">foundation</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">Catch</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">failure</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">Crypt</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">encrypter</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">DB</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">orm</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">Debug</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">console</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">Hash</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">hashing</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">Lang</span><span class="rst-variable-quote">'</span>: <span class="rst-variable-quote">'</span><span class="rst-variable-string">localization</span><span class="rst-variable-quote">'</span>,
+<span class="rst-variable-ellipsis">...</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.guidelines.operations._CONTRACTS">
+
+  </a>
+  <a name="_CONTRACTS">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_CONTRACTS</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/operations.py#L87">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_CONTRACTS" title="orionis.guidelines.operations._CONTRACTS">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Cross-check contextual guidance against the corresponding public contract.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>{<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">Route.get</span><span class="rst-variable-quote">'</span>: (<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">http/routes/contracts/router.py</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">IRouter</span><span class="rst-variable-quote">'</span>),
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">Queue.dispatch</span><span class="rst-variable-quote">'</span>: (<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">queues/contracts/manager.py</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">IQueueManager</span><span class="rst-variable-quote">'</span>),
+ <wbr></wbr><a href="#_MAIL_SEND" class="internal-link" title="orionis.guidelines.operations._MAIL_SEND">_MAIL_SEND</a>: (<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">mail/contracts/manager.py</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">IMailManager</span><span class="rst-variable-quote">'</span>),
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">Inertia.render</span><span class="rst-variable-quote">'</span>: (<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">inertia/contracts/inertia.py</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">IInertia</span><span class="rst-variable-quote">'</span>),
+ <wbr></wbr><a href="#_ROUTING" class="internal-link" title="orionis.guidelines.operations._ROUTING">_ROUTING</a>: (<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">foundation/contracts/application.py</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">IApplication</span><span class="rst-variable-quote">'</span>),
+ <wbr></wbr><a href="#_BOOTSTRAP" class="internal-link" title="orionis.guidelines.operations._BOOTSTRAP">_BOOTSTRAP</a>: (<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">foundation/contracts/application.py</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">IApplication</span><span class="rst-variable-quote">'</span>)}</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.guidelines.operations._DIRECT">
+
+  </a>
+  <a name="_DIRECT">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_DIRECT</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/operations.py#L68">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_DIRECT" title="orionis.guidelines.operations._DIRECT">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Map non-facade operations to their exact implementation and manual.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>{<wbr></wbr><a href="#_VALIDATOR" class="internal-link" title="orionis.guidelines.operations._VALIDATOR">_VALIDATOR</a>: (<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">schemas/validator.py</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">Schema</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">schemas</span><span class="rst-variable-quote">'</span>),
+ <wbr></wbr><a href="#_BOOTSTRAP" class="internal-link" title="orionis.guidelines.operations._BOOTSTRAP">_BOOTSTRAP</a>: (<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">foundation/application.py</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">Application</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">foundation</span><span class="rst-variable-quote">'</span>),
+ <wbr></wbr><a href="#_STREAM" class="internal-link" title="orionis.guidelines.operations._STREAM">_STREAM</a>: (<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">test/clients/mcp.py</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">McpTestClient</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">test</span><span class="rst-variable-quote">'</span>)}</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.guidelines.operations._MAIL_SEND">
+
+  </a>
+  <a name="_MAIL_SEND">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_MAIL_SEND</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/operations.py#L58">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_MAIL_SEND" title="orionis.guidelines.operations._MAIL_SEND">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Identify the three mail overloads independently of their implementation.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">Mail.send</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.guidelines.operations._NOTES">
+
+  </a>
+  <a name="_NOTES">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_NOTES</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/operations.py#L99">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_NOTES" title="orionis.guidelines.operations._NOTES">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Pair contextual usage notes with public evidence under shared symbol IDs.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>{<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">Route.get</span><span class="rst-variable-quote">'</span>: (<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">During route registration, RouterProvider has pinned Route. Call</span><span class="rst-variable-linewrap">↵</span>
+<span class="rst-variable-string"> Route.get(\'/items\', handler) synchronously to obtain a FluentRoute.</span><span class="rst-variable-quote">'</span>,
+               <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">Durante el registro, RouterProvider ya fijó Route. Route.get(\'/</span><span class="rst-variable-linewrap">↵</span>
+<span class="rst-variable-string">items\', handler) devuelve FluentRoute de forma síncrona.</span><span class="rst-variable-quote">'</span>,
+               <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">http/routes/contracts/router.py · http/routes/router.py · http/r</span><span class="rst-variable-linewrap">↵</span>
+<span class="rst-variable-string">outes/provider.py · tests/http/routes/test_nested_routing.py</span><span class="rst-variable-quote">'</span>),
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">Queue.dispatch</span><span class="rst-variable-quote">'</span>: (<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">After QueueProvider boots, use a BaseJob and a configured c</span><span class="rst-variable-linewrap">↵</span>
+<span class="rst-variable-ellipsis">...</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.guidelines.operations._ROUTING">
+
+  </a>
+  <a name="_ROUTING">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_ROUTING</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/operations.py#L63">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_ROUTING" title="orionis.guidelines.operations._ROUTING">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Identify the short routing name shared by both public imports.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">Application.withRouting</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.guidelines.operations._STREAM">
+
+  </a>
+  <a name="_STREAM">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_STREAM</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/operations.py#L53">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_STREAM" title="orionis.guidelines.operations._STREAM">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Identify the asynchronous generator on an MCP client instance.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">orionis.test.clients.mcp.McpTestClient.stream</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.guidelines.operations._VALIDATOR">
+
+  </a>
+  <a name="_VALIDATOR">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_VALIDATOR</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/operations.py#L43">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_VALIDATOR" title="orionis.guidelines.operations._VALIDATOR">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Identify the validator independently of the schema base and database facade.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">orionis.schemas.validator.Schema.validate</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-29 15:40:15.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

@@ -159,7 +159,7 @@ monitored directories. The framework uses separate files for `config`,
 CLI `commands` and compiled `routes`, including WebSocket and Hub route
 descriptors. Route metadata gets a separate format-version check.
 Realtime Hub method dispatch uses its own in-process metadata cache.
-[Sample bootstrap](../../../../bootstrap/app.py) ·
+Example path (`bootstrap/app.py`) ·
 [Deployment and bootstrap](../../../foundation/docs/en/deployment-and-reference.md) ·
 [Command loader](../../../console/core/loader.py) ·
 [Route loader](../../../http/routes/loader.py) ·

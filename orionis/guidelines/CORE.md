@@ -11,6 +11,7 @@ From the checkout root, use the locked development environment and omit
 `-I` so the reader sees this branch. Choose one language per lookup.
 
 ```sh
+uv run --no-sync python -B -m orionis.guidelines --operation Application.withRouting
 uv run --no-sync python -B -m orionis.guidelines --find unique_id --module queues --lang en
 uv run --no-sync python -B -m orionis.guidelines --find unique_id --module queues --lang es
 ```
@@ -194,6 +195,12 @@ The contract tests use pinned OpenAPI schemas from the development fixtures.
 
 ### Keep the bundled manuals in sync
 
+Write relative Markdown links to files in this checkout. Keep links within
+the package relative so they work offline. During packaging, `setup.py` turns
+links to repository files such as tests and configuration into GitHub links
+for the distribution tag. Leave release numbers out of source links.
+Show application-specific paths as inline code.
+
 When a public API, command or convention changes, update the affected
 component's English and Spanish topics and any affected instructions in its
 `llms.txt`. Use these guides for reading order and cross-component decisions.
@@ -203,4 +210,6 @@ focused checks from the checkout root using the project interpreter.
 
 ```shell
 uv run --no-sync python -B -m unittest discover -s tests/docs -p test_agent_guidelines.py
+uv run --no-sync orionis tests --start-dir=tests/docs/test_component_links.py
+uv run --no-sync orionis tests --start-dir=tests/metadata/test_distribution.py
 ```

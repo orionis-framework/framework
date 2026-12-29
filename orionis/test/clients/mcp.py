@@ -1,8 +1,14 @@
+# ruff: noqa: TC001, TC003
+# Resolve public signatures and type hints at runtime on Python 3.14.
 """Exercise MCP requests through the native dispatcher and JSON serialization."""
 
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Literal, NotRequired, TypedDict
+from typing import Literal, NotRequired, TypedDict
+
 import msgspec
+
+from orionis.container.contracts.container import IContainer
 from orionis.mcp.config import McpConfig
 from orionis.mcp.dispatcher import McpDispatcher
 from orionis.mcp.protocol.constants import (
@@ -11,12 +17,8 @@ from orionis.mcp.protocol.constants import (
     PROTOCOL_VERSION,
 )
 from orionis.mcp.server.compiler import CompiledMcpServer, compile_server
+from orionis.mcp.server.primitives import Server
 from orionis.mcp.subscriptions.event_bus import InMemoryMcpEventBus
-
-if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
-    from orionis.container.contracts.container import IContainer
-    from orionis.mcp.server.primitives import Server
 
 
 class RpcError(TypedDict):

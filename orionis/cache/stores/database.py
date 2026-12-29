@@ -15,6 +15,10 @@ from orionis.database.contracts.connection import IConnection
 from orionis.orm.query.expressions import (
     DeletePlan,
     InsertPlan,
+    JoinCondition,
+    JoinExpression,
+    JoinType,
+    KeyValues,
     SelectPlan,
     UpdatePlan,
     WhereClause,
@@ -37,6 +41,9 @@ _INCREMENT_ATTEMPTS = 25
 
 _READ_BATCH_SIZE = 500
 """Bound IN lists and leave room for the expiration parameter on eviction."""
+
+_WRITE_BATCH_SIZE = 300
+"""Keep three parameters per row below SQLite's historical 999-variable limit."""
 
 
 def _build_entries_table(table: str) -> TableDefinition:
@@ -343,7 +350,27 @@ class DatabaseCacheBackend:
             If the row cannot be inserted or updated.
         """
         await self._ensureSchema()
-        encoded = self.__encode(value)
+        await self.__storeEntry(key, self.__encode(value), ttl)
+        return True
+
+    async def __storeEntry(self, key: str, encoded: str, ttl: float | None) -> None:
+        """
+        Update or insert one encoded entry using portable statements.
+
+        Parameters
+        ----------
+        key : str
+            Cache key.
+        encoded : str
+            Serialized JSON value.
+        ttl : float or None
+            Time to live in seconds, or None for no expiration.
+
+        Returns
+        -------
+        None
+            Store the entry or propagate the write failure.
+        """
         expiration = time.time() + ttl if ttl is not None else None
 
         updated = await self._connection.update(
@@ -355,7 +382,6 @@ class DatabaseCacheBackend:
         )
         if not updated:
             await self.__insertOrRetryUpdate(key, encoded, expiration)
-        return True
 
     async def __insertOrRetryUpdate(
         self,
@@ -610,12 +636,18 @@ class DatabaseCacheBackend:
         )
         if not rows:
             return [default] * len(keys)
-        now = time.time()
         found = {row["cache_key"]: row for row in rows}
+        missing = tuple(key for key in unique if key not in found)
+        if missing:
+            aliases = await self.__readAliases(missing)
+            found.update((row["requested_key"], row) for row in aliases)
+        now = time.time()
         expired = {
             key
             for key, row in found.items()
-            if row["expiration"] is not None and row["expiration"] <= now
+            if key in unique
+            and row["expiration"] is not None
+            and row["expiration"] <= now
         }
         if expired:
             await self._connection.delete(
@@ -632,28 +664,60 @@ class DatabaseCacheBackend:
                 ),
             )
 
-        # A database collation can match distinct Python strings. Probe all
-        # unmatched keys together before falling back to database equality.
-        missing = list(unique.keys() - found.keys())
-        aliases = missing and await self._connection.select(
+        return [
+            self.__decode(found[key]["cache_value"])
+            if key in found and key not in expired
+            else default
+            for key in keys
+        ]
+
+    async def __readAliases(self, keys: tuple[str, ...]) -> list[dict[str, Any]]:
+        """
+        Resolve non-exact matches with the database column's own collation.
+
+        Parameters
+        ----------
+        keys : tuple of str
+            Distinct keys missing from the exact-match index.
+
+        Returns
+        -------
+        list of dict
+            Matching rows indexed by the original requested spelling.
+        """
+        # Avoid building a key relation for ordinary cache misses.
+        matches = await self._connection.select(
             SelectPlan(
                 table=self._entry_definition,
                 columns=("cache_key",),
                 wheres=[
-                    WhereClause("cache_key", where_type=WhereType.IN, value=missing),
+                    WhereClause("cache_key", where_type=WhereType.IN, value=list(keys)),
                 ],
                 limit_value=1,
             ),
         )
-        result = []
-        for key in keys:
-            if key in expired:
-                result.append(default)
-            elif key in found:
-                result.append(self.__decode(found[key]["cache_value"]))
-            else:
-                result.append(await self.get(key, default) if aliases else default)
-        return result
+        if not matches:
+            return []
+        return await self._connection.select(
+            SelectPlan(
+                table=self._entry_definition,
+                alias="entries",
+                columns=("requested.requested_key", "cache_value", "expiration"),
+                joins=[
+                    JoinExpression(
+                        JoinType.INNER,
+                        KeyValues(keys),
+                        alias="requested",
+                        conditions=[
+                            JoinCondition(
+                                "entries.cache_key",
+                                second="requested.requested_key",
+                            ),
+                        ],
+                    ),
+                ],
+            ),
+        )
 
     async def multiSet(
         self,
@@ -675,9 +739,49 @@ class DatabaseCacheBackend:
         bool
             Always True.
         """
-        for key, value in pairs:
-            await self.set(key, value, ttl=ttl)
+        if pairs:
+            await self._ensureSchema()
+        for batch in batched(pairs, _WRITE_BATCH_SIZE, strict=False):
+            rows = []
+            try:
+                for key, value in batch:
+                    rows.append(
+                        {
+                            "cache_key": key,
+                            "cache_value": self.__encode(value),
+                            "expiration": time.time() + ttl
+                            if ttl is not None
+                            else None,
+                        },
+                    )
+            finally:
+                # If encoding fails, persist only the successfully encoded
+                # prefix before propagating the error, as individual sets do.
+                if rows:
+                    await self.__storeBatch(rows, ttl)
         return True
+
+    async def __storeBatch(self, rows: list[dict[str, Any]], ttl: float | None) -> None:
+        """
+        Upsert a bounded batch or fall back to individual writes in input order.
+
+        Parameters
+        ----------
+        rows : list of dict
+            Serialized entries in caller order, including repeated keys.
+        ttl : float or None
+            Entry lifetime to apply when writing individual rows.
+
+        Returns
+        -------
+        None
+            Keep successful earlier writes if a later entry fails.
+        """
+        plan = InsertPlan(table=self._entry_definition, values=rows)
+        if await self._connection.tryBatchUpsert(plan):
+            return
+        for row in rows:
+            await self.__storeEntry(row["cache_key"], row["cache_value"], ttl)
 
     # Expose bulk operations through aiocache's method names.
     multi_get = multiGet

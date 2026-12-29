@@ -12,7 +12,7 @@ from itertools import groupby
 import re
 from typing import Any
 from sqlalchemy import create_engine, text
-from sqlalchemy.exc import NoSuchModuleError, SQLAlchemyError
+from sqlalchemy.exc import DataError, IntegrityError, NoSuchModuleError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlalchemy.dialects.postgresql.asyncpg import PGDialect_asyncpg
 from orionis.database.compiler import SQLCompiler
@@ -54,6 +54,9 @@ from orionis.orm.schema.table import TableDefinition
 # Error message used when transaction control has no active transaction.
 _NO_ACTIVE_TRANSACTION: str = "No active transaction on this connection."
 """Error message used when transaction control has no active transaction."""
+
+_UPSERT_VERSIONS = {"sqlite": (3, 24), "pgsql": (9, 5)}
+"""Minimum server versions supporting an explicit ON CONFLICT update target."""
 
 _DATA_STATEMENT = re.compile(
     r"\s*(?:SELECT|WITH|INSERT|UPDATE|DELETE|MERGE|VALUES)\b",
@@ -366,6 +369,56 @@ class Connection(IConnection):
                 result = await self._insertRows(group)
                 count += result.row_count
         return InsertResult(last_insert_id=None, row_count=count)
+
+    async def tryBatchUpsert(self, plan: InsertPlan) -> bool:
+        """
+        Insert or update a complete batch outside caller-managed transactions.
+
+        Parameters
+        ----------
+        plan : orionis.orm.query.InsertPlan
+            Uniform rows with explicit primary keys and fields to replace.
+
+        Returns
+        -------
+        bool
+            Return False when unsupported or a rejected batch was rolled back.
+
+        Raises
+        ------
+        orionis.database.QueryException
+            If execution fails without a recoverable row-level error.
+        """
+        if not plan.values:
+            return True
+        minimum = _UPSERT_VERSIONS.get(resolve_driver(self._config))
+        if minimum is None or self.inTransaction():
+            return False
+        completed = False
+        try:
+            async with self._plannedStatement(
+                plan,
+                lambda compiler: compiler.compileBatchUpsert(plan),
+            ) as (connection, statement):
+                if not isinstance(connection, AsyncConnection):
+                    return False
+                version = connection.dialect.server_version_info
+                if not version or version < minimum:
+                    return False
+                await self._run(connection, statement)
+                completed = True
+        except (QueryException, UnicodeEncodeError) as error:
+            # Never replay an uncertain commit. Retry only rejected rows after
+            # rollback. PostgreSQL reports SQLSTATE 21000 for repeated keys.
+            if completed:
+                raise
+            failure = error.__context__
+            code = getattr(getattr(failure, "orig", None), "sqlstate", None)
+            rejected = isinstance(failure, (IntegrityError, DataError))
+            if rejected or code == "21000" or isinstance(error, UnicodeEncodeError):
+                return False
+            raise
+        return True
 
     async def _insertRows(self, plan: InsertPlan) -> InsertResult:
         """Execute one insert statement and collect the actual database row count.

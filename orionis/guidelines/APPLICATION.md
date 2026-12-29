@@ -6,6 +6,7 @@ Start at the application's root. Follow its instructions, dependency lock and
 existing tests. With a prepared uv environment, choose one language per lookup.
 
 ```sh
+uv run --no-sync python -I -B -m orionis.guidelines --operation Application.withRouting
 uv run --no-sync python -I -B -m orionis.guidelines --find withRouting --module foundation --lang en
 uv run --no-sync python -I -B -m orionis.guidelines --find withRouting --module foundation --lang es
 ```

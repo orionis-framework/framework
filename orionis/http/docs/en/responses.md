@@ -19,6 +19,16 @@ assert result.getHeader("x-request-id") == ["docs-example"]
 
 Use `html()` or `text()` for text or bytes. Escape untrusted data before inserting it into raw HTML, or pass it as a template variable with escaping enabled. `json()` serializes values and supports options such as `indent`, `ensure_ascii`, `separators` and `default`. `make()` creates a generic response with an optional media type. `noContent()` defaults to 204.
 
+ASGI and RSGI use the final status at delivery, including changes made with
+`withStatusCode()`. For 1xx, 204, 205 and 304 they send no body, ignore ranges
+and close streams without reading them. Background work runs once after
+successful delivery and cleanup.
+
+An ordinary `HEAD` response can report the known length of its `GET` content.
+For 1xx and 204 the adapters omit `Content-Length`. For 205 they send zero.
+For 304 they preserve a single valid length when supplied. Only set it to the
+length of the corresponding 200 representation.
+
 ## Returning a validated schema
 
 Returning a `Schema` directly produces JSON with status 200. To change the status, supply headers or schedule a `BackgroundTask`, call `response.schema()` inside the HTTP handler. Keep the concrete return annotation.

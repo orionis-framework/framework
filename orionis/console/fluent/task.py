@@ -21,6 +21,23 @@ if TYPE_CHECKING:
     from orionis.console.entities.task_event import TaskEvent as TaskEventEntity
 
 
+def _is_integer(value: object) -> bool:
+    """
+    Distinguish integer schedule fields from boolean flags.
+
+    Parameters
+    ----------
+    value : object
+        Interval or clock field to validate.
+
+    Returns
+    -------
+    bool
+        Whether the field is an integer other than a boolean.
+    """
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
 class Task(ITask):
     """
     Configure a command's schedule, execution limits, and listeners.
@@ -806,7 +823,7 @@ class Task(ITask):
             If ``seconds`` is not a positive integer or if random delay is set.
         """
         # Validate that the seconds parameter is a positive integer.
-        if not isinstance(seconds, int) or seconds <= 0:
+        if not _is_integer(seconds) or seconds <= 0:
             error_msg = self._ERROR_MSG_INVALID_INTERVAL
             raise ValueError(error_msg)
 
@@ -1064,7 +1081,7 @@ class Task(ITask):
             Always returns True after configuring the interval trigger.
         """
         # Validate that the minutes parameter is a positive integer.
-        if not isinstance(minutes, int) or minutes <= 0:
+        if not _is_integer(minutes) or minutes <= 0:
             error_msg = self._ERROR_MSG_INVALID_INTERVAL
             raise ValueError(error_msg)
 
@@ -1111,7 +1128,7 @@ class Task(ITask):
         The event will be triggered at the specified second of every minute.
         """
         # Validate that 'seconds' is an integer between 0 and 59.
-        if not isinstance(seconds, int) or not (0 <= seconds <= 59):
+        if not _is_integer(seconds) or not (0 <= seconds <= 59):
             error_msg = "Seconds must be an integer between 0 and 59."
             raise ValueError(error_msg)
 
@@ -1163,12 +1180,12 @@ class Task(ITask):
             If minutes is not a positive integer or seconds is not in [0, 59].
         """
         # Validate that 'minutes' is a positive integer.
-        if not isinstance(minutes, int) or minutes <= 0:
+        if not _is_integer(minutes) or minutes <= 0:
             error_msg = "Minutes must be a positive integer."
             raise ValueError(error_msg)
 
         # Validate that 'seconds' is an integer between 0 and 59.
-        if not isinstance(seconds, int) or not (0 <= seconds <= 59):
+        if not _is_integer(seconds) or not (0 <= seconds <= 59):
             error_msg = "Seconds must be an integer between 0 and 59."
             raise ValueError(error_msg)
 
@@ -1755,7 +1772,7 @@ class Task(ITask):
             If ``minute`` or ``second`` are not integers in valid ranges.
         """
         # Validate that minute and second are integers.
-        if not isinstance(minute, int) or not isinstance(second, int):
+        if not _is_integer(minute) or not _is_integer(second):
             error_msg = "Minute and second must be integers."
             raise TypeError(error_msg)
 
@@ -1880,7 +1897,7 @@ class Task(ITask):
             True if the scheduling was configured successfully.
         """
         # Validate that the `hours` parameter is a positive integer.
-        if not isinstance(hours, int) or hours <= 0:
+        if not _is_integer(hours) or hours <= 0:
             # Assign error message before raising exception.
             error_msg = self._ERROR_MSG_INVALID_INTERVAL
             raise ValueError(error_msg)
@@ -1936,13 +1953,13 @@ class Task(ITask):
             If any parameter is out of valid range or not an integer.
         """
         # Validate that the `hours` parameter is a positive integer.
-        if not isinstance(hours, int) or hours <= 0:
+        if not _is_integer(hours) or hours <= 0:
             # Assign error message before raising exception.
             error_msg = self._ERROR_MSG_INVALID_INTERVAL
             raise ValueError(error_msg)
 
         # Validate that minute and second are integers.
-        if not isinstance(minute, int) or not isinstance(second, int):
+        if not _is_integer(minute) or not _is_integer(second):
             # Assign error message before raising exception.
             error_msg = "Minute and second must be integers."
             raise TypeError(error_msg)
@@ -2540,11 +2557,7 @@ class Task(ITask):
             True if the scheduling was successfully configured.
         """
         # Validate that hour, minute, and second are integers.
-        if (
-            not isinstance(hour, int)
-            or not isinstance(minute, int)
-            or not isinstance(second, int)
-        ):
+        if not _is_integer(hour) or not _is_integer(minute) or not _is_integer(second):
             error_msg = "Hour, minute, and second must be integers."
             raise TypeError(error_msg)
 
@@ -2603,7 +2616,7 @@ class Task(ITask):
             True if scheduling was configured successfully.
         """
         # Validate that the days parameter is a positive integer.
-        if not isinstance(days, int) or days <= 0:
+        if not _is_integer(days) or days <= 0:
             error_msg = self._ERROR_MSG_INVALID_INTERVAL
             raise ValueError(error_msg)
 
@@ -2655,16 +2668,12 @@ class Task(ITask):
             True if scheduling was configured successfully.
         """
         # Validate that the days parameter is a positive integer.
-        if not isinstance(days, int) or days <= 0:
+        if not _is_integer(days) or days <= 0:
             error_msg = "Days must be a positive integer."
             raise ValueError(error_msg)
 
         # Validate that hour, minute, and second are integers.
-        if (
-            not isinstance(hour, int)
-            or not isinstance(minute, int)
-            or not isinstance(second, int)
-        ):
+        if not _is_integer(hour) or not _is_integer(minute) or not _is_integer(second):
             error_msg = "Hour, minute, and second must be integers."
             raise TypeError(error_msg)
 
@@ -2973,6 +2982,58 @@ class Task(ITask):
         # Delegate scheduling to everyDaysAt with interval of 7 days and specified time.
         return self.everyDaysAt(7, hour, minute, second)
 
+    def __weekdayAt(
+        self,
+        day: str,
+        hour: int,
+        minute: int,
+        second: int,
+    ) -> bool:
+        """
+        Schedule a validated weekly time in the task's timezone.
+
+        Parameters
+        ----------
+        day : str
+            English weekday name selected by the public scheduling method.
+        hour : int
+            Hour from 0 to 23.
+        minute : int
+            Minute from 0 to 59.
+        second : int
+            Second from 0 to 59.
+
+        Returns
+        -------
+        bool
+            True after registering the trigger and its description.
+
+        Raises
+        ------
+        ValueError
+            If any clock field has an invalid type or range.
+        """
+        if not _is_integer(hour) or not 0 <= hour < 24:
+            raise ValueError(self._ERROR_MSG_INVALID_HOUR)
+        if not _is_integer(minute) or not 0 <= minute < 60:
+            raise ValueError(self._ERROR_MSG_INVALID_MINUTE)
+        if not _is_integer(second) or not 0 <= second < 60:
+            raise ValueError(self._ERROR_MSG_INVALID_SECOND)
+        self.__setTrigger(
+            CronTrigger(
+                day_of_week=day[:3].lower(),
+                hour=hour,
+                minute=minute,
+                second=second,
+                start_date=self.__start_date,
+                end_date=self.__end_date,
+                jitter=self.__random_delay,
+                timezone=self.__default_tz,
+            ),
+        )
+        self.__details = f"Every {day} at {hour:02d}:{minute:02d}:{second:02d}"
+        return True
+
     def everyMondayAt(
         self,
         hour: int,
@@ -3005,40 +3066,7 @@ class Task(ITask):
             If ``hour``, ``minute``, or ``second`` are not integers within their valid
             ranges.
         """
-        # Validate that the hour is within the valid range [0, 23].
-        if not (0 <= hour < 24):
-            error_msg = self._ERROR_MSG_INVALID_HOUR
-            raise ValueError(error_msg)
-
-        # Validate that the minute is within the valid range [0, 59].
-        if not (0 <= minute < 60):
-            error_msg = self._ERROR_MSG_INVALID_MINUTE
-            raise ValueError(error_msg)
-
-        # Validate that the second is within the valid range [0, 59].
-        if not (0 <= second < 60):
-            error_msg = self._ERROR_MSG_INVALID_SECOND
-            raise ValueError(error_msg)
-
-        # Configure the trigger to execute the event every Monday at the specified time.
-        self.__setTrigger(
-            CronTrigger(
-                day_of_week="mon",
-                hour=hour,
-                minute=minute,
-                second=second,
-                start_date=self.__start_date,
-                end_date=self.__end_date,
-                jitter=self.__random_delay,
-                timezone=self.__default_tz,
-            ),
-        )
-
-        # Store a human-readable description of the schedule.
-        self.__details = f"Every Monday at {hour:02d}:{minute:02d}:{second:02d}"
-
-        # Indicate that the scheduling was successfully configured.
-        return True
+        return self.__weekdayAt("Monday", hour, minute, second)
 
     def everyTuesdayAt(
         self,
@@ -3066,41 +3094,7 @@ class Task(ITask):
         bool
             True if the scheduling was successfully configured.
         """
-        # Validate that the hour is within the valid range [0, 23].
-        if not (0 <= hour < 24):
-            error_msg = self._ERROR_MSG_INVALID_HOUR
-            raise ValueError(error_msg)
-
-        # Validate that the minute is within the valid range [0, 59].
-        if not (0 <= minute < 60):
-            error_msg = self._ERROR_MSG_INVALID_MINUTE
-            raise ValueError(error_msg)
-
-        # Validate that the second is within the valid range [0, 59].
-        if not (0 <= second < 60):
-            error_msg = self._ERROR_MSG_INVALID_SECOND
-            raise ValueError(error_msg)
-
-        # Configure the trigger to execute the event every
-        # Tuesday at the specified time.
-        self.__setTrigger(
-            CronTrigger(
-                day_of_week="tue",
-                hour=hour,
-                minute=minute,
-                second=second,
-                start_date=self.__start_date,
-                end_date=self.__end_date,
-                jitter=self.__random_delay,
-                timezone=self.__default_tz,
-            ),
-        )
-
-        # Store a human-readable description of the schedule.
-        self.__details = f"Every Tuesday at {hour:02d}:{minute:02d}:{second:02d}"
-
-        # Indicate that the scheduling was successfully configured.
-        return True
+        return self.__weekdayAt("Tuesday", hour, minute, second)
 
     def everyWednesdayAt(
         self,
@@ -3128,41 +3122,7 @@ class Task(ITask):
         bool
             True if the scheduling was successfully configured.
         """
-        # Validate that the hour is within the valid range [0, 23].
-        if not (0 <= hour < 24):
-            error_msg = self._ERROR_MSG_INVALID_HOUR
-            raise ValueError(error_msg)
-
-        # Validate that the minute is within the valid range [0, 59].
-        if not (0 <= minute < 60):
-            error_msg = self._ERROR_MSG_INVALID_MINUTE
-            raise ValueError(error_msg)
-
-        # Validate that the second is within the valid range [0, 59].
-        if not (0 <= second < 60):
-            error_msg = self._ERROR_MSG_INVALID_SECOND
-            raise ValueError(error_msg)
-
-        # Configure the trigger to execute the event every
-        # Wednesday at the specified time.
-        self.__setTrigger(
-            CronTrigger(
-                day_of_week="wed",
-                hour=hour,
-                minute=minute,
-                second=second,
-                start_date=self.__start_date,
-                end_date=self.__end_date,
-                jitter=self.__random_delay,
-                timezone=self.__default_tz,
-            ),
-        )
-
-        # Store a human-readable description of the schedule.
-        self.__details = f"Every Wednesday at {hour:02d}:{minute:02d}:{second:02d}"
-
-        # Indicate that the scheduling was successfully configured.
-        return True
+        return self.__weekdayAt("Wednesday", hour, minute, second)
 
     def everyThursdayAt(
         self,
@@ -3190,41 +3150,7 @@ class Task(ITask):
         bool
             True if the scheduling was successfully configured.
         """
-        # Validate that the hour is within the valid range [0, 23].
-        if not (0 <= hour < 24):
-            error_msg = self._ERROR_MSG_INVALID_HOUR
-            raise ValueError(error_msg)
-
-        # Validate that the minute is within the valid range [0, 59].
-        if not (0 <= minute < 60):
-            error_msg = self._ERROR_MSG_INVALID_MINUTE
-            raise ValueError(error_msg)
-
-        # Validate that the second is within the valid range [0, 59].
-        if not (0 <= second < 60):
-            error_msg = self._ERROR_MSG_INVALID_SECOND
-            raise ValueError(error_msg)
-
-        # Configure the trigger to execute the event every
-        # Thursday at the specified time.
-        self.__setTrigger(
-            CronTrigger(
-                day_of_week="thu",
-                hour=hour,
-                minute=minute,
-                second=second,
-                start_date=self.__start_date,
-                end_date=self.__end_date,
-                jitter=self.__random_delay,
-                timezone=self.__default_tz,
-            ),
-        )
-
-        # Store a human-readable description of the schedule.
-        self.__details = f"Every Thursday at {hour:02d}:{minute:02d}:{second:02d}"
-
-        # Indicate that the scheduling was successfully configured.
-        return True
+        return self.__weekdayAt("Thursday", hour, minute, second)
 
     def everyFridayAt(
         self,
@@ -3252,40 +3178,7 @@ class Task(ITask):
         bool
             True if the scheduling was successfully configured.
         """
-        # Validate that the hour is within the valid range [0, 23].
-        if not (0 <= hour < 24):
-            error_msg = self._ERROR_MSG_INVALID_HOUR
-            raise ValueError(error_msg)
-
-        # Validate that the minute is within the valid range [0, 59].
-        if not (0 <= minute < 60):
-            error_msg = self._ERROR_MSG_INVALID_MINUTE
-            raise ValueError(error_msg)
-
-        # Validate that the second is within the valid range [0, 59].
-        if not (0 <= second < 60):
-            error_msg = self._ERROR_MSG_INVALID_SECOND
-            raise ValueError(error_msg)
-
-        # Configure the trigger to execute the event every Friday at the specified time.
-        self.__setTrigger(
-            CronTrigger(
-                day_of_week="fri",
-                hour=hour,
-                minute=minute,
-                second=second,
-                start_date=self.__start_date,
-                end_date=self.__end_date,
-                jitter=self.__random_delay,
-                timezone=self.__default_tz,
-            ),
-        )
-
-        # Store a human-readable description of the schedule.
-        self.__details = f"Every Friday at {hour:02d}:{minute:02d}:{second:02d}"
-
-        # Indicate that the scheduling was successfully configured.
-        return True
+        return self.__weekdayAt("Friday", hour, minute, second)
 
     def everySaturdayAt(
         self,
@@ -3313,41 +3206,7 @@ class Task(ITask):
         bool
             True if the scheduling was successfully configured.
         """
-        # Validate that the hour is within the valid range [0, 23].
-        if not (0 <= hour < 24):
-            error_msg = self._ERROR_MSG_INVALID_HOUR
-            raise ValueError(error_msg)
-
-        # Validate that the minute is within the valid range [0, 59].
-        if not (0 <= minute < 60):
-            error_msg = self._ERROR_MSG_INVALID_MINUTE
-            raise ValueError(error_msg)
-
-        # Validate that the second is within the valid range [0, 59].
-        if not (0 <= second < 60):
-            error_msg = self._ERROR_MSG_INVALID_SECOND
-            raise ValueError(error_msg)
-
-        # Configure the trigger to execute the event every Saturday
-        # at the specified time.
-        self.__setTrigger(
-            CronTrigger(
-                day_of_week="sat",
-                hour=hour,
-                minute=minute,
-                second=second,
-                start_date=self.__start_date,
-                end_date=self.__end_date,
-                jitter=self.__random_delay,
-                timezone=self.__default_tz,
-            ),
-        )
-
-        # Store a human-readable description of the schedule.
-        self.__details = f"Every Saturday at {hour:02d}:{minute:02d}:{second:02d}"
-
-        # Indicate that the scheduling was successfully configured.
-        return True
+        return self.__weekdayAt("Saturday", hour, minute, second)
 
     def everySundayAt(
         self,
@@ -3375,40 +3234,7 @@ class Task(ITask):
         bool
             True if the scheduling was successfully configured.
         """
-        # Validate that the hour is within the valid range [0, 23].
-        if not (0 <= hour < 24):
-            error_msg = self._ERROR_MSG_INVALID_HOUR
-            raise ValueError(error_msg)
-
-        # Validate that the minute is within the valid range [0, 59].
-        if not (0 <= minute < 60):
-            error_msg = self._ERROR_MSG_INVALID_MINUTE
-            raise ValueError(error_msg)
-
-        # Validate that the second is within the valid range [0, 59].
-        if not (0 <= second < 60):
-            error_msg = self._ERROR_MSG_INVALID_SECOND
-            raise ValueError(error_msg)
-
-        # Configure the trigger to execute the event every Sunday at the specified time.
-        self.__setTrigger(
-            CronTrigger(
-                day_of_week="sun",
-                hour=hour,
-                minute=minute,
-                second=second,
-                start_date=self.__start_date,
-                end_date=self.__end_date,
-                jitter=self.__random_delay,
-                timezone=self.__default_tz,
-            ),
-        )
-
-        # Store a human-readable description of the schedule.
-        self.__details = f"Every Sunday at {hour:02d}:{minute:02d}:{second:02d}"
-
-        # Indicate that the scheduling was successfully configured.
-        return True
+        return self.__weekdayAt("Sunday", hour, minute, second)
 
     def weekly(
         self,
@@ -3473,7 +3299,7 @@ class Task(ITask):
             If ``weeks`` is not a positive integer.
         """
         # Validate that the `weeks` parameter is a positive integer.
-        if not isinstance(weeks, int) or weeks <= 0:
+        if not _is_integer(weeks) or weeks <= 0:
             error_msg = self._ERROR_MSG_INVALID_INTERVAL
             raise ValueError(error_msg)
 
@@ -3540,7 +3366,7 @@ class Task(ITask):
             "minutes": minutes,
             "seconds": seconds,
         }.items():
-            if not isinstance(param_value, int) or param_value < 0:
+            if not _is_integer(param_value) or param_value < 0:
                 error_msg = f"{param_name.capitalize()} must be a non-negative integer."
                 raise ValueError(error_msg)
 

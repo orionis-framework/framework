@@ -107,7 +107,7 @@ class RawQueryBuilder(QueryBuilderBase, IRawQueryBuilder):
         Returns
         -------
         dict or None
-            First matching row, or ``None`` without matches.
+            First matching row, or ``None`` for no matches or a zero limit.
 
         Raises
         ------
@@ -118,6 +118,8 @@ class RawQueryBuilder(QueryBuilderBase, IRawQueryBuilder):
         """
         self._assertTarget()
         self._beforeExecute()
+        if self._plan.limit_value == 0:
+            return None
         probe = self._plan.clone()
         probe.limit_value = 1
         rows = await self._connection().select(probe)

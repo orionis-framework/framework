@@ -19,7 +19,7 @@ Después de `create()` o de restaurar una instantánea compilada válida, `app.p
 
 ## Activar y comprobar el arranque compilado
 
-`app.compile(path=None, invalidation_paths=None)` es síncrono y devuelve `None`. Ejecútalo antes de los métodos de configuración del arranque y de `create()`. Prepara el directorio y restaura una instantánea válida si existe. El directorio predeterminado es `<basePath>/storage/framework/cache`. El bootstrap de este checkout elige explícitamente `storage/framework/bootstrap` y registra sus propias fuentes. [Bootstrap del checkout](../../../../bootstrap/app.py)
+`app.compile(path=None, invalidation_paths=None)` es síncrono y devuelve `None`. Ejecútalo antes de los métodos de configuración del arranque y de `create()`. Prepara el directorio y restaura una instantánea válida si existe. El directorio predeterminado es `<basePath>/storage/framework/cache`. Una aplicación puede elegir `storage/framework/bootstrap` y registrar sus propias fuentes en `bootstrap/app.py`.
 
 - `app.compiled` indica que la compilación está habilitada, incluso cuando falta la caché. `app.compiledPath` identifica el directorio. Las dos propiedades `compiledInvalidationPaths...` devuelven listas de las fuentes registradas explícitamente.
 - Cuando falta una instantánea válida, `create()` ensambla los datos de arranque y guarda el artefacto `config`. Si hay una instantánea válida, `compile()` confirma la configuración restaurada y los métodos de configuración del arranque conservan esos valores. Los callbacks de ciclo de vida declarados con `app.on(...)` se registran de nuevo en cada proceso.

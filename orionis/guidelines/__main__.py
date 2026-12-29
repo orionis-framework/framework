@@ -11,6 +11,7 @@ import re
 import sys
 from importlib.resources import files
 from typing import TYPE_CHECKING
+from orionis.guidelines.operations import operation
 from orionis.guidelines.search import find, safe_resource
 from orionis.metadata import VERSION
 
@@ -116,6 +117,35 @@ def _excerpt(content: str, span: str, parser: argparse.ArgumentParser) -> str:
     )
 
 
+def _validate_operation(
+    args: argparse.Namespace,
+    parser: argparse.ArgumentParser,
+) -> None:
+    """
+    Restrict operation lookup to exact public names and a language.
+
+    Parameters
+    ----------
+    args : ``argparse.Namespace``
+        Parsed options with operation mode selected.
+    parser : ``argparse.ArgumentParser``
+        Command parser for usage errors.
+
+    Returns
+    -------
+    None
+        Reject unsupported arguments before reading the package.
+    """
+    if any(value is not None for value in (args.document, args.lines, args.module)):
+        parser.error("Use --operation separately from DOCUMENT, --lines or --module.")
+    if len(args.operation) > _MAX_TERM or not re.fullmatch(
+        r"[A-Za-z]\w*(?:\.[A-Za-z]\w*)+",
+        args.operation,
+        flags=re.ASCII,
+    ):
+        parser.error("Use a public operation such as Queue.dispatch.")
+
+
 def _validate_options(
     args: argparse.Namespace,
     parser: argparse.ArgumentParser,
@@ -135,6 +165,9 @@ def _validate_options(
     None
         Reject conflicting options and normalize the literal search term.
     """
+    if args.operation is not None:
+        _validate_operation(args, parser)
+        return
     if args.find is None:
         if args.module is not None or args.lang is not None:
             parser.error("--module and --lang require --find.")
@@ -169,7 +202,13 @@ def main() -> None:
         metavar="DOCUMENT",
         help="guide filename or MODULE/docs/PATH (default: INDEX.md)",
     )
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--operation",
+        metavar="CLASS.METHOD",
+        help="show exact public declarations, overloads and available usage notes",
+    )
+    mode.add_argument(
         "--find",
         metavar="TERM",
         help="find text in up to five manual sections",
@@ -191,11 +230,14 @@ def main() -> None:
     )
     args = parser.parse_args()
     _validate_options(args, parser)
-    search = args.find is not None
+    search = args.find is not None or args.operation is not None
     name = args.document or ("manuals" if search else "INDEX.md")
     root = files("orionis" if search or "/" in name else "orionis.guidelines")
     try:
-        if search:
+        if args.operation is not None:
+            resource = root
+            content = operation(root, args.operation, args.lang or "en") + "\n"
+        elif search:
             resource = root
             content = find(root, args.find, args.module, args.lang or "en") + "\n"
         else:

@@ -2,6 +2,7 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 """Exercise body limits."""
 
+import asyncio
 from dataclasses import fields
 from inspect import signature
 from typing import TYPE_CHECKING
@@ -25,12 +26,12 @@ class _BodyReceive:
 
     __slots__ = ("calls", "chunks")
 
-    def __init__(self, chunks: list[bytes]) -> None:
+    def __init__(self, chunks: list[bytes | bytearray | memoryview]) -> None:
         """Store chunks for deferred delivery.
 
         Parameters
         ----------
-        chunks : list[bytes]
+        chunks : list of bytes, bytearray or memoryview
             Body chunks to deliver in order.
 
         Returns
@@ -63,12 +64,12 @@ class _RsgiBody:
 
     __slots__ = ("chunks",)
 
-    def __init__(self, chunks: list[bytes]) -> None:
+    def __init__(self, chunks: list[bytes | bytearray | memoryview]) -> None:
         """Store chunks without materializing the combined request.
 
         Parameters
         ----------
-        chunks : list[bytes]
+        chunks : list of bytes, bytearray or memoryview
             Transport body chunks.
 
         Returns
@@ -78,12 +79,12 @@ class _RsgiBody:
         """
         self.chunks = chunks
 
-    async def __aiter__(self) -> AsyncIterator[bytes]:
+    async def __aiter__(self) -> AsyncIterator[bytes | bytearray | memoryview]:
         """Yield chunks exactly once per transport iteration.
 
         Yields
         ------
-        bytes
+        bytes or bytearray or memoryview
             The next body chunk.
         """
         for chunk in self.chunks:
@@ -194,6 +195,151 @@ class TestBodyLimits(TestCase):
         self.assertIs(await stream.read(), body)
         self.assertEqual([chunk async for chunk in stream.stream()], [b"1234"])
         self.assertEqual(receive.calls, calls)
+
+    async def testSingleImmutableChunkIsReusedAfterTransportCompletion(self) -> None:
+        """
+        Keep a contiguous immutable payload without making a second body copy.
+
+        Returns
+        -------
+        None
+            Confirm the final empty frame is consumed and replay needs no allocation.
+        """
+        payload = b"x" * (2 * 1024 * 1024)
+        receive = _BodyReceive([b"", payload, b""])
+        for interface, source in (
+            (Interface.ASGI, receive),
+            (Interface.RSGI, _RsgiBody([b"", payload, b""])),
+        ):
+            stream = BodyStream(interface, source)
+            with self.subTest(interface=interface):
+                self.assertTrue(await stream.read() is payload)
+                self.assertTrue(await stream.read() is payload)
+                replay = [chunk async for chunk in stream.stream()]
+                self.assertEqual(len(replay), 1)
+                self.assertTrue(replay[0] is payload)
+        self.assertEqual(receive.calls, 4)
+
+    async def testMutableEmptyAndFragmentedBodiesStayImmutable(self) -> None:
+        """
+        Snapshot mutable input before returning and replay only immutable bytes.
+
+        Returns
+        -------
+        None
+            Preserve every byte for both protocols and a zero-length buffer.
+        """
+        for interface, receiver in (
+            (Interface.ASGI, _BodyReceive),
+            (Interface.RSGI, _RsgiBody),
+        ):
+            for fragments in (0, 1, 3, 4):
+                data = bytearray(b"ab")
+                views = [memoryview(data), data, b"cd", memoryview(data)[::-1]]
+                chunks = views[:fragments]
+                expected = b"".join(bytes(chunk) for chunk in chunks)
+                stream = BodyStream(
+                    interface,
+                    receiver(chunks),
+                    max_buffer_size=len(expected),
+                )
+                with self.subTest(interface=interface, fragments=fragments):
+                    result = await stream.read()
+                    data[:] = b"zz"
+                    self.assertIsInstance(result, bytes)
+                    self.assertEqual(result, expected)
+                    self.assertIs(await stream.read(), result)
+
+    async def testBothLimitsRejectSingleAndFragmentedBodies(self) -> None:
+        """
+        Reject oversized chunks even when the first fragment requires no copy.
+
+        Returns
+        -------
+        None
+            Leave no replayable prefix on either transport or limit failure.
+        """
+        for interface, receiver in (
+            (Interface.ASGI, _BodyReceive),
+            (Interface.RSGI, _RsgiBody),
+        ):
+            for chunks in (
+                [b"1234"],
+                [b"1", b"234"],
+                [memoryview(b"1234").cast("I")],
+                [b"12", memoryview(b"34").cast("H")],
+            ):
+                for maximum, buffered in ((3, 4), (4, 3)):
+                    stream = BodyStream(
+                        interface,
+                        receiver(chunks),
+                        maximum,
+                        max_buffer_size=buffered,
+                    )
+                    with self.subTest(interface=interface, maximum=maximum):
+                        with self.assertRaises(PayloadTooLargeException):
+                            await stream.read()
+                        self.assertFalse(stream.isBuffered)
+                        self.assertTrue(stream.isConsumed)
+                        with self.assertRaises(RuntimeError):
+                            await stream.read()
+
+    async def testCancellationAfterFirstChunkNeverPublishesPartialData(self) -> None:
+        """
+        Propagate cancellation while waiting for the transport to finish.
+
+        Returns
+        -------
+        None
+            Leave no cached body when a producer stops after handing over bytes.
+        """
+        frames = iter([b"partial"])
+
+        async def receive() -> dict:
+            """
+            Cancel the ASGI request before its final frame.
+
+            Returns
+            -------
+            dict
+                First frame before cancellation.
+
+            Raises
+            ------
+            asyncio.CancelledError
+                When the caller requests another frame.
+            """
+            if chunk := next(frames, None):
+                return {"body": chunk, "more_body": True}
+            raise asyncio.CancelledError
+
+        async def chunks() -> AsyncIterator[bytes]:
+            """
+            Cancel the RSGI request after yielding a prefix.
+
+            Yields
+            ------
+            bytes
+                Partial request data.
+
+            Raises
+            ------
+            asyncio.CancelledError
+                Before normal iterator exhaustion.
+            """
+            yield b"partial"
+            raise asyncio.CancelledError
+
+        for interface, transport in (
+            (Interface.ASGI, receive),
+            (Interface.RSGI, chunks()),
+        ):
+            stream = BodyStream(interface, transport)
+            with self.subTest(interface=interface):
+                with self.assertRaises(asyncio.CancelledError):
+                    await stream.read()
+                self.assertFalse(stream.isBuffered)
+                self.assertTrue(stream.isConsumed)
 
     async def testDisconnectCannotPublishAPartiallyBufferedBody(self) -> None:
         """Reject a disconnect instead of treating it as the final request frame.

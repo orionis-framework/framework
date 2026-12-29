@@ -79,6 +79,31 @@ class TestDatabaseFailedJobRepository(TestCase):
             RuntimeError("delivery failed"),
         )
 
+    async def testFailureIdentifierKeywords(self) -> None:
+        """
+        Accept the contract keyword and the original SQL repository spelling.
+
+        Returns
+        -------
+        None
+            Check lookups, missing records and repeated deletion.
+        """
+        failure = await self._recordFailure()
+        repo = self._repository
+        self.assertEqual(await repo.find(failed_id=failure.id), failure)
+        self.assertEqual(await repo.find(failure_id=failure.id), failure)
+        self.assertIsNone(await repo.find(failed_id="missing"))
+        for operation in (repo.find, repo.forget):
+            with self.assertRaises(TypeError):
+                await operation()
+            with self.assertRaises(TypeError):
+                await operation(failed_id=failure.id, failure_id=failure.id)
+            with self.assertRaises(TypeError):
+                await operation(failure.id, failure_id="other")
+        self.assertTrue(await repo.forget(failed_id=failure.id))
+        self.assertFalse(await repo.forget(failure_id=failure.id))
+        self.assertFalse(await repo.forget(failed_id=failure.id))
+
     async def testRecordFindAndList(self) -> None:
         """Preserve complete diagnostics and retryable envelope bytes.
 

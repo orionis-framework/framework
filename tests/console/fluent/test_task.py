@@ -1983,6 +1983,55 @@ class TestTask(TestCase):
     # Day-of-week scheduling                                                   #
     # -------------------------------------------------------------------------#
 
+    def testWeeklyClockValidation(self) -> None:
+        """
+        Apply the same clock limits to each weekday before trigger creation.
+
+        Returns
+        -------
+        None
+            Check both boundary times and reject noninteger clock fields.
+        """
+        days = (
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+        )
+        for day in days:
+            for clock in ((0, 0, 0), (23, 59, 59)):
+                with self.subTest(day=day, clock=clock):
+                    self.assertTrue(getattr(_make_task(), f"every{day}At")(*clock))
+            for index, upper in enumerate((24, 60, 60)):
+                for value in (-1, upper, True, False, "9", None, 1.5):
+                    fields = [0, 0, 0]
+                    fields[index] = value
+                    with (
+                        self.subTest(day=day, fields=fields),
+                        self.assertRaises(ValueError),
+                    ):
+                        getattr(_make_task(), f"every{day}At")(*fields)
+
+    def testIntervalRejectsBooleans(self) -> None:
+        """
+        Reject booleans even when another interval field is positive.
+
+        Returns
+        -------
+        None
+            Validate the general interval and its unit-specific shortcuts.
+        """
+        for unit in ("seconds", "minutes", "hours", "days", "weeks"):
+            for flag in (True, False):
+                with self.subTest(unit=unit, flag=flag):
+                    with self.assertRaises(ValueError):
+                        getattr(_make_task(), f"every{unit.capitalize()}")(flag)
+                    with self.assertRaises(ValueError):
+                        _make_task().every(**{"weeks": 1, "days": 1, unit: flag})
+
     def testEveryMondayAtValidReturnsTrue(self):
         """Test that everyMondayAt() with a valid hour returns True.
 

@@ -5,19 +5,22 @@
 
 from __future__ import annotations
 import asyncio
+from itertools import product
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event, get_ident
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, TypedDict
+from orionis.http import response as factory
 from orionis.http.adapters.request.asgi import ASGITransportAdapter
 from orionis.http.adapters.request.rsgi import RSGITransportAdapter
 from orionis.http.adapters.response.asgi import ASGIResponseAdapter
 from orionis.http.adapters.response.ranges import parse_range
 from orionis.http.adapters.response.rsgi import RSGIResponseAdapter
+from orionis.http.enums.status import HTTPStatus
 from orionis.http.responses import FileResponse, Response, StreamingResponse
 from orionis.test import TestCase
-from tests.http.test_support import replace_attribute
+from tests.http.test_support import make_adapter, replace_attribute
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable, Iterator
@@ -102,8 +105,212 @@ def _request(range_header: str | None = None) -> ASGITransportAdapter:
     )
 
 
+async def _deliver(
+    name: str,
+    method: str,
+    result: Response,
+    range_header: bytes | None = None,
+) -> tuple[int, list[tuple[str, str]], bytes]:
+    """
+    Capture a buffered or empty response through either transport.
+
+    Parameters
+    ----------
+    name : str
+        Transport to exercise.
+    method : str
+        Request method.
+    result : Response
+        Response passed to the adapter.
+    range_header : bytes or None, optional
+        Optional range that must not override a bodyless status.
+
+    Returns
+    -------
+    tuple
+        Wire status, decoded headers and body.
+    """
+    request = make_adapter([(b"range", range_header)] if range_header else [], method)
+    if name == "asgi":
+        events: list[_AsgiEvent] = []
+
+        async def send(event: _AsgiEvent) -> None:
+            """
+            Record one ASGI message.
+
+            Parameters
+            ----------
+            event : _AsgiEvent
+                Event sent by the adapter.
+
+            Returns
+            -------
+            None
+                Keep the original event for inspection.
+            """
+            events.append(event)
+
+        await ASGIResponseAdapter().send(request, result, None, send)
+        start, end = events
+        headers = [(k.decode(), v.decode("latin-1")) for k, v in start["headers"]]
+        return start["status"], headers, end["body"]
+
+    deliveries = []
+
+    def record(status: int, headers: list[tuple[str, str]], body: bytes = b"") -> None:
+        """
+        Capture an RSGI response without providing a file or stream path.
+
+        Parameters
+        ----------
+        status : int
+            Selected response status.
+        headers : list
+            Serialized headers.
+        body : bytes, optional
+            Content passed to the protocol.
+
+        Returns
+        -------
+        None
+            Record one delivery.
+        """
+        deliveries.append((status, headers, body))
+
+    protocol = SimpleNamespace(response_empty=record, response_bytes=record)
+    await RSGIResponseAdapter().send(request, result, protocol)
+    (delivered,) = deliveries
+    return delivered
+
+
 class TestResponseTransport(TestCase):
     """Test response transport."""
+
+    async def testFinalStatusControlsContentAndFraming(self) -> None:
+        """
+        Check final status precedence over method and buffered content.
+
+        Returns
+        -------
+        None
+            Compare both transports, status mutations and ordinary controls.
+        """
+        cases = product(
+            ("asgi", "rsgi"),
+            ("GET", "HEAD"),
+            (103, 200, 204, 205, 206, 304),
+        )
+        for name, method, status in cases:
+            for result in (
+                Response(b"x").withStatusCode(status),
+                factory.json({"ok": True}, status_code=status),
+                factory.noContent(status),
+            ):
+                with self.subTest(
+                    adapter=name,
+                    method=method,
+                    status=status,
+                    result=result,
+                ):
+                    expected = result.getBody() or b""
+                    sent, fields, body = await _deliver(name, method, result)
+                    self.assertEqual(sent, status)
+                    self.assertEqual(
+                        body,
+                        expected if method == "GET" and status in (200, 206) else b"",
+                    )
+                    if status == HTTPStatus.RESET_CONTENT:
+                        self.assertEqual(dict(fields)["content-length"], "0")
+                    elif status in (103, 204, 304):
+                        self.assertNotIn("content-length", dict(fields))
+                    elif method == "HEAD":
+                        self.assertEqual(
+                            dict(fields)["content-length"],
+                            str(len(expected)),
+                        )
+
+    async def testBodylessFramingPreservesRepresentationMetadata(self) -> None:
+        """
+        Drop conflicting framing without discarding validators or repeated cookies.
+
+        Returns
+        -------
+        None
+            Preserve only a declared representation length on a 304 response.
+        """
+        cases = product(("asgi", "rsgi"), ("GET", "HEAD"), (103, 204, 205, 304))
+        for name, method, status in cases:
+            with self.subTest(adapter=name, method=method, status=status):
+                result = Response(b"x", headers={"Content-Length": "9", "ETag": '"v1"'})
+                result.setHeader("Transfer-Encoding", "chunked")
+                result.setHeader("Trailer", "X-Checksum")
+                result.addHeader("Set-Cookie", "a=1")
+                result.addHeader("Set-Cookie", "b=2")
+                result.withStatusCode(status)
+                _, fields, body = await _deliver(name, method, result)
+                self.assertEqual(body, b"")
+                self.assertEqual(dict(fields)["etag"], '"v1"')
+                self.assertNotIn("transfer-encoding", dict(fields))
+                self.assertNotIn("trailer", dict(fields))
+                lengths = [value for key, value in fields if key == "content-length"]
+                self.assertEqual(lengths, {205: ["0"], 304: ["9"]}.get(status, []))
+                cookies = [value for key, value in fields if key == "set-cookie"]
+                self.assertEqual(cookies, ["a=1", "b=2"])
+                self.assertEqual(result.getHeader("content-length"), ["9"])
+
+    async def testBodylessFramingNeverSendsAmbiguousLengths(self) -> None:
+        """
+        Discard invalid 304 lengths and suppress framing for successful CONNECT.
+
+        Returns
+        -------
+        None
+            Confirm both adapters omit unsafe content lengths.
+        """
+        for name in ("asgi", "rsgi"):
+            for method, status, lengths in (
+                ("GET", 304, ["-8"]),
+                ("GET", 304, ["5", "8"]),
+                ("CONNECT", 200, ["8"]),
+                ("CONNECT", 205, ["0"]),
+            ):
+                with self.subTest(adapter=name, method=method, status=status):
+                    result = Response(b"unexpected", status_code=status)
+                    for length in lengths:
+                        result.addHeader("Content-Length", length)
+                    sent, fields, body = await _deliver(name, method, result)
+                    self.assertEqual((sent, body), (status, b""))
+                    self.assertNotIn("content-length", dict(fields))
+
+    async def testBodylessStatusTakesPrecedenceOverFileRanges(self) -> None:
+        """
+        Keep an empty response from opening a file or dispatching a byte range.
+
+        Returns
+        -------
+        None
+            Verify the original status and permitted file metadata on both transports.
+        """
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "sample.txt"
+            cases = product(("asgi", "rsgi"), ("GET", "HEAD"), (204, 205, 304))
+            for name, method, status in cases:
+                with self.subTest(adapter=name, method=method, status=status):
+                    path.write_bytes(b"sample")
+                    result = FileResponse(path, status_code=status)
+                    path.unlink()
+                    sent, fields, body = await _deliver(
+                        name,
+                        method,
+                        result,
+                        b"bytes=0-2",
+                    )
+                    self.assertEqual((sent, body), (status, b""))
+                    self.assertNotIn("content-range", dict(fields))
+                    self.assertEqual(
+                        dict(fields).get("content-length"),
+                        {205: "0", 304: "6"}.get(status),
+                    )
 
     async def testHeadAndFailedDeliveryCloseTransferredSynchronousGenerators(
         self,

@@ -19,9 +19,11 @@ from orionis.orm.query.expressions import (
     JoinCondition,
     JoinExpression,
     JoinType,
+    KeyValues,
     OrderClause,
     SelectPlan,
     SortDirection,
+    UnionClause,
     UpdatePlan,
     WhereClause,
     WhereType,
@@ -115,6 +117,114 @@ class TestSQLCompiler(TestCase):
         return str(statement.compile()).lower()
 
     # ── SELECT ────────────────────────────────────────────────────────────────
+
+    def testBoundedUnionBranchesCompileAsDerivedTables(self) -> None:
+        """
+        Compile ordered and paginated union branches across SQL dialects.
+
+        Returns
+        -------
+        None
+            Verify the branch stays independent of the outer SELECT.
+        """
+        right = SelectPlan(
+            table=self._table,
+            columns=("id",),
+            orders=[OrderClause("id", SortDirection.DESC)],
+            limit_value=1,
+            offset_value=1,
+        )
+        plan = SelectPlan(
+            table=self._table,
+            columns=("id",),
+            unions=[UnionClause(right, all_rows=True)],
+        )
+        for driver, dialect in (
+            ("sqlite", "sqlite"),
+            ("mysql", "mysql"),
+            ("pgsql", "postgresql"),
+            ("sqlserver", "mssql"),
+            ("oracle", "oracle"),
+        ):
+            with self.subTest(driver=driver):
+                query = SQLCompiler(driver=driver).compileSelect(plan)
+                sql = str(query.compile(dialect=sqlalchemy_registry.load(dialect)()))
+                self.assertIn("UNION ALL SELECT", sql)
+                self.assertIn("DESC", sql)
+
+    def testKeyJoinsBindOneParameterPerSpelling(self) -> None:
+        """
+        Keep key values as parameters across the supported cache dialects.
+
+        Returns
+        -------
+        None
+            Check the column comparison, parameter count and reflection sources.
+        """
+        keys = ("a'quoted", "A'QUOTED")
+        plan = SelectPlan(
+            table=self._table,
+            columns=("lookup.requested_key",),
+            joins=[
+                JoinExpression(
+                    JoinType.INNER,
+                    KeyValues(keys),
+                    alias="lookup",
+                    conditions=[
+                        JoinCondition("users.name", second="lookup.requested_key"),
+                    ],
+                ),
+            ],
+        )
+        for driver, dialect in (
+            ("sqlite", "sqlite"),
+            ("mysql", "mysql"),
+            ("pgsql", "postgresql"),
+            ("sqlserver", "mssql"),
+            ("oracle", "oracle"),
+        ):
+            with self.subTest(driver=driver):
+                compiler = SQLCompiler(driver=driver)
+                self.assertEqual(compiler.reflectionSources(plan), ())
+                query = compiler.compileSelect(plan)
+                compiled = query.compile(dialect=sqlalchemy_registry.load(dialect)())
+                self.assertIn("users.name = lookup.requested_key", str(compiled))
+                self.assertNotIn(keys[0], str(compiled))
+                self.assertCountEqual(compiled.params.values(), keys)
+
+    def testBatchUpsertPreservesThePrimaryKey(self) -> None:
+        """
+        Update only supplied non-key fields when the primary key already exists.
+
+        Returns
+        -------
+        None
+            Check dialect-specific conflict targets and invalid shapes.
+        """
+        rows = [{"id": 1, "name": "first"}, {"id": 2, "name": "second"}]
+        plan = InsertPlan(self._table, rows)
+        for driver, dialect in (("sqlite", "sqlite"), ("pgsql", "postgresql")):
+            with self.subTest(driver=driver):
+                query = SQLCompiler(driver=driver).compileBatchUpsert(plan)
+                compiled = query.compile(dialect=sqlalchemy_registry.load(dialect)())
+                self.assertIn(
+                    "ON CONFLICT (id) DO UPDATE SET name = excluded.name",
+                    str(compiled),
+                )
+                self.assertNotIn("id = excluded.id", str(compiled))
+                self.assertNotIn("active = excluded.active", str(compiled))
+        with self.assertRaises(QueryException):
+            SQLCompiler(driver="mysql").compileBatchUpsert(plan)
+        compiler = SQLCompiler(driver="sqlite")
+        for invalid in (
+            [],
+            [{"id": 1}],
+            [{"name": "alone"}],
+            [{"id": 1, "unknown": 2}],
+            [*rows, {"id": 3}],
+        ):
+            with self.subTest(rows=invalid), self.assertRaises(QueryException):
+                compiler.compileBatchUpsert(InsertPlan(self._table, invalid))
 
     def testCompileSelectAllColumns(self) -> None:
         """Compile a bare select into SELECT ... FROM table.

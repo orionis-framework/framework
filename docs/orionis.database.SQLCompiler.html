@@ -544,6 +544,16 @@
 
 
 
+            <div class="itemName"><code><a href="#_keySource" class="internal-link" title="orionis.database.SQLCompiler._keySource">_key<wbr></wbr>Source</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#_physicalName" class="internal-link" title="orionis.database.SQLCompiler._physicalName">_physical<wbr></wbr>Name</a></code>
             </div>
 
@@ -675,6 +685,16 @@
 
 
             <div class="itemName"><code><a href="#_wildcardColumns" class="internal-link" title="orionis.database.SQLCompiler._wildcardColumns">_wildcard<wbr></wbr>Columns</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#compileBatchUpsert" class="internal-link" title="orionis.database.SQLCompiler.compileBatchUpsert">compile<wbr></wbr>Batch<wbr></wbr>Upsert</a></code>
             </div>
 
 
@@ -1117,6 +1137,16 @@
 
 
             <div class="itemName"><code><a href="orionis.database.connection.module.html#_NO_ACTIVE_TRANSACTION" class="internal-link" title="orionis.database.connection._NO_ACTIVE_TRANSACTION">_NO<wbr></wbr>_ACTIVE<wbr></wbr>_TRANSACTION</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.database.connection.module.html#_UPSERT_VERSIONS" class="internal-link" title="orionis.database.connection._UPSERT_VERSIONS">_UPSERT<wbr></wbr>_VERSIONS</a></code>
             </div>
 
 
@@ -3491,6 +3521,16 @@
 
 
 
+            <div class="itemName"><code><a href="orionis.database.Connection.html#tryBatchUpsert" class="internal-link" title="orionis.database.Connection.tryBatchUpsert">try<wbr></wbr>Batch<wbr></wbr>Upsert</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="orionis.database.Connection.html#update" class="internal-link" title="orionis.database.Connection.update">update</a></code>
             </div>
 
@@ -4267,6 +4307,16 @@
 
 
 
+            <div class="itemName"><code><a href="#_keySource" class="internal-link" title="orionis.database.SQLCompiler._keySource">_key<wbr></wbr>Source</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#_physicalName" class="internal-link" title="orionis.database.SQLCompiler._physicalName">_physical<wbr></wbr>Name</a></code>
             </div>
 
@@ -4398,6 +4448,16 @@
 
 
             <div class="itemName"><code><a href="#_wildcardColumns" class="internal-link" title="orionis.database.SQLCompiler._wildcardColumns">_wildcard<wbr></wbr>Columns</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#compileBatchUpsert" class="internal-link" title="orionis.database.SQLCompiler.compileBatchUpsert">compile<wbr></wbr>Batch<wbr></wbr>Upsert</a></code>
             </div>
 
 
@@ -5142,7 +5202,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">SQLCompiler</span>: <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L304" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.database.SQLCompiler.__init__">SQLCompiler(prefix, driver)</a></code></p><p><a href="classIndex.html#orionis.database.SQLCompiler">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">SQLCompiler</span>: <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L305" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.database.SQLCompiler.__init__">SQLCompiler(prefix, driver)</a></code></p><p><a href="classIndex.html#orionis.database.SQLCompiler">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -5153,7 +5213,7 @@ SQLAlchemy types and expressions for the selected database dialect.</p>
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id674">
+          <table class="children sortable" id="id675">
 
 
   <tr class="staticmethod">
@@ -5210,7 +5270,7 @@ SQLAlchemy types and expressions for the selected database dialect.</p>
 
     <td>Method</td>
     <td><code><a href="#_aggregateDerived" class="internal-link" title="orionis.database.SQLCompiler._aggregateDerived">_aggregate<wbr></wbr>Derived</a></code></td>
-    <td>Aggregate the complete compound or grouped query through a derived table.</td>
+    <td>Aggregate projected rows from a union, grouped or distinct query.</td>
   </tr><tr class="method">
 
     <td>Method</td>
@@ -5345,7 +5405,12 @@ SQLAlchemy types and expressions for the selected database dialect.</p>
 
     <td>Method</td>
     <td><code><a href="#_joinSource" class="internal-link" title="orionis.database.SQLCompiler._joinSource">_join<wbr></wbr>Source</a></code></td>
-    <td>Build a joined table or an aliased subquery source.</td>
+    <td>Build a joined table, aliased subquery or bound key relation.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#_keySource" class="internal-link" title="orionis.database.SQLCompiler._keySource">_key<wbr></wbr>Source</a></code></td>
+    <td>Build a bound relation that retains the requested spelling of each key.</td>
   </tr><tr class="method">
 
     <td>Method</td>
@@ -5416,6 +5481,11 @@ SQLAlchemy types and expressions for the selected database dialect.</p>
     <td>Method</td>
     <td><code><a href="#_wildcardColumns" class="internal-link" title="orionis.database.SQLCompiler._wildcardColumns">_wildcard<wbr></wbr>Columns</a></code></td>
     <td>Expand SQL star in physical order when every source exposes its fields.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#compileBatchUpsert" class="internal-link" title="orionis.database.SQLCompiler.compileBatchUpsert">compile<wbr></wbr>Batch<wbr></wbr>Upsert</a></code></td>
+    <td>Build a multi-row insert that updates supplied fields on key conflicts.</td>
   </tr><tr class="method">
 
     <td>Method</td>
@@ -5527,7 +5597,7 @@ SQLAlchemy types and expressions for the selected database dialect.</p>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_appendPlanSources</span><span class="function-signature long-signature">(<span class="rst-sig-param">plan: <code>SelectPlan | InsertPlan | UpdatePlan | DeletePlan</code>, </span><span class="rst-sig-param">pending: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr>Any]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L509">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L510">
 
       (source)
     </a>
@@ -5554,7 +5624,7 @@ SQLAlchemy types and expressions for the selected database dialect.</p>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_combineExpressions</span><span class="function-signature long-signature">(<span class="rst-sig-param">compile_clause: <code>Callable[<wbr></wbr><span class="rst-variable-ellipsis">...</span>, <wbr></wbr>ColumnElement[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>]]</code>, </span><span class="rst-sig-param">sources: <code>SourceMap</code>, </span><span class="rst-sig-param">default: <code>SqlSource</code>, </span><span class="rst-sig-param">clauses: <code>Sequence[<wbr></wbr>WhereClause] | Sequence[<wbr></wbr>JoinCondition]</code></span>) -&gt; <code>ColumnElement[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2349">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2442">
 
       (source)
     </a>
@@ -5584,7 +5654,7 @@ clauses.</p>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_compareColumns</span><span class="function-signature long-signature">(<span class="rst-sig-param">comparator: <code>Callable</code>, </span><span class="rst-sig-param">left: <code>ColumnElement</code>, </span><span class="rst-sig-param">right: <code>ColumnElement</code></span>) -&gt; <code>ColumnElement</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2626">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2719">
 
       (source)
     </a>
@@ -5611,7 +5681,7 @@ clauses.</p>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_matchesPhysicalType</span><span class="function-signature">(<span class="rst-sig-param">candidate: <code>TypeEngine</code>, </span><span class="rst-sig-param">physical: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">dialect: <code>Dialect</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L673">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L678">
 
       (source)
     </a>
@@ -5638,7 +5708,7 @@ clauses.</p>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_mixedInsertTable</span><span class="function-signature">(<span class="rst-sig-param">table: <code>Table</code>, </span><span class="rst-sig-param">names: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>, </span><span class="rst-sig-param">logical_name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code>Table</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1675">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1768">
 
       (source)
     </a>
@@ -5665,7 +5735,7 @@ clauses.</p>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_predicateValue</span><span class="function-signature">(<span class="rst-sig-param">column: <code>ColumnElement[<wbr></wbr>Any]</code>, </span><span class="rst-sig-param">value: <code>Any</code></span>) -&gt; <code>Any</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2504">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2597">
 
       (source)
     </a>
@@ -5692,7 +5762,7 @@ clauses.</p>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_rawElement</span><span class="function-signature">(<span class="rst-sig-param">raw: <code>RawExpression</code></span>) -&gt; <code>ColumnElement[<wbr></wbr>Any]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1453">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1503">
 
       (source)
     </a>
@@ -5723,7 +5793,7 @@ parameters.</td></tr></table></div>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">hasMixedInsertColumns</span><span class="function-signature">(<span class="rst-sig-param">plan: <code>InsertPlan</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1576">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1626">
 
       (source)
     </a>
@@ -5750,7 +5820,7 @@ parameters.</td></tr></table></div>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">supportsBatchInsert</span><span class="function-signature">(<span class="rst-sig-param">plan: <code>InsertPlan</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1594">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1644">
 
       (source)
     </a>
@@ -5780,7 +5850,7 @@ keys and no SQLAlchemy expressions; <tt class="rst-docutils rst-literal">False</
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">prefix: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> = <span class="rst-variable-quote">'</span><span class="rst-variable-string"></span><span class="rst-variable-quote">'</span>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">driver: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L431">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L432">
 
       (source)
     </a>
@@ -5807,7 +5877,7 @@ keys and no SQLAlchemy expressions; <tt class="rst-docutils rst-literal">False</
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_aggregateDerived</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>SelectPlan</code>, </span><span class="rst-sig-param">outer_sources: <code>SourceMap</code></span>) -&gt; <code>Select[<wbr></wbr>Any]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L774">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L775">
 
       (source)
     </a>
@@ -5819,7 +5889,7 @@ keys and no SQLAlchemy expressions; <tt class="rst-docutils rst-literal">False</
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Aggregate the complete compound or grouped query through a derived table.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">plan:</span><code><a href="orionis.orm.query.SelectPlan.html" class="internal-link">orionis.orm.query.SelectPlan</a></code></td><td class="fieldArgDesc">Query whose aggregate must consume its complete projected row set.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">outer<wbr></wbr>_sources:</span><code><a href="orionis.database.compiler.html#SourceMap" class="internal-link">orionis.database.compiler.SourceMap</a></code></td><td class="fieldArgDesc">Enclosing sources retained while compiling correlated branches.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.sql.Select</tt></code></td><td class="fieldArgDesc">Aggregate over the original rows without read ordering or pagination.</td></tr></table></div>
+    <div><p>Aggregate projected rows from a union, grouped or distinct query.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">plan:</span><code><a href="orionis.orm.query.SelectPlan.html" class="internal-link">orionis.orm.query.SelectPlan</a></code></td><td class="fieldArgDesc">Query whose aggregate must consume its complete projected row set.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">outer<wbr></wbr>_sources:</span><code><a href="orionis.database.compiler.html#SourceMap" class="internal-link">orionis.database.compiler.SourceMap</a></code></td><td class="fieldArgDesc">Enclosing sources retained while compiling correlated branches.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.sql.Select</tt></code></td><td class="fieldArgDesc">Aggregate over the original rows without read ordering or pagination.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -5834,7 +5904,7 @@ keys and no SQLAlchemy expressions; <tt class="rst-docutils rst-literal">False</
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_aggregateExpression</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">sources: <code>SourceMap</code>, </span><span class="rst-sig-param">default: <code>SqlSource</code>, </span><span class="rst-sig-param">aggregate: <code>AggregateClause</code></span>) -&gt; <code>ColumnElement[<wbr></wbr>Any]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2716">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2809">
 
       (source)
     </a>
@@ -5861,7 +5931,7 @@ keys and no SQLAlchemy expressions; <tt class="rst-docutils rst-literal">False</
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_applyJoin</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">from_clause: <code>SqlSource</code>, </span><span class="rst-sig-param">sources: <code>SourceMap</code>, </span><span class="rst-sig-param">join: <code>JoinExpression</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr>SqlSource, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr>SqlSource]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1237">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1287">
 
       (source)
     </a>
@@ -5890,7 +5960,7 @@ keys and no SQLAlchemy expressions; <tt class="rst-docutils rst-literal">False</
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_applyOrderingAndPaging</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">sources: <code>SourceMap</code>, </span><span class="rst-sig-param">default: <code>SqlSource</code>, </span><span class="rst-sig-param">statement: <code>Select[<wbr></wbr>Any]</code>, </span><span class="rst-sig-param">plan: <code>SelectPlan</code></span>) -&gt; <code>Select[<wbr></wbr>Any]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1521">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1571">
 
       (source)
     </a>
@@ -5917,7 +5987,7 @@ keys and no SQLAlchemy expressions; <tt class="rst-docutils rst-literal">False</
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_applySelectLock</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">statement: <code>Select[<wbr></wbr>Any]</code>, </span><span class="rst-sig-param">default: <code>SqlSource</code>, </span><span class="rst-sig-param">plan: <code>SelectPlan</code></span>) -&gt; <code>Select[<wbr></wbr>Any]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L926">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L935">
 
       (source)
     </a>
@@ -5944,7 +6014,7 @@ keys and no SQLAlchemy expressions; <tt class="rst-docutils rst-literal">False</
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_applyUnions</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">statement: <code>Select[<wbr></wbr>Any]</code>, </span><span class="rst-sig-param">plan: <code>SelectPlan</code>, </span><span class="rst-sig-param">outer_sources: <code>SourceMap</code></span>) -&gt; <code>Select[<wbr></wbr>Any]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L806">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L808">
 
       (source)
     </a>
@@ -5974,7 +6044,7 @@ grouping when switching between <tt class="rst-docutils rst-literal">UNION</tt> 
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_bareNameForIdentifier</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">identifier: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L990">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L999">
 
       (source)
     </a>
@@ -6001,7 +6071,7 @@ grouping when switching between <tt class="rst-docutils rst-literal">UNION</tt> 
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_basicExpression</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">column: <code>ColumnElement[<wbr></wbr>Any]</code>, </span><span class="rst-sig-param">clause: <code>WhereClause</code></span>) -&gt; <code>ColumnElement[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2656">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2749">
 
       (source)
     </a>
@@ -6031,7 +6101,7 @@ Use <tt class="rst-docutils rst-literal">DBMS_LOB.COMPARE</tt> for Oracle text e
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_betweenExpression</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">column: <code>ColumnElement[<wbr></wbr>Any]</code>, </span><span class="rst-sig-param">clause: <code>WhereClause</code></span>) -&gt; <code>ColumnElement[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2550">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2643">
 
       (source)
     </a>
@@ -6058,7 +6128,7 @@ Use <tt class="rst-docutils rst-literal">DBMS_LOB.COMPARE</tt> for Oracle text e
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_buildSelect</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>SelectPlan</code>, </span><span class="rst-sig-param">outer_sources: <code>SourceMap</code></span>) -&gt; <code>Select[<wbr></wbr>Any]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L853">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L862">
 
       (source)
     </a>
@@ -6085,7 +6155,7 @@ Use <tt class="rst-docutils rst-literal">DBMS_LOB.COMPARE</tt> for Oracle text e
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_cacheKey</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">physical: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">schema: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1852">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1945">
 
       (source)
     </a>
@@ -6112,7 +6182,7 @@ Use <tt class="rst-docutils rst-literal">DBMS_LOB.COMPARE</tt> for Oracle text e
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_catalogColumns</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">catalog: <code>ReflectedColumns</code>, </span><span class="rst-sig-param">declared: <code>TableDefinition | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">dialect: <code>Dialect</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr>SqlColumn]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L594">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L599">
 
       (source)
     </a>
@@ -6139,7 +6209,7 @@ Use <tt class="rst-docutils rst-literal">DBMS_LOB.COMPARE</tt> for Oracle text e
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_clauseExpression</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">sources: <code>SourceMap</code>, </span><span class="rst-sig-param">default: <code>SqlSource</code>, </span><span class="rst-sig-param">clause: <code>WhereClause</code></span>) -&gt; <code>ColumnElement[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2435">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2528">
 
       (source)
     </a>
@@ -6167,7 +6237,7 @@ is invalid.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_clauseValue</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">sources: <code>SourceMap</code>, </span><span class="rst-sig-param">value: <code>Any</code></span>) -&gt; <code>Any</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2525">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2618">
 
       (source)
     </a>
@@ -6194,7 +6264,7 @@ is invalid.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_collectClauseColumnNames</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">clauses: <code>Sequence[<wbr></wbr>WhereClause]</code>, </span><span class="rst-sig-param">names: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1011">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1020">
 
       (source)
     </a>
@@ -6221,7 +6291,7 @@ is invalid.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_collectPlanColumnNames</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>SelectPlan</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1041">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1050">
 
       (source)
     </a>
@@ -6251,7 +6321,7 @@ and joins without parsing raw SQL or traversing subquery plans.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_columnComparison</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">sources: <code>SourceMap</code>, </span><span class="rst-sig-param">default: <code>SqlSource</code>, </span><span class="rst-sig-param">column: <code>ColumnElement[<wbr></wbr>Any]</code>, </span><span class="rst-sig-param">clause: <code>WhereClause</code></span>) -&gt; <code>ColumnElement[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2587">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2680">
 
       (source)
     </a>
@@ -6279,7 +6349,7 @@ unsupported.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_columnlessExpression</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">sources: <code>SourceMap</code>, </span><span class="rst-sig-param">default: <code>SqlSource</code>, </span><span class="rst-sig-param">clause: <code>WhereClause</code></span>) -&gt; <code>ColumnElement[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2398">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2491">
 
       (source)
     </a>
@@ -6308,7 +6378,7 @@ unsupported.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_columnOptions</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">definition: <code>ColumnDefinition</code>, </span><span class="rst-sig-param">column_type: <code>TypeEngine[<wbr></wbr>Any]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr>Any]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2110">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2203">
 
       (source)
     </a>
@@ -6334,8 +6404,8 @@ unsupported.</td></tr></table></div>
   <div class="functionHeader">
 
 
-    <span class="py-keyword">def</span>&#160;<span class="py-defname">_compileSelect</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>SelectPlan</code>, </span><span class="rst-sig-param">outer_sources: <code>SourceMap</code></span>) -&gt; <code>Select[<wbr></wbr>Any] | CompoundSelect</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L735">
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_compileSelect</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>SelectPlan</code>, </span><span class="rst-sig-param">outer_sources: <code>SourceMap</code></span>) -&gt; <code>Select[<wbr></wbr>Any]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L740">
 
       (source)
     </a>
@@ -6347,7 +6417,7 @@ unsupported.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Compile every branch while retaining enclosing correlation sources.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">plan:</span><code><a href="orionis.orm.query.SelectPlan.html" class="internal-link">orionis.orm.query.SelectPlan</a></code></td><td class="fieldArgDesc">Query description, including aggregation and union branches.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">outer<wbr></wbr>_sources:</span><code><a href="orionis.database.compiler.html#SourceMap" class="internal-link">orionis.database.compiler.SourceMap</a></code></td><td class="fieldArgDesc">Enclosing sources available to every nested branch.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.sql.Select</tt> or <tt class="rst-docutils rst-literal">sqlalchemy.sql.CompoundSelect</tt></code></td><td class="fieldArgDesc">Complete query with its requested branches and global bounds.</td></tr></table></div>
+    <div><p>Compile every branch while retaining enclosing correlation sources.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">plan:</span><code><a href="orionis.orm.query.SelectPlan.html" class="internal-link">orionis.orm.query.SelectPlan</a></code></td><td class="fieldArgDesc">Query description, including aggregation and union branches.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">outer<wbr></wbr>_sources:</span><code><a href="orionis.database.compiler.html#SourceMap" class="internal-link">orionis.database.compiler.SourceMap</a></code></td><td class="fieldArgDesc">Enclosing sources available to every nested branch.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.sql.Select</tt></code></td><td class="fieldArgDesc">Complete query with its requested branches and global bounds.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -6362,7 +6432,7 @@ unsupported.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_declaredCatalogColumn</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">declared: <code>ColumnDefinition</code>, </span><span class="rst-sig-param">column_type: <code>TypeEngine</code>, </span><span class="rst-sig-param">dialect: <code>Dialect</code></span>) -&gt; <code>SqlColumn</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L642">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L647">
 
       (source)
     </a>
@@ -6389,7 +6459,7 @@ unsupported.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_ensureRawColumns</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">table: <code>TableDefinition</code>, </span><span class="rst-sig-param">alias: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">names: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1071">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1080">
 
       (source)
     </a>
@@ -6419,7 +6489,7 @@ cached.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_ensureReferencedColumns</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">table_name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">columns: <code>Sequence[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2014">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2107">
 
       (source)
     </a>
@@ -6448,7 +6518,7 @@ cached.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_ensureReferencedTable</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">reference: <code>ForeignReference</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1998">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2091">
 
       (source)
     </a>
@@ -6475,7 +6545,7 @@ cached.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_ensureSelectRawColumns</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>SelectPlan</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1115">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1124">
 
       (source)
     </a>
@@ -6502,7 +6572,7 @@ cached.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_joinCondition</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">sources: <code>SourceMap</code>, </span><span class="rst-sig-param">joined_name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">joined_source: <code>SqlSource</code>, </span><span class="rst-sig-param">join: <code>JoinExpression</code></span>) -&gt; <code>ColumnElement[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1289">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1339">
 
       (source)
     </a>
@@ -6530,7 +6600,7 @@ unsupported.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_joinConditionExpression</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">sources: <code>SourceMap</code>, </span><span class="rst-sig-param">default: <code>SqlSource</code>, </span><span class="rst-sig-param">condition: <code>JoinCondition</code></span>) -&gt; <code>ColumnElement[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1333">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1383">
 
       (source)
     </a>
@@ -6557,7 +6627,7 @@ unsupported.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_joinSource</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">join: <code>JoinExpression</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr>SqlSource]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1180">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1189">
 
       (source)
     </a>
@@ -6569,7 +6639,34 @@ unsupported.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Build a joined table or an aliased subquery source.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">join:</span><code><a href="orionis.orm.query.expressions.JoinExpression.html" class="internal-link">orionis.orm.query.expressions.JoinExpression</a></code></td><td class="fieldArgDesc">Table or SELECT plan to join, with an optional source alias.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of (<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">typing.Any</a>)</code></td><td class="fieldArgDesc">Source identifier and table, table alias, or compiled derived query.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.database.QueryException.html" class="internal-link">orionis.database.QueryException</a></code></td><td>If a subquery has no alias or its SELECT plan cannot be compiled.</td></tr></table></div>
+    <div><p>Build a joined table, aliased subquery or bound key relation.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">join:</span><code><a href="orionis.orm.query.expressions.JoinExpression.html" class="internal-link">orionis.orm.query.expressions.JoinExpression</a></code></td><td class="fieldArgDesc">Table, SELECT plan or key values with their source alias.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of (<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">typing.Any</a>)</code></td><td class="fieldArgDesc">Source identifier and table, table alias, or compiled derived query.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.database.QueryException.html" class="internal-link">orionis.database.QueryException</a></code></td><td>If a derived source lacks an alias, keys are empty or compilation fails.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.database.SQLCompiler._keySource">
+
+  </a>
+  <a name="_keySource">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_keySource</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">keys: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>, </span><span class="rst-sig-param">alias: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code>SqlSource</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1221">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_keySource" title="orionis.database.SQLCompiler._keySource">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Build a bound relation that retains the requested spelling of each key.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">keys:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Key spellings to bind, one parameter per row.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">alias:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Name available to the join and projection.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.database.compiler.html#SqlSource" class="internal-link">orionis.database.compiler.SqlSource</a></code></td><td class="fieldArgDesc">Key rows using the dialect's supported table constructor.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -6584,7 +6681,7 @@ unsupported.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_physicalName</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1836">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1929">
 
       (source)
     </a>
@@ -6611,7 +6708,7 @@ unsupported.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_projectionElement</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">sources: <code>SourceMap</code>, </span><span class="rst-sig-param">default: <code>SqlSource</code>, </span><span class="rst-sig-param">entry: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | SubQueryColumn | RawExpression</code></span>) -&gt; <code>ColumnElement[<wbr></wbr>Any]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1491">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1541">
 
       (source)
     </a>
@@ -6638,7 +6735,7 @@ unsupported.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_readSource</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">definition: <code>TableDefinition</code>, </span><span class="rst-sig-param">alias: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code>SqlSource</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1207">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1257">
 
       (source)
     </a>
@@ -6666,7 +6763,7 @@ SQLAlchemy cache keys based on schema, physical name, columns and types.</td></t
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_resolveColumn</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">sources: <code>SourceMap</code>, </span><span class="rst-sig-param">default: <code>SqlSource</code>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">native: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>) -&gt; <code>ColumnElement[<wbr></wbr>Any]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2253">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2346">
 
       (source)
     </a>
@@ -6696,7 +6793,7 @@ SQLAlchemy cache keys based on schema, physical name, columns and types.</td></t
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_resolveSources</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>SelectPlan</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr>SqlSource, <wbr></wbr>SourceMap, <wbr></wbr>SqlSource]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1141">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1150">
 
       (source)
     </a>
@@ -6726,7 +6823,7 @@ alias is supplied.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_selectProjection</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">default: <code>SqlSource</code>, </span><span class="rst-sig-param">sources: <code>SourceMap</code>, </span><span class="rst-sig-param">plan: <code>SelectPlan</code>, </span><span class="rst-sig-param">from_clause: <code>SqlSource</code></span>) -&gt; <code>Select[<wbr></wbr>Any]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1369">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1419">
 
       (source)
     </a>
@@ -6753,7 +6850,7 @@ alias is supplied.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_splitQualifiedColumn</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2234">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2327">
 
       (source)
     </a>
@@ -6780,7 +6877,7 @@ alias is supplied.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_sqlColumn</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">definition: <code>ColumnDefinition</code>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code>SqlColumn[<wbr></wbr>Any]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2055">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2148">
 
       (source)
     </a>
@@ -6810,7 +6907,7 @@ client defaults and SQL server defaults.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_sqlTable</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">definition: <code>TableDefinition</code></span>) -&gt; <code>Table</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1870">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1963">
 
       (source)
     </a>
@@ -6842,7 +6939,7 @@ In-place edits are not tracked; use a new definition for a schema version.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_sqlType</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">definition: <code>ColumnDefinition</code></span>) -&gt; <code>TypeEngine[<wbr></wbr>Any]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2163">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2256">
 
       (source)
     </a>
@@ -6870,7 +6967,7 @@ variants when applicable.</td></tr></table><table class="fieldTable"><tr class="
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_tableConstraints</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">definition: <code>TableDefinition</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr>Any]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1952">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2045">
 
       (source)
     </a>
@@ -6898,7 +6995,7 @@ names for unnamed indexes.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_validateSelectLock</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>SelectPlan</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L965">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L974">
 
       (source)
     </a>
@@ -6925,7 +7022,7 @@ names for unnamed indexes.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_whereExpression</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">sources: <code>SourceMap</code>, </span><span class="rst-sig-param">default: <code>SqlSource</code>, </span><span class="rst-sig-param">clauses: <code>Sequence[<wbr></wbr>WhereClause]</code></span>) -&gt; <code>ColumnElement[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2308">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L2401">
 
       (source)
     </a>
@@ -6954,7 +7051,7 @@ names for unnamed indexes.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_wildcardColumns</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">source: <code>SqlSource</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr>SqlColumn] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1425">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1475">
 
       (source)
     </a>
@@ -6971,6 +7068,33 @@ names for unnamed indexes.</td></tr></table></div>
 </div><div class="basemethod">
 
 
+  <a name="orionis.database.SQLCompiler.compileBatchUpsert">
+
+  </a>
+  <a name="compileBatchUpsert">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">compileBatchUpsert</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>InsertPlan</code></span>) -&gt; <code>Insert</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1725">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#compileBatchUpsert" title="orionis.database.SQLCompiler.compileBatchUpsert">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Build a multi-row insert that updates supplied fields on key conflicts.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">plan:</span><code><a href="orionis.orm.query.InsertPlan.html" class="internal-link">orionis.orm.query.InsertPlan</a></code></td><td class="fieldArgDesc">Uniform rows whose primary key identifies the conflict target.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.sql.Insert</tt></code></td><td class="fieldArgDesc">Statement preserving the original primary-key spelling.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.database.QueryException.html" class="internal-link">orionis.database.QueryException</a></code></td><td>If the dialect or row shape cannot support this operation.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
   <a name="orionis.database.SQLCompiler.compileCreateTable">
 
   </a>
@@ -6981,7 +7105,7 @@ names for unnamed indexes.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">compileCreateTable</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">definition: <code>TableDefinition</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">if_not_exists: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#True" class="intersphinx-link">True</a></span>) -&gt; <code>Executable</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1774">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1867">
 
       (source)
     </a>
@@ -7008,7 +7132,7 @@ names for unnamed indexes.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">compileDelete</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>DeletePlan</code></span>) -&gt; <code>Delete</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1742">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1835">
 
       (source)
     </a>
@@ -7035,7 +7159,7 @@ names for unnamed indexes.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">compileDropTable</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">schema: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">if_exists: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#True" class="intersphinx-link">True</a></span>) -&gt; <code>Executable</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1803">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1896">
 
       (source)
     </a>
@@ -7062,7 +7186,7 @@ names for unnamed indexes.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">compileInsert</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>InsertPlan</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">parameterized: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>) -&gt; <code>Insert</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1625">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1675">
 
       (source)
     </a>
@@ -7089,8 +7213,8 @@ Parameterized PostgreSQL statements include <tt class="rst-docutils rst-literal"
   <div class="functionHeader">
 
 
-    <span class="py-keyword">def</span>&#160;<span class="py-defname">compileSelect</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>SelectPlan</code></span>) -&gt; <code>Select[<wbr></wbr>Any] | CompoundSelect</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L710">
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">compileSelect</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>SelectPlan</code></span>) -&gt; <code>Select[<wbr></wbr>Any]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L715">
 
       (source)
     </a>
@@ -7103,9 +7227,9 @@ Parameterized PostgreSQL statements include <tt class="rst-docutils rst-literal"
   <div class="docstring functionBody">
 
     <div><p>Compile a SELECT plan, including aggregates and union branches.</p>
-<p>Use a derived query for aggregates over unions and <tt class="rst-docutils rst-literal"><span class="pre">COUNT(*)</span></tt> over
-distinct or grouped results.</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">plan:</span><code><a href="orionis.orm.query.SelectPlan.html" class="internal-link">orionis.orm.query.SelectPlan</a></code></td><td class="fieldArgDesc">Projection, sources, conditions, grouping, unions, paging, and locks.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.sql.Select</tt> or <tt class="rst-docutils rst-literal">sqlalchemy.sql.CompoundSelect</tt></code></td><td class="fieldArgDesc">Executable SELECT; union branches are wrapped in a derived table.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.database.QueryException.html" class="internal-link">orionis.database.QueryException</a></code></td><td>If sources or columns are unknown, clauses are invalid, or a Redshift
+<p>Aggregate the projected rows of unions, distinct and grouped queries
+through a derived table.</p>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">plan:</span><code><a href="orionis.orm.query.SelectPlan.html" class="internal-link">orionis.orm.query.SelectPlan</a></code></td><td class="fieldArgDesc">Projection, sources, conditions, grouping, unions, paging, and locks.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.sql.Select</tt></code></td><td class="fieldArgDesc">Executable SELECT with branch-local ordering and pagination.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.database.QueryException.html" class="internal-link">orionis.database.QueryException</a></code></td><td>If sources or columns are unknown, clauses are invalid, or a Redshift
 row lock is requested.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
@@ -7121,7 +7245,7 @@ row lock is requested.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">compileUpdate</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>UpdatePlan</code></span>) -&gt; <code>Update</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1706">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L1799">
 
       (source)
     </a>
@@ -7148,7 +7272,7 @@ row lock is requested.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">forConnection</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">connection: <code>SqlConnection</code>, </span><span class="rst-sig-param">sources: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>], <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code></span>) -&gt; <code><a href="orionis.database.SQLCompiler.html" class="internal-link" title="orionis.database.SQLCompiler">SQLCompiler</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L542">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L547">
 
       (source)
     </a>
@@ -7178,7 +7302,7 @@ tables. Missing catalog entries are retried on the next query.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">invalidateReflection</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L464">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L465">
 
       (source)
     </a>
@@ -7205,7 +7329,7 @@ tables. Missing catalog entries are retried on the next query.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">reflectionSources</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>SelectPlan | InsertPlan | UpdatePlan | DeletePlan</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>], <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L474">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L475">
 
       (source)
     </a>
@@ -7231,7 +7355,7 @@ tables. Missing catalog entries are retried on the next query.</p>
   <div class="functionHeader">
 
     <span class="py-defname">_TYPE_BUILDERS</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L329">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L330">
 
       (source)
     </a>
@@ -7265,7 +7389,7 @@ tables. Missing catalog entries are retried on the next query.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L317">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L318">
 
       (source)
     </a>
@@ -7292,7 +7416,7 @@ tables. Missing catalog entries are retried on the next query.</p>
   <div class="functionHeader">
 
     <span class="py-defname">_checkouts</span>: <code>WeakKeyDictionary[<wbr></wbr>SqlConnection, <wbr></wbr><a href="orionis.database.SQLCompiler.html" class="internal-link" title="orionis.database.SQLCompiler">SQLCompiler</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L457">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L458">
 
       (source)
     </a>
@@ -7319,7 +7443,7 @@ tables. Missing catalog entries are retried on the next query.</p>
   <div class="functionHeader">
 
     <span class="py-defname">_definitions</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr>TableDefinition]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L455">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L456">
 
       (source)
     </a>
@@ -7346,7 +7470,7 @@ tables. Missing catalog entries are retried on the next query.</p>
   <div class="functionHeader">
 
     <span class="py-defname">_driver</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L449">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L450">
 
       (source)
     </a>
@@ -7373,7 +7497,7 @@ tables. Missing catalog entries are retried on the next query.</p>
   <div class="functionHeader">
 
     <span class="py-defname">_metadata</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L451">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L452">
 
       (source)
     </a>
@@ -7400,7 +7524,7 @@ tables. Missing catalog entries are retried on the next query.</p>
   <div class="functionHeader">
 
     <span class="py-defname">_prefix</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L447">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L448">
 
       (source)
     </a>
@@ -7427,7 +7551,7 @@ tables. Missing catalog entries are retried on the next query.</p>
   <div class="functionHeader">
 
     <span class="py-defname">_reflected</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>], <wbr></wbr>Table]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L461">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L462">
 
       (source)
     </a>
@@ -7454,7 +7578,7 @@ tables. Missing catalog entries are retried on the next query.</p>
   <div class="functionHeader">
 
     <span class="py-defname">_tables</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr>Table]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L453">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L454">
 
       (source)
     </a>
@@ -7480,7 +7604,7 @@ tables. Missing catalog entries are retried on the next query.</p>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-29 10:31:39.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-29 15:40:15.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

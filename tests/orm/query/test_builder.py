@@ -22,7 +22,7 @@ from orionis.test import TestCase
 from tests.orm.relations import test_mixin as fixtures
 
 if TYPE_CHECKING:
-    from sqlalchemy.sql.selectable import CompoundSelect, Select
+    from sqlalchemy.sql.selectable import Select
     from orionis.orm.query.expressions import SelectPlan
 
 
@@ -42,7 +42,7 @@ class _RecordingCompiler(SQLCompiler):
         super().__init__()
         self.select_count = 0
 
-    def compileSelect(self, plan: SelectPlan) -> Select[object] | CompoundSelect:
+    def compileSelect(self, plan: SelectPlan) -> Select[object]:
         """Count and compile the supplied SELECT plan.
 
         Parameters
@@ -52,7 +52,7 @@ class _RecordingCompiler(SQLCompiler):
 
         Returns
         -------
-        Select or CompoundSelect
+        Select
             Statement produced by the normal compiler implementation.
         """
         self.select_count += 1
@@ -431,6 +431,43 @@ class TestModelBuilderContract(TestCase):
 
 class TestModelSharesTheEngine(language_fixtures._QueryLanguageTestCase):
     """Exercise the model builder and the model-less builder are one engine."""
+
+    async def testFirstHonorsZeroLimitBeforeHydratingModels(self) -> None:
+        """
+        Honor a model query's zero limit without changing its stored bounds.
+
+        Returns
+        -------
+        None
+            Preserve reusable offsets and independent aggregate semantics.
+        """
+        await self.seedUsers()
+        query = language_fixtures._User.query().orderBy("id").offset(1).limit(0)
+        self.assertIsNone(await query.first())
+        self.assertEqual(list(await query.get()), [])
+        self.assertTrue(await query.exists())
+        self.assertEqual(await query.count(), 4)
+        self.assertEqual((await query.limit(1).first()).name, "Ben")
+        self.assertEqual((await query.limit(2).first()).name, "Ben")
+        self.assertEqual(len(await query.get()), 2)
+
+    async def testModelAggregatesUseProjectedRows(self) -> None:
+        """
+        Compute a single model aggregate across all matching projected rows.
+
+        Returns
+        -------
+        None
+            Check distinct values, group aliases and reusable model queries.
+        """
+        await self.seedUsers()
+        users = language_fixtures._User.query()
+        roles = users.clone().select("role").distinct()
+        self.assertEqual(await roles.count("role"), 3)
+        groups = users.clone().groupBy("role").selectRaw("SUM(age)", alias="years")
+        self.assertEqual(await groups.sum("years"), 162)
+        self.assertEqual(await groups.max("years"), 87)
+        self.assertEqual(await users.count(), 4)
 
     async def testModelSupportsNestedGroups(self) -> None:
         """Group conditions from a model query.

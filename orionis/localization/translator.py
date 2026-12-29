@@ -11,6 +11,9 @@ from orionis.localization.repository import TranslationRepository
 from orionis.localization.types import MissingKeyHandler, TranslationCatalog
 from orionis.localization.validators import validate_locale
 
+_PLACEHOLDER = re.compile(r":\w+")
+"""Match a complete placeholder, including Unicode letters, digits and underscores."""
+
 # Explicit exact condition on a plural segment, e.g. "{0} none".
 _EXACT_PATTERN: re.Pattern[str] = re.compile(
     r"^\{([^}]*)\}(.*)$",
@@ -459,8 +462,8 @@ class Translator(ITranslator):
 
         Each parameter replaces its ``:key``, ``:Key``, and ``:KEY``
         variants with the raw, capitalized, and uppercased value
-        respectively. Longer parameter names take precedence over shorter
-        prefixes. Inserted values are literal and are not interpolated again.
+        respectively. Match complete names and leave unknown names and inserted
+        values untouched.
 
         Parameters
         ----------
@@ -474,31 +477,18 @@ class Translator(ITranslator):
         str
             Line with every placeholder substituted.
         """
-        if not replace:
+        if not replace or ":" not in line:
             return line
-        values = [
-            (name, str(replace[name]))
-            for name in sorted(replace, key=len, reverse=True)
-        ]
-        # Consuming the only colon leaves no prefix for another placeholder.
-        if line.count(":") <= 1 and all(":" not in value for _name, value in values):
-            for name, value in values:
-                line = (
-                    line.replace(f":{name.upper()}", value.upper())
-                    .replace(f":{name.capitalize()}", value.capitalize())
-                    .replace(f":{name}", value)
-                )
-            return line
-
         substitutions: dict[str, str] = {}
-        for name, value in values:
+        for name, raw in replace.items():
+            value = str(raw)
             substitutions.setdefault(f":{name.upper()}", value.upper())
             substitutions.setdefault(f":{name.capitalize()}", value.capitalize())
             substitutions.setdefault(f":{name}", value)
-        pattern = "|".join(
-            re.escape(name) for name in sorted(substitutions, key=len, reverse=True)
+        return _PLACEHOLDER.sub(
+            lambda match: substitutions.get(match[0], match[0]),
+            line,
         )
-        return re.sub(pattern, lambda match: substitutions[match[0]], line)
 
     def __matchExplicitSegment(
         self,

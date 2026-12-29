@@ -13,14 +13,16 @@ import tempfile
 from threading import Barrier, BrokenBarrierError, Event
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, get_type_hints
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 from orionis.storage.drivers import functions
 from orionis.storage.drivers.azure import AzureStorageDriver
 from orionis.storage.drivers.gcs import GoogleStorageDriver
 from orionis.storage.drivers.s3 import S3StorageDriver
+from orionis.storage.enums.visibility import Visibility
 from orionis.storage.exceptions import (
     StorageFileNotFoundException,
+    StoragePathException,
     UnsupportedStorageOperationException,
 )
 from orionis.test import TestCase
@@ -206,8 +208,171 @@ def _object_driver(kind: type, objects: dict[str, bytes]) -> object:
     return driver
 
 
+def _listing_driver(
+    kind: type,
+    keys: tuple[str, ...] = (),
+) -> tuple[S3StorageDriver | GoogleStorageDriver | AzureStorageDriver, Mock]:
+    """
+    Serve unsorted keys through the provider's native listing method.
+
+    Parameters
+    ----------
+    kind : type
+        Remote driver to initialize.
+    keys : tuple[str, ...]
+        Object names and directory markers returned by the transport.
+
+    Returns
+    -------
+    tuple
+        Configured driver and the SDK call recording the prefix.
+    """
+    driver = kind(SimpleNamespace(bucket="fixture", container="fixture"))
+    query = Mock()
+    if kind is S3StorageDriver:
+        entries = [{"Key": key} for key in keys]
+        query.return_value = [{"Contents": entries[:2]}, {}, {"Contents": entries[2:]}]
+        driver._client = SimpleNamespace(
+            get_paginator=Mock(return_value=SimpleNamespace(paginate=query)),
+        )
+    else:
+        query.return_value = [SimpleNamespace(name=key) for key in keys]
+        transport = SimpleNamespace(list_blobs=query)
+        if kind is AzureStorageDriver:
+            driver._container = transport
+        else:
+            driver._bucket = transport
+    return driver, query
+
+
 class TestRemoteRegressions(TestCase):
     """Exercise transport contracts without authenticating to remote services."""
+
+    async def testRemoteListingsPreserveNativePrefixesAndOrder(self) -> None:
+        """
+        Check root, normalized prefixes, markers, pagination and recursion.
+
+        Returns
+        -------
+        None
+            Verify each SDK request and the sorted paths it yields.
+        """
+        keys = ("docs/z", "docs/b/c/a", "root", "docs/a", "docs/e/", "documents/x")
+        path = "/docs/./temp/../"
+        for kind in _DRIVERS:
+            with self.subTest(driver=kind.__name__):
+                driver, query = _listing_driver(kind, keys)
+                self.assertEqual(await driver.files(), ["root"])
+                self.assertEqual(await driver.directories(), ["docs", "documents"])
+                self.assertEqual(await driver.files(path), ["docs/a", "docs/z"])
+                self.assertEqual(await driver.directories(path), ["docs/b", "docs/e"])
+                self.assertEqual(
+                    await driver.files(path, recursive=True),
+                    ["docs/a", "docs/b/c/a", "docs/z"],
+                )
+                self.assertEqual(
+                    await driver.directories(path, recursive=True),
+                    ["docs/b", "docs/b/c", "docs/e"],
+                )
+                for listing in (driver.files, driver.directories):
+                    with self.assertRaises(StoragePathException):
+                        await listing("../escape")
+                if isinstance(driver, S3StorageDriver):
+                    self.assertEqual(
+                        driver._client.get_paginator.call_args_list,
+                        [call("list_objects_v2")] * 6,
+                    )
+                    root = call(Bucket="fixture", Prefix="")
+                    nested = call(Bucket="fixture", Prefix="docs/")
+                elif isinstance(driver, AzureStorageDriver):
+                    root = call(name_starts_with=None)
+                    nested = call(name_starts_with="docs/")
+                else:
+                    root = call(prefix=None)
+                    nested = call(prefix="docs/")
+                self.assertEqual(query.call_args_list, [root] * 2 + [nested] * 4)
+
+    async def testCancelledListingsDrainTheActiveSdkCall(self) -> None:
+        """
+        Wait for the provider to finish before propagating cancellation.
+
+        Returns
+        -------
+        None
+            Check both listing methods on all three remote drivers.
+        """
+        loop = asyncio.get_running_loop()
+        started = asyncio.Event()
+        release = Event()
+
+        def pause(**_kwargs: object) -> list[object]:
+            """
+            Hold the SDK worker until the caller releases it.
+
+            Parameters
+            ----------
+            **_kwargs : object
+                Provider-specific request parameters.
+
+            Returns
+            -------
+            list[object]
+                Empty provider response.
+            """
+            loop.call_soon_threadsafe(started.set)
+            if not release.wait(5):
+                message = "The test did not release its listing."
+                raise TimeoutError(message)
+            return []
+
+        for kind in _DRIVERS:
+            driver, query = _listing_driver(kind)
+            query.side_effect = pause
+            for listing in (driver.files, driver.directories):
+                with self.subTest(driver=kind.__name__, method=listing.__name__):
+                    started.clear()
+                    release.clear()
+                    task = asyncio.create_task(listing())
+                    try:
+                        await asyncio.wait_for(started.wait(), timeout=5)
+                        task.cancel()
+                        done, _ = await asyncio.wait({task}, timeout=0.02)
+                        self.assertFalse(done)
+                    finally:
+                        release.set()
+                        await asyncio.gather(task, return_exceptions=True)
+                    self.assertTrue(task.cancelled())
+
+    async def testUploadVisibilityUsesEachProvidersAcl(self) -> None:
+        """
+        Preserve the S3 and Google ACL spellings and bucket defaults.
+
+        Returns
+        -------
+        None
+            Check visibility translation at the SDK boundary.
+        """
+        for kind, public in (
+            (S3StorageDriver, "public-read"),
+            (GoogleStorageDriver, "publicRead"),
+        ):
+            upload = Mock()
+            driver = _upload_driver(kind, upload)
+            with self.assertRaises(UnsupportedStorageOperationException):
+                await driver.writeStream("a.txt", _payload(), visibility="unknown")
+            upload.assert_not_called()
+            for level, expected in (
+                (Visibility.PUBLIC, public),
+                ("private", "private"),
+                (None, None),
+            ):
+                with self.subTest(driver=kind.__name__, level=level):
+                    await driver.writeStream("a.txt", _payload(), visibility=level)
+                    options = upload.call_args.kwargs
+                    if kind is S3StorageDriver:
+                        self.assertEqual(options["ExtraArgs"].get("ACL"), expected)
+                    else:
+                        self.assertEqual(options["predefined_acl"], expected)
 
     async def testRemoteModificationTimesPreserveTheProviderInstant(self) -> None:
         """Present cloud modification times in the configured timezone.

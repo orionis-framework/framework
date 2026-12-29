@@ -271,6 +271,20 @@ class JoinCondition:
     boolean: str = "and"
 
 
+@dataclass(slots=True, frozen=True)
+class KeyValues:
+    """
+    Bind a one-column relation of requested keys for database-side comparisons.
+
+    Attributes
+    ----------
+    keys : tuple of str
+        Values exposed in the joined ``requested_key`` column.
+    """
+
+    keys: tuple[str, ...]
+
+
 @dataclass(slots=True)
 class JoinExpression:
     """
@@ -280,19 +294,17 @@ class JoinExpression:
     ----------
     join_type : orionis.orm.query.expressions.JoinType
         Kind of join to perform.
-    table : orionis.orm.schema.TableDefinition or orionis.orm.query.SelectPlan
-        Joined table description, or a subquery joined as a derived
-        table. A table definition carries its own columns so the
-        compiler can resolve qualified references without guessing.
+    table : orionis.orm.schema.TableDefinition, SelectPlan or KeyValues
+        Joined table description, derived query or bound keys.
     alias : str or None
         Name the joined source is referred to by inside the query, or
-        ``None`` to use its logical table name. Required for subqueries.
+        ``None`` to use its logical table name. Required for subqueries and keys.
     conditions : list of orionis.orm.query.expressions.JoinCondition
         ON conditions combined left to right.
     """
 
     join_type: JoinType
-    table: TableDefinition | SelectPlan
+    table: TableDefinition | SelectPlan | KeyValues
     alias: str | None = None
     conditions: list[JoinCondition] = field(default_factory=list)
 

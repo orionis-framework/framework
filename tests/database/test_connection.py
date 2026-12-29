@@ -97,6 +97,43 @@ class TestConnection(TestCase):
 
     # ── CRUD plans ────────────────────────────────────────────────────────────
 
+    async def testBatchUpsertFallsBackWithoutWriting(self) -> None:
+        """
+        Decline unsupported drivers, older servers and caller-managed transactions.
+
+        Returns
+        -------
+        None
+            Leave writes to the ordered fallback without opening unsupported drivers.
+        """
+        plan = InsertPlan(self._table, [{"id": 1, "name": "one"}])
+        unsupported = Connection("mysql", {"driver": "mysql"})
+        self.assertFalse(await unsupported.tryBatchUpsert(plan))
+        self.assertIsNone(unsupported._engine)
+        dialect = self._connection._getEngine().dialect
+        with patch.object(dialect, "server_version_info", (3, 23, 1)):
+            self.assertFalse(await self._connection.tryBatchUpsert(plan))
+        async with self._connection.transaction():
+            self.assertFalse(await self._connection.tryBatchUpsert(plan))
+        self.assertEqual(await self._connection.select(SelectPlan(self._table)), [])
+
+    async def testBatchUpsertPropagatesExecutionErrors(self) -> None:
+        """
+        Reject retries after an execution failure unrelated to row contents.
+
+        Returns
+        -------
+        None
+            Raise the original query failure and leave the table unchanged.
+        """
+        plan = InsertPlan(self._table, [{"id": 1, "name": "one"}])
+        with (
+            patch.object(Connection, "_run", side_effect=QueryException("unavailable")),
+            self.assertRaisesRegex(QueryException, "unavailable"),
+        ):
+            await self._connection.tryBatchUpsert(plan)
+        self.assertEqual(await self._connection.select(SelectPlan(self._table)), [])
+
     async def testInsertReportsGeneratedKey(self) -> None:
         """Report the generated primary key for single-row inserts.
 

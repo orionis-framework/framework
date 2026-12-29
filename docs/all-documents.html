@@ -4772,6 +4772,22 @@
             <div class="kind">Module</div>
             <div class="privacy">PRIVATE</div>
             <div class="summary">Read bundled Orionis guides and component docs with the project interpreter.</div>
+          </li><li id="orionis.guidelines.catalog">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.catalog</div>
+            <div class="url">orionis.guidelines.catalog.html</div>
+            <div class="type">Module</div>
+            <div class="kind">Module</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Extract public signatures from package sources without importing services.</div>
+          </li><li id="orionis.guidelines.operations">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.operations</div>
+            <div class="url">orionis.guidelines.operations.html</div>
+            <div class="type">Module</div>
+            <div class="kind">Module</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Read exact declarations and focused usage notes in the selected language.</div>
           </li><li id="orionis.guidelines.search">
 
             <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.search</div>
@@ -4988,6 +5004,14 @@
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Provide http adapters response operations.</div>
+          </li><li id="orionis.http.adapters.response.framing">
+
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.response<wbr></wbr>.framing</div>
+            <div class="url">orionis.http.adapters.response.framing.html</div>
+            <div class="type">Module</div>
+            <div class="kind">Module</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select the response framing shared by ASGI and RSGI.</div>
           </li><li id="orionis.http.adapters.response.ranges">
 
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.response<wbr></wbr>.ranges</div>
@@ -24148,6 +24172,22 @@
             <div class="kind">Exception</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Raise when the request body exceeds the configured size limit.</div>
+          </li><li id="orionis.http.payload.body._chunk_size">
+
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.payload<wbr></wbr>.body<wbr></wbr>._chunk<wbr></wbr>_size</div>
+            <div class="url">orionis.http.payload.body.html#_chunk_size</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Count payload bytes even when a memory view contains multi-byte elements.</div>
+          </li><li id="orionis.http.payload.body._append_chunk">
+
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.payload<wbr></wbr>.body<wbr></wbr>._append<wbr></wbr>_chunk</div>
+            <div class="url">orionis.http.payload.body.html#_append_chunk</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Retain a single immutable chunk and allocate an accumulator only when needed.</div>
           </li><li id="orionis.http.payload.body.BodyStream">
 
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.payload<wbr></wbr>.body<wbr></wbr>.<wbr></wbr>Body<wbr></wbr>Stream</div>
@@ -24251,7 +24291,7 @@
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Buffer and return the full request body.  Idempotent.</div>
+            <div class="summary">Buffer and return the complete request body.</div>
           </li><li id="orionis.http.payload.contracts.media_types.BodyParser">
 
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.payload<wbr></wbr>.contracts<wbr></wbr>.media<wbr></wbr>_types<wbr></wbr>.<wbr></wbr>Body<wbr></wbr>Parser</div>
@@ -28995,7 +29035,15 @@
             <div class="type">Attribute</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">distinguishes "attribute absent" from a legitimate None value in getattr calls, eliminating the hasattr+getattr double-lookup.</div>
+            <div class="summary">Distinguish an absent key or attribute from an explicit None value.</div>
+          </li><li id="orionis.support.types.collection._membership_index">
+
+            <div class="fullName">orionis<wbr></wbr>.support<wbr></wbr>.types<wbr></wbr>.collection<wbr></wbr>._membership<wbr></wbr>_index</div>
+            <div class="url">orionis.support.types.collection.module.html#_membership_index</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Index hashable candidates and retain the rest for equality comparisons.</div>
           </li><li id="orionis.orm.exceptions.OrmException">
 
             <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.exceptions<wbr></wbr>.<wbr></wbr>Orm<wbr></wbr>Exception</div>
@@ -29236,6 +29284,22 @@
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Logical connector with the previous condition: <tt class="rst-docutils rst-literal">"and"</tt> or <tt class="rst-docutils rst-literal">"or"</tt>.</div>
+          </li><li id="orionis.orm.query.expressions.KeyValues">
+
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>.expressions<wbr></wbr>.<wbr></wbr>Key<wbr></wbr>Values</div>
+            <div class="url">orionis.orm.query.expressions.KeyValues.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Bind a one-column relation of requested keys for database-side comparisons.</div>
+          </li><li id="orionis.orm.query.expressions.KeyValues.keys">
+
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>.expressions<wbr></wbr>.<wbr></wbr>Key<wbr></wbr>Values<wbr></wbr>.keys</div>
+            <div class="url">orionis.orm.query.expressions.KeyValues.html#keys</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Values exposed in the joined <tt class="rst-docutils rst-literal">requested_key</tt> column.</div>
           </li><li id="orionis.orm.query.expressions.JoinExpression">
 
             <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>.expressions<wbr></wbr>.<wbr></wbr>Join<wbr></wbr>Expression</div>
@@ -29259,7 +29323,7 @@
             <div class="type">Attribute</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Joined table description, or a subquery joined as a derived table. A table definition carries its own columns so the compiler can resolve qualified references without guessing.</div>
+            <div class="summary">Joined table description, derived query or bound keys.</div>
           </li><li id="orionis.orm.query.expressions.JoinExpression.alias">
 
             <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>.expressions<wbr></wbr>.<wbr></wbr>Join<wbr></wbr>Expression<wbr></wbr>.alias</div>
@@ -29267,7 +29331,7 @@
             <div class="type">Attribute</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Name the joined source is referred to by inside the query, or <tt class="rst-docutils rst-literal">None</tt> to use its logical table name. Required for subqueries.</div>
+            <div class="summary">Name the joined source is referred to by inside the query, or <tt class="rst-docutils rst-literal">None</tt> to use its logical table name. Required for subqueries and keys.</div>
           </li><li id="orionis.orm.query.expressions.JoinExpression.conditions">
 
             <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>.expressions<wbr></wbr>.<wbr></wbr>Join<wbr></wbr>Expression<wbr></wbr>.conditions</div>
@@ -35933,6 +35997,14 @@
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Normalize a storage path and require it to reference a file.</div>
+          </li><li id="orionis.storage.paths._public_url">
+
+            <div class="fullName">orionis<wbr></wbr>.storage<wbr></wbr>.paths<wbr></wbr>._public<wbr></wbr>_url</div>
+            <div class="url">orionis.storage.paths.html#_public_url</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Append an encoded file path to the disk's configured URL prefix.</div>
           </li><li id="orionis.storage.paths._LEGACY_EXPORTS">
 
             <div class="fullName">orionis<wbr></wbr>.storage<wbr></wbr>.paths<wbr></wbr>._LEGACY<wbr></wbr>_EXPORTS</div>
@@ -46489,6 +46561,14 @@ Please call create() first.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Resolve the scheduler class and build its instance.</div>
+          </li><li id="orionis.Application.__setConfigOverrides">
+
+            <div class="fullName">orionis<wbr></wbr>.<wbr></wbr>Application<wbr></wbr>.__set<wbr></wbr>Config<wbr></wbr>Overrides</div>
+            <div class="url">orionis.Application.html#__setConfigOverrides</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Replace one section of overrides during mutable bootstrap.</div>
           </li><li id="orionis.Application.withConfigApp">
 
             <div class="fullName">orionis<wbr></wbr>.<wbr></wbr>Application<wbr></wbr>.with<wbr></wbr>Config<wbr></wbr>App</div>
@@ -53537,6 +53617,14 @@ Please call create() first.</tt>.</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Error message used when transaction control has no active transaction.</div>
+          </li><li id="orionis.database.connection._UPSERT_VERSIONS">
+
+            <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.connection<wbr></wbr>._UPSERT<wbr></wbr>_VERSIONS</div>
+            <div class="url">orionis.database.connection.module.html#_UPSERT_VERSIONS</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Minimum server versions supporting an explicit ON CONFLICT update target.</div>
           </li><li id="orionis.database.connection._DATA_STATEMENT">
 
             <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.connection<wbr></wbr>._DATA<wbr></wbr>_STATEMENT</div>
@@ -54233,6 +54321,14 @@ Please call create() first.</tt>.</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Bound IN lists and leave room for the expiration parameter on eviction.</div>
+          </li><li id="orionis.cache.stores.database._WRITE_BATCH_SIZE">
+
+            <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.stores<wbr></wbr>.database<wbr></wbr>._WRITE<wbr></wbr>_BATCH<wbr></wbr>_SIZE</div>
+            <div class="url">orionis.cache.stores.database.html#_WRITE_BATCH_SIZE</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Keep three parameters per row below SQLite's historical 999-variable limit.</div>
           </li><li id="orionis.cache.stores.database._build_entries_table">
 
             <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.stores<wbr></wbr>.database<wbr></wbr>._build<wbr></wbr>_entries<wbr></wbr>_table</div>
@@ -54377,6 +54473,14 @@ Please call create() first.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Store <em>value</em> under <em>key</em> with an optional TTL in seconds.</div>
+          </li><li id="orionis.cache.stores.database.DatabaseCacheBackend.__storeEntry">
+
+            <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.stores<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Database<wbr></wbr>Cache<wbr></wbr>Backend<wbr></wbr>.__store<wbr></wbr>Entry</div>
+            <div class="url">orionis.cache.stores.database.DatabaseCacheBackend.html#__storeEntry</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Update or insert one encoded entry using portable statements.</div>
           </li><li id="orionis.cache.stores.database.DatabaseCacheBackend.__insertOrRetryUpdate">
 
             <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.stores<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Database<wbr></wbr>Cache<wbr></wbr>Backend<wbr></wbr>.__insert<wbr></wbr>Or<wbr></wbr>Retry<wbr></wbr>Update</div>
@@ -54441,6 +54545,14 @@ Please call create() first.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Fetch a bounded key group and evict only rows that remain expired.</div>
+          </li><li id="orionis.cache.stores.database.DatabaseCacheBackend.__readAliases">
+
+            <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.stores<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Database<wbr></wbr>Cache<wbr></wbr>Backend<wbr></wbr>.__read<wbr></wbr>Aliases</div>
+            <div class="url">orionis.cache.stores.database.DatabaseCacheBackend.html#__readAliases</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Resolve non-exact matches with the database column's own collation.</div>
           </li><li id="orionis.cache.stores.database.DatabaseCacheBackend.multiSet">
 
             <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.stores<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Database<wbr></wbr>Cache<wbr></wbr>Backend<wbr></wbr>.multi<wbr></wbr>Set</div>
@@ -54449,6 +54561,14 @@ Please call create() first.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Store multiple key/value pairs with an optional shared TTL.</div>
+          </li><li id="orionis.cache.stores.database.DatabaseCacheBackend.__storeBatch">
+
+            <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.stores<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Database<wbr></wbr>Cache<wbr></wbr>Backend<wbr></wbr>.__store<wbr></wbr>Batch</div>
+            <div class="url">orionis.cache.stores.database.DatabaseCacheBackend.html#__storeBatch</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Upsert a bounded batch or fall back to individual writes in input order.</div>
           </li><li id="orionis.cache.stores.database.DatabaseCacheBackend.add">
 
             <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.stores<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Database<wbr></wbr>Cache<wbr></wbr>Backend<wbr></wbr>.add</div>
@@ -67123,6 +67243,14 @@ caches, Python bytecode, and build artifacts.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Find the next cron match within the task's scheduling window.</div>
+          </li><li id="orionis.console.fluent.task._is_integer">
+
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.fluent<wbr></wbr>.task<wbr></wbr>._is<wbr></wbr>_integer</div>
+            <div class="url">orionis.console.fluent.task.module.html#_is_integer</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Distinguish integer schedule fields from boolean flags.</div>
           </li><li id="orionis.console.fluent.Task">
 
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.fluent<wbr></wbr>.<wbr></wbr>Task</div>
@@ -68052,6 +68180,14 @@ integer.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Schedule event to run every seven days at a specific hour, minute, and second.</div>
+          </li><li id="orionis.console.fluent.Task.__weekdayAt">
+
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.fluent<wbr></wbr>.<wbr></wbr>Task<wbr></wbr>.__weekday<wbr></wbr>At</div>
+            <div class="url">orionis.console.fluent.Task.html#__weekdayAt</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Schedule a validated weekly time in the task's timezone.</div>
           </li><li id="orionis.console.fluent.Task.everyMondayAt">
 
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.fluent<wbr></wbr>.<wbr></wbr>Task<wbr></wbr>.every<wbr></wbr>Monday<wbr></wbr>At</div>
@@ -70645,6 +70781,14 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Observe task failures and dispatch the matching event listener.</div>
+          </li><li id="orionis.console.tasks.schedule.Schedule.__notifyListener">
+
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.tasks<wbr></wbr>.schedule<wbr></wbr>.<wbr></wbr>Schedule<wbr></wbr>.__notify<wbr></wbr>Listener</div>
+            <div class="url">orionis.console.tasks.schedule.Schedule.html#__notifyListener</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Dispatch a scheduler or task event through the supervised listener path.</div>
           </li><li id="orionis.console.tasks.schedule.Schedule.__createManagedTask">
 
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.tasks<wbr></wbr>.schedule<wbr></wbr>.<wbr></wbr>Schedule<wbr></wbr>.__create<wbr></wbr>Managed<wbr></wbr>Task</div>
@@ -71372,7 +71516,7 @@ been started.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Aggregate the complete compound or grouped query through a derived table.</div>
+            <div class="summary">Aggregate projected rows from a union, grouped or distinct query.</div>
           </li><li id="orionis.database.SQLCompiler._applyUnions">
 
             <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>SQLCompiler<wbr></wbr>._apply<wbr></wbr>Unions</div>
@@ -71460,7 +71604,15 @@ been started.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Build a joined table or an aliased subquery source.</div>
+            <div class="summary">Build a joined table, aliased subquery or bound key relation.</div>
+          </li><li id="orionis.database.SQLCompiler._keySource">
+
+            <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>SQLCompiler<wbr></wbr>._key<wbr></wbr>Source</div>
+            <div class="url">orionis.database.SQLCompiler.html#_keySource</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Build a bound relation that retains the requested spelling of each key.</div>
           </li><li id="orionis.database.SQLCompiler._readSource">
 
             <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>SQLCompiler<wbr></wbr>._read<wbr></wbr>Source</div>
@@ -71557,6 +71709,14 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Compile row mappings into an executable INSERT statement.</div>
+          </li><li id="orionis.database.SQLCompiler.compileBatchUpsert">
+
+            <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>SQLCompiler<wbr></wbr>.compile<wbr></wbr>Batch<wbr></wbr>Upsert</div>
+            <div class="url">orionis.database.SQLCompiler.html#compileBatchUpsert</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Build a multi-row insert that updates supplied fields on key conflicts.</div>
           </li><li id="orionis.database.SQLCompiler._mixedInsertTable">
 
             <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>SQLCompiler<wbr></wbr>._mixed<wbr></wbr>Insert<wbr></wbr>Table</div>
@@ -71877,6 +72037,14 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Execute an INSERT plan and report its key and row count.</div>
+          </li><li id="orionis.database.Connection.tryBatchUpsert">
+
+            <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Connection<wbr></wbr>.try<wbr></wbr>Batch<wbr></wbr>Upsert</div>
+            <div class="url">orionis.database.Connection.html#tryBatchUpsert</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Insert or update a complete batch outside caller-managed transactions.</div>
           </li><li id="orionis.database.Connection._insertRows">
 
             <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Connection<wbr></wbr>._insert<wbr></wbr>Rows</div>
@@ -72421,6 +72589,14 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Run an INSERT statement described by the given plan.</div>
+          </li><li id="orionis.database.contracts.IConnection.tryBatchUpsert">
+
+            <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.contracts<wbr></wbr>.<wbr></wbr>IConnection<wbr></wbr>.try<wbr></wbr>Batch<wbr></wbr>Upsert</div>
+            <div class="url">orionis.database.contracts.IConnection.html#tryBatchUpsert</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Attempt an ordered batch insert with updates on primary-key conflicts.</div>
           </li><li id="orionis.database.contracts.IConnection.update">
 
             <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.contracts<wbr></wbr>.<wbr></wbr>IConnection<wbr></wbr>.update</div>
@@ -77733,6 +77909,198 @@ been started.</tt>.</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Yield control between the pre- and post-startup display steps.</div>
+          </li><li id="orionis.guidelines.catalog.FORMAT">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.catalog<wbr></wbr>.FORMAT</div>
+            <div class="url">orionis.guidelines.catalog.html#FORMAT</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the on-disk signature format independently of the package version.</div>
+          </li><li id="orionis.guidelines.catalog.FACADE">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.catalog<wbr></wbr>.FACADE</div>
+            <div class="url">orionis.guidelines.catalog.html#FACADE</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the supported public import path for facade classes.</div>
+          </li><li id="orionis.guidelines.catalog.Signatures">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.catalog<wbr></wbr>.<wbr></wbr>Signatures</div>
+            <div class="url">orionis.guidelines.catalog.html#Signatures</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Type Alias</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Group signatures with their source line by method, preserving overload order.</div>
+          </li><li id="orionis.guidelines.catalog.source">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.catalog<wbr></wbr>.source</div>
+            <div class="url">orionis.guidelines.catalog.html#source</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Read a package source with canonical newlines and no filesystem redirects.</div>
+          </li><li id="orionis.guidelines.catalog.exports">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.catalog<wbr></wbr>.exports</div>
+            <div class="url">orionis.guidelines.catalog.html#exports</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Locate typed facades through the package's explicit lazy exports.</div>
+          </li><li id="orionis.guidelines.catalog._signature">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.catalog<wbr></wbr>._signature</div>
+            <div class="url">orionis.guidelines.catalog.html#_signature</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Render a bound method with generic, positional and keyword constraints.</div>
+          </li><li id="orionis.guidelines.catalog.declarations">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.catalog<wbr></wbr>.declarations</div>
+            <div class="url">orionis.guidelines.catalog.html#declarations</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Extract public methods defined on a single class.</div>
+          </li><li id="orionis.guidelines.catalog.revision">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.catalog<wbr></wbr>.revision</div>
+            <div class="url">orionis.guidelines.catalog.html#revision</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the exact declaration source independent of checkout location.</div>
+          </li><li id="orionis.guidelines.catalog.build_catalog">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.catalog<wbr></wbr>.build<wbr></wbr>_catalog</div>
+            <div class="url">orionis.guidelines.catalog.html#build_catalog</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Generate deterministic per-facade resources in a distribution staging tree.</div>
+          </li><li id="orionis.guidelines.operations._COMPONENTS">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.operations<wbr></wbr>._COMPONENTS</div>
+            <div class="url">orionis.guidelines.operations.html#_COMPONENTS</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Connect facade names to manuals when lowercasing the name is insufficient.</div>
+          </li><li id="orionis.guidelines.operations._VALIDATOR">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.operations<wbr></wbr>._VALIDATOR</div>
+            <div class="url">orionis.guidelines.operations.html#_VALIDATOR</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the validator independently of the schema base and database facade.</div>
+          </li><li id="orionis.guidelines.operations._BOOTSTRAP">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.operations<wbr></wbr>._BOOTSTRAP</div>
+            <div class="url">orionis.guidelines.operations.html#_BOOTSTRAP</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the application instance method available during bootstrap.</div>
+          </li><li id="orionis.guidelines.operations._STREAM">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.operations<wbr></wbr>._STREAM</div>
+            <div class="url">orionis.guidelines.operations.html#_STREAM</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the asynchronous generator on an MCP client instance.</div>
+          </li><li id="orionis.guidelines.operations._MAIL_SEND">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.operations<wbr></wbr>._MAIL<wbr></wbr>_SEND</div>
+            <div class="url">orionis.guidelines.operations.html#_MAIL_SEND</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the three mail overloads independently of their implementation.</div>
+          </li><li id="orionis.guidelines.operations._ROUTING">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.operations<wbr></wbr>._ROUTING</div>
+            <div class="url">orionis.guidelines.operations.html#_ROUTING</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the short routing name shared by both public imports.</div>
+          </li><li id="orionis.guidelines.operations._DIRECT">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.operations<wbr></wbr>._DIRECT</div>
+            <div class="url">orionis.guidelines.operations.html#_DIRECT</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Map non-facade operations to their exact implementation and manual.</div>
+          </li><li id="orionis.guidelines.operations._ALIASES">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.operations<wbr></wbr>._ALIASES</div>
+            <div class="url">orionis.guidelines.operations.html#_ALIASES</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Accept short names only for explicitly supported non-facade operations.</div>
+          </li><li id="orionis.guidelines.operations._CONTRACTS">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.operations<wbr></wbr>._CONTRACTS</div>
+            <div class="url">orionis.guidelines.operations.html#_CONTRACTS</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Cross-check contextual guidance against the corresponding public contract.</div>
+          </li><li id="orionis.guidelines.operations._NOTES">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.operations<wbr></wbr>._NOTES</div>
+            <div class="url">orionis.guidelines.operations.html#_NOTES</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Pair contextual usage notes with public evidence under shared symbol IDs.</div>
+          </li><li id="orionis.guidelines.operations._lookup">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.operations<wbr></wbr>._lookup</div>
+            <div class="url">orionis.guidelines.operations.html#_lookup</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select one member from a matching index or parse its current source.</div>
+          </li><li id="orionis.guidelines.operations._matches">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.operations<wbr></wbr>._matches</div>
+            <div class="url">orionis.guidelines.operations.html#_matches</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Compare overloads before displaying a contextual example.</div>
+          </li><li id="orionis.guidelines.operations._guidance">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.operations<wbr></wbr>._guidance</div>
+            <div class="url">orionis.guidelines.operations.html#_guidance</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select localized usage notes only when signatures agree.</div>
+          </li><li id="orionis.guidelines.operations._card">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.operations<wbr></wbr>._card</div>
+            <div class="url">orionis.guidelines.operations.html#_card</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Render a single public identity with its full declarations and evidence.</div>
+          </li><li id="orionis.guidelines.operations.operation">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.operations<wbr></wbr>.operation</div>
+            <div class="url">orionis.guidelines.operations.html#operation</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Resolve a case-sensitive operation without inferring dynamic members.</div>
           </li><li id="orionis.guidelines.search._MAX_HITS">
 
             <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.search<wbr></wbr>._MAX<wbr></wbr>_HITS</div>
@@ -77869,6 +78237,14 @@ been started.</tt>.</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Read an inclusive one-based line range with the original line numbers.</div>
+          </li><li id="orionis.guidelines.__main__._validate_operation">
+
+            <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.__main__<wbr></wbr>._validate<wbr></wbr>_operation</div>
+            <div class="url">orionis.guidelines.__main__.html#_validate_operation</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Restrict operation lookup to exact public names and a language.</div>
           </li><li id="orionis.guidelines.__main__._validate_options">
 
             <div class="fullName">orionis<wbr></wbr>.guidelines<wbr></wbr>.__main__<wbr></wbr>._validate<wbr></wbr>_options</div>
@@ -82149,6 +82525,38 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Send the HTTP response using the underlying protocol transport.</div>
+          </li><li id="orionis.http.adapters.response.framing._NO_CONTENT">
+
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.response<wbr></wbr>.framing<wbr></wbr>._NO<wbr></wbr>_CONTENT</div>
+            <div class="url">orionis.http.adapters.response.framing.html#_NO_CONTENT</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify final statuses that never carry response content.</div>
+          </li><li id="orionis.http.adapters.response.framing._FRAMING_FIELDS">
+
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.response<wbr></wbr>.framing<wbr></wbr>._FRAMING<wbr></wbr>_FIELDS</div>
+            <div class="url">orionis.http.adapters.response.framing.html#_FRAMING_FIELDS</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify fields to reconsider when a response has no content.</div>
+          </li><li id="orionis.http.adapters.response.framing._head_headers">
+
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.response<wbr></wbr>.framing<wbr></wbr>._head<wbr></wbr>_headers</div>
+            <div class="url">orionis.http.adapters.response.framing.html#_head_headers</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Preserve a known representation length without pulling a stream.</div>
+          </li><li id="orionis.http.adapters.response.framing.empty_response_headers">
+
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.response<wbr></wbr>.framing<wbr></wbr>.empty<wbr></wbr>_response<wbr></wbr>_headers</div>
+            <div class="url">orionis.http.adapters.response.framing.html#empty_response_headers</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Prepare headers for an empty transfer without mutating the response.</div>
           </li><li id="orionis.http.adapters.response.ranges.parse_range">
 
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.response<wbr></wbr>.ranges<wbr></wbr>.parse<wbr></wbr>_range</div>
@@ -82197,14 +82605,14 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Send the HTTP response using the ASGI protocol.</div>
-          </li><li id="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__sendHead">
+          </li><li id="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__sendEmpty">
 
-            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.response<wbr></wbr>.asgi<wbr></wbr>.<wbr></wbr>ASGIResponse<wbr></wbr>Adapter<wbr></wbr>.__send<wbr></wbr>Head</div>
-            <div class="url">orionis.http.adapters.response.asgi.ASGIResponseAdapter.html#__sendHead</div>
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.response<wbr></wbr>.asgi<wbr></wbr>.<wbr></wbr>ASGIResponse<wbr></wbr>Adapter<wbr></wbr>.__send<wbr></wbr>Empty</div>
+            <div class="url">orionis.http.adapters.response.asgi.ASGIResponseAdapter.html#__sendEmpty</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Send HEAD framing without starting an event producer.</div>
+            <div class="summary">Send an empty response without starting a body producer.</div>
           </li><li id="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__waitDisconnect">
 
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.response<wbr></wbr>.asgi<wbr></wbr>.<wbr></wbr>ASGIResponse<wbr></wbr>Adapter<wbr></wbr>.__wait<wbr></wbr>Disconnect</div>
@@ -82221,14 +82629,6 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Send and close a stream with transport backpressure.</div>
-          </li><li id="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__ensureContentLength">
-
-            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.response<wbr></wbr>.asgi<wbr></wbr>.<wbr></wbr>ASGIResponse<wbr></wbr>Adapter<wbr></wbr>.__ensure<wbr></wbr>Content<wbr></wbr>Length</div>
-            <div class="url">orionis.http.adapters.response.asgi.ASGIResponseAdapter.html#__ensureContentLength</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Add content-length to headers if absent, reflecting the body size.</div>
           </li><li id="orionis.http.adapters.response.asgi.ASGIResponseAdapter.__fileRangeIterator">
 
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.response<wbr></wbr>.asgi<wbr></wbr>.<wbr></wbr>ASGIResponse<wbr></wbr>Adapter<wbr></wbr>.__file<wbr></wbr>Range<wbr></wbr>Iterator</div>
@@ -82269,14 +82669,14 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Deliver an ordinary stream or observe disconnects for an event stream.</div>
-          </li><li id="orionis.http.adapters.response.rsgi.RSGIResponseAdapter.__sendHead">
+          </li><li id="orionis.http.adapters.response.rsgi.RSGIResponseAdapter.__sendEmpty">
 
-            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.response<wbr></wbr>.rsgi<wbr></wbr>.<wbr></wbr>RSGIResponse<wbr></wbr>Adapter<wbr></wbr>.__send<wbr></wbr>Head</div>
-            <div class="url">orionis.http.adapters.response.rsgi.RSGIResponseAdapter.html#__sendHead</div>
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.response<wbr></wbr>.rsgi<wbr></wbr>.<wbr></wbr>RSGIResponse<wbr></wbr>Adapter<wbr></wbr>.__send<wbr></wbr>Empty</div>
+            <div class="url">orionis.http.adapters.response.rsgi.RSGIResponseAdapter.html#__sendEmpty</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Send HEAD metadata without starting an event producer.</div>
+            <div class="summary">Send an empty response without starting a body producer.</div>
           </li><li id="orionis.http.adapters.response.rsgi.RSGIResponseAdapter.__waitDisconnect">
 
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.response<wbr></wbr>.rsgi<wbr></wbr>.<wbr></wbr>RSGIResponse<wbr></wbr>Adapter<wbr></wbr>.__wait<wbr></wbr>Disconnect</div>
@@ -82301,14 +82701,6 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Send a file or the byte interval selected by the request.</div>
-          </li><li id="orionis.http.adapters.response.rsgi.RSGIResponseAdapter.__ensureContentLength">
-
-            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.response<wbr></wbr>.rsgi<wbr></wbr>.<wbr></wbr>RSGIResponse<wbr></wbr>Adapter<wbr></wbr>.__ensure<wbr></wbr>Content<wbr></wbr>Length</div>
-            <div class="url">orionis.http.adapters.response.rsgi.RSGIResponseAdapter.html#__ensureContentLength</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Add content-length to headers if absent, reflecting the body size.</div>
           </li><li id="orionis.http.adapters.websocket.failure.disconnected">
 
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.adapters<wbr></wbr>.websocket<wbr></wbr>.failure<wbr></wbr>.disconnected</div>
@@ -92285,6 +92677,14 @@ been started.</tt>.</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Inspect contract data and distinguish schema names from sample values.</div>
+          </li><li id="orionis.http.openapi.privacy._inspect">
+
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.openapi<wbr></wbr>.privacy<wbr></wbr>._inspect</div>
+            <div class="url">orionis.http.openapi.privacy.html#_inspect</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reuse key classifications while checking each value in its own context.</div>
           </li><li id="orionis.http.openapi.builder._snapshot">
 
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.openapi<wbr></wbr>.builder<wbr></wbr>._snapshot</div>
@@ -97133,6 +97533,14 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Discard cached lines for changed, added or deleted group files.</div>
+          </li><li id="orionis.localization.translator._PLACEHOLDER">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.translator<wbr></wbr>._PLACEHOLDER</div>
+            <div class="url">orionis.localization.translator.module.html#_PLACEHOLDER</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Match a complete placeholder, including Unicode letters, digits and underscores.</div>
           </li><li id="orionis.localization.translator._EXACT_PATTERN">
 
             <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.translator<wbr></wbr>._EXACT<wbr></wbr>_PATTERN</div>
@@ -108854,6 +109262,14 @@ ResourceLink</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Signal the worker to stop without closing application services.</div>
+          </li><li id="orionis.queues.failed.repository._failure_key">
+
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.failed<wbr></wbr>.repository<wbr></wbr>._failure<wbr></wbr>_key</div>
+            <div class="url">orionis.queues.failed.repository.html#_failure_key</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Resolve the contract keyword or the SQL repository's original spelling.</div>
           </li><li id="orionis.queues.failed.repository.DatabaseFailedJobRepository">
 
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.failed<wbr></wbr>.repository<wbr></wbr>.<wbr></wbr>Database<wbr></wbr>Failed<wbr></wbr>Job<wbr></wbr>Repository</div>
@@ -113973,6 +114389,22 @@ field.</tt>.</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Resolve the local target path for a download operation.</div>
+          </li><li id="orionis.storage.drivers.functions._acl_for">
+
+            <div class="fullName">orionis<wbr></wbr>.storage<wbr></wbr>.drivers<wbr></wbr>.functions<wbr></wbr>._acl<wbr></wbr>_for</div>
+            <div class="url">orionis.storage.drivers.functions.html#_acl_for</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Resolve a visibility level using the provider's access control names.</div>
+          </li><li id="orionis.storage.drivers.functions._list_keys">
+
+            <div class="fullName">orionis<wbr></wbr>.storage<wbr></wbr>.drivers<wbr></wbr>.functions<wbr></wbr>._list<wbr></wbr>_keys</div>
+            <div class="url">orionis.storage.drivers.functions.html#_list_keys</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">List objects by directory prefix and drain the SDK call on cancellation.</div>
           </li><li id="orionis.storage.drivers.functions.filter_files">
 
             <div class="fullName">orionis<wbr></wbr>.storage<wbr></wbr>.drivers<wbr></wbr>.functions<wbr></wbr>.filter<wbr></wbr>_files</div>
@@ -116117,14 +116549,6 @@ field.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">List every object name under <em>prefix</em>.</div>
-          </li><li id="orionis.storage.drivers.GoogleStorageDriver.__aclFor">
-
-            <div class="fullName">orionis<wbr></wbr>.storage<wbr></wbr>.drivers<wbr></wbr>.<wbr></wbr>Google<wbr></wbr>Storage<wbr></wbr>Driver<wbr></wbr>.__acl<wbr></wbr>For</div>
-            <div class="url">orionis.storage.drivers.GoogleStorageDriver.html#__aclFor</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Map a visibility level onto a GCS predefined ACL.</div>
           </li><li id="orionis.storage.drivers.GoogleStorageDriver.__urlFor">
 
             <div class="fullName">orionis<wbr></wbr>.storage<wbr></wbr>.drivers<wbr></wbr>.<wbr></wbr>Google<wbr></wbr>Storage<wbr></wbr>Driver<wbr></wbr>.__url<wbr></wbr>For</div>
@@ -116549,14 +116973,6 @@ field.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Build a metadata snapshot for <em>normalized</em> synchronously.</div>
-          </li><li id="orionis.storage.drivers.LocalStorageDriver.__buildUrl">
-
-            <div class="fullName">orionis<wbr></wbr>.storage<wbr></wbr>.drivers<wbr></wbr>.<wbr></wbr>Local<wbr></wbr>Storage<wbr></wbr>Driver<wbr></wbr>.__build<wbr></wbr>Url</div>
-            <div class="url">orionis.storage.drivers.LocalStorageDriver.html#__buildUrl</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Build the public URL for <em>normalized</em>.</div>
           </li><li id="orionis.storage.drivers.LocalStorageDriver.__downloadSync">
 
             <div class="fullName">orionis<wbr></wbr>.storage<wbr></wbr>.drivers<wbr></wbr>.<wbr></wbr>Local<wbr></wbr>Storage<wbr></wbr>Driver<wbr></wbr>.__download<wbr></wbr>Sync</div>
@@ -116845,14 +117261,6 @@ field.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">List entries under <em>normalized</em>.</div>
-          </li><li id="orionis.storage.drivers.MemoryStorageDriver.__buildUrl">
-
-            <div class="fullName">orionis<wbr></wbr>.storage<wbr></wbr>.drivers<wbr></wbr>.<wbr></wbr>Memory<wbr></wbr>Storage<wbr></wbr>Driver<wbr></wbr>.__build<wbr></wbr>Url</div>
-            <div class="url">orionis.storage.drivers.MemoryStorageDriver.html#__buildUrl</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Build the public URL for <em>normalized</em>.</div>
           </li><li id="orionis.storage.drivers.MemoryStorageDriver.__digest">
 
             <div class="fullName">orionis<wbr></wbr>.storage<wbr></wbr>.drivers<wbr></wbr>.<wbr></wbr>Memory<wbr></wbr>Storage<wbr></wbr>Driver<wbr></wbr>.__digest</div>
@@ -117205,14 +117613,6 @@ field.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">List every object key under <em>prefix</em>.</div>
-          </li><li id="orionis.storage.drivers.S3StorageDriver.__aclFor">
-
-            <div class="fullName">orionis<wbr></wbr>.storage<wbr></wbr>.drivers<wbr></wbr>.<wbr></wbr>S3<wbr></wbr>Storage<wbr></wbr>Driver<wbr></wbr>.__acl<wbr></wbr>For</div>
-            <div class="url">orionis.storage.drivers.S3StorageDriver.html#__aclFor</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Map a visibility level onto an S3 canned ACL.</div>
           </li><li id="orionis.storage.drivers.S3StorageDriver.__putArgs">
 
             <div class="fullName">orionis<wbr></wbr>.storage<wbr></wbr>.drivers<wbr></wbr>.<wbr></wbr>S3<wbr></wbr>Storage<wbr></wbr>Driver<wbr></wbr>.__put<wbr></wbr>Args</div>
@@ -118262,7 +118662,7 @@ byte.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Compute the hash value of the collection.</div>
+            <div class="summary">Hash sequence items in order or mapping keys independently of order.</div>
           </li><li id="orionis.support.types.Collection.__init__">
 
             <div class="fullName">orionis<wbr></wbr>.support<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Collection<wbr></wbr>.__init__</div>
@@ -118663,6 +119063,14 @@ byte.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Filter items where a given key's value is not in a list of values.</div>
+          </li><li id="orionis.support.types.Collection.__filterMembership">
+
+            <div class="fullName">orionis<wbr></wbr>.support<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Collection<wbr></wbr>.__filter<wbr></wbr>Membership</div>
+            <div class="url">orionis.support.types.Collection.html#__filterMembership</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select items by native equality or matching string representations.</div>
           </li><li id="orionis.support.types.Collection.zip">
 
             <div class="fullName">orionis<wbr></wbr>.support<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Collection<wbr></wbr>.zip</div>
@@ -118694,15 +119102,15 @@ byte.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Retrieve values from items using a key or callback.</div>
+            <div class="summary">Read aggregate values by literal dictionary key, attribute or callback.</div>
           </li><li id="orionis.support.types.Collection.__dataGet">
 
             <div class="fullName">orionis<wbr></wbr>.support<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Collection<wbr></wbr>.__data<wbr></wbr>Get</div>
             <div class="url">orionis.support.types.Collection.html#__dataGet</div>
             <div class="type">Function</div>
-            <div class="kind">Method</div>
+            <div class="kind">Static Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Retrieve a value from an item using a nested key notation.</div>
+            <div class="summary">Retrieve a value from an item using nested key notation.</div>
           </li><li id="orionis.support.types.Collection.__value">
 
             <div class="fullName">orionis<wbr></wbr>.support<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Collection<wbr></wbr>.__value</div>
@@ -118716,9 +119124,9 @@ byte.</tt>.</div>
             <div class="fullName">orionis<wbr></wbr>.support<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Collection<wbr></wbr>.__check<wbr></wbr>Is<wbr></wbr>Callable</div>
             <div class="url">orionis.support.types.Collection.html#__checkIsCallable</div>
             <div class="type">Function</div>
-            <div class="kind">Method</div>
+            <div class="kind">Static Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Check if the given callback is callable.</div>
+            <div class="summary">Require a callable before processing collection items.</div>
           </li><li id="orionis.support.types.Collection.__makeComparison">
 
             <div class="fullName">orionis<wbr></wbr>.support<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Collection<wbr></wbr>.__make<wbr></wbr>Comparison</div>

@@ -7,6 +7,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from unittest.mock import patch
 from orionis.database.connection_manager import ConnectionManager
+from orionis.database.exceptions import QueryException
 from orionis.orm.exceptions import InvalidQueryException
 from orionis.orm.query_builder import QueryBuilder
 from orionis.orm.resolver import ConnectionResolver
@@ -108,6 +109,128 @@ class TestRawQueryBuilder(TestCase):
         connection = self._manager.connection()
         await connection.createTable(_users_table())
         await connection.createTable(_posts_table())
+
+    async def testBoundedUnionBranchesKeepLocalOrderingAndBounds(self) -> None:
+        """
+        Execute both union operators with a separately bounded right branch.
+
+        Returns
+        -------
+        None
+            Verify page counts and row identities across all read terminals.
+        """
+        await DB.table("users").insert([{"name": n, "active": True} for n in "AAAAB"])
+        for operator in ("union", "unionAll"):
+            with self.subTest(operator=operator):
+                left = DB.table("users").select("id").where("id", 1)
+                right = DB.table("users").select("id").orderBy("id", "desc").limit(1)
+                query = getattr(left, operator)(right).orderBy("id")
+                self.assertEqual(list(await query.get()), [{"id": 1}, {"id": 5}])
+                self.assertEqual(await query.first(), {"id": 1})
+                self.assertTrue(await query.exists())
+                self.assertEqual(await query.count(), 2)
+                page = await query.paginate(page=2, per_page=1)
+                self.assertEqual(page.total, 2)
+                self.assertEqual(list(page.items), [{"id": 5}])
+
+    async def testOrderedLimitedOffsetAndNestedBranches(self) -> None:
+        """
+        Preserve independent branch scopes and mixed union semantics.
+
+        Returns
+        -------
+        None
+            Verify individual clauses, aliases, duplicates and nested bounds.
+        """
+        await DB.table("users").insert([{"name": n, "active": True} for n in "ABC"])
+        ids = DB.table("users").select("id")
+        for branch, expected in (
+            (ids.clone().orderBy("id", "desc"), [1, 1, 2, 3]),
+            (ids.clone().limit(0), [1]),
+            (ids.clone().where("id", 3).limit(1), [1, 3]),
+            (ids.clone().orderBy("id").offset(1), [1, 2, 3]),
+            (ids.clone().where("id", 2).offset(1), [1]),
+        ):
+            with self.subTest(expected=expected):
+                query = ids.clone().where("id", 1).unionAll(branch).orderBy("id")
+                self.assertEqual([r["id"] for r in await query.get()], expected)
+        projected = DB.table("users").selectRaw("id", alias="item_id")
+        first = projected.clone().where("id", 1)
+        nested = (
+            projected.clone()
+            .where("id", 2)
+            .unionAll(projected.clone().orderBy("id", "desc").limit(1))
+            .orderBy("item_id")
+            .offset(1)
+        )
+        mixed = first.clone().union(first).unionAll(first).unionAll(nested)
+        rows = await mixed.orderBy("item_id").get()
+        self.assertEqual([row["item_id"] for row in rows], [1, 1, 3])
+
+    async def testFirstPreservesExplicitBounds(self) -> None:
+        """
+        Keep zero limits and offsets on reusable table builders.
+
+        Returns
+        -------
+        None
+            Check that probes leave the original query unchanged.
+        """
+        await DB.table("users").insert([{"name": n, "active": True} for n in "ABC"])
+        query = DB.table("users").orderBy("id").offset(1).limit(0)
+        self.assertIsNone(await query.first())
+        self.assertEqual(list(await query.get()), [])
+        self.assertTrue(await query.exists())
+        self.assertEqual(await query.count(), 3)
+        self.assertEqual((await query.limit(1).first())["name"], "B")
+        self.assertEqual((await query.limit(2).first())["name"], "B")
+        self.assertEqual(len(await query.get()), 2)
+
+    async def testAggregateProjectedRowsInsteadOfAnArbitraryGroup(self) -> None:
+        """
+        Aggregate the projected rows of grouped and distinct queries.
+
+        Returns
+        -------
+        None
+            Cover aliases, absent projection columns, HAVING and empty inputs.
+        """
+        await DB.table("users").insert([{"name": n, "active": True} for n in "AAAAB"])
+        distinct = DB.table("users").select("name").distinct()
+        self.assertEqual(await distinct.count("name"), 2)
+        grouped = DB.table("users").groupBy("name")
+        self.assertEqual(await grouped.count("name"), 2)
+        with self.assertRaisesRegex(QueryException, "Unknown column 'id'"):
+            await grouped.sum("id")
+        totals = grouped.selectRaw("SUM(id)", alias="amount")
+        self.assertEqual(await totals.sum("amount"), 15)
+        self.assertEqual(await totals.avg("amount"), 7.5)
+        self.assertEqual(await totals.min("amount"), 5)
+        self.assertEqual(await totals.max("amount"), 10)
+        totals.havingRaw("COUNT(*) > :n", {"n": 1})
+        self.assertEqual(await totals.sum("amount"), 10)
+        totals.where("id", 100)
+        self.assertEqual(await totals.count("amount"), 0)
+        self.assertEqual(await totals.sum("amount"), 0)
+        self.assertIsNone(await totals.avg("amount"))
+        self.assertIsNone(await totals.min("amount"))
+
+    async def testProjectedCountsSkipNullValuesButCountRows(self) -> None:
+        """
+        Distinguish nullable projected values from complete rows.
+
+        Returns
+        -------
+        None
+            Preserve SQL null handling for grouped and distinct projections.
+        """
+        await self._manager.connection().statement("CREATE TABLE scores (score INT)")
+        await DB.table("scores").insert([{"score": v} for v in (2, 2, 4, None, None)])
+        scores = DB.table("scores").select("score")
+        for query in (scores.clone().distinct(), scores.clone().groupBy("score")):
+            self.assertEqual(await query.count(), 3)
+            self.assertEqual(await query.count("score"), 2)
+            self.assertEqual(await query.sum("score"), 6)
 
     async def testDatetimeBindsWithoutCachedTableMetadata(self) -> None:
         """Use local wall time for SQLite writes and filters on a bare table.

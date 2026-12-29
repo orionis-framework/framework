@@ -9,7 +9,7 @@ include = ["orionis", "orionis.*"]
 [project]
 name = "orionis"
 version = "1.22.0"
-description = "Orionis Framework — Async-first full-stack framework for modern Python applications."
+description = "Orionis — async-first, full-stack Python framework with ASGI/RSGI web, dependency injection, ORM, queues, scheduler, auth, CLI and testing."
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.14"
 license = "MIT"
@@ -34,6 +34,13 @@ keywords = [
     "web framework",
     "api framework",
     "websockets",
+    "python framework",
+    "orm",
+    "sqlalchemy",
+    "rest api",
+    "task queue",
+    "task scheduler",
+    "cli",
 ]
 
 classifiers = [

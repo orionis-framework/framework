@@ -9,6 +9,7 @@ The launcher waits for HTTP shutdown before returning to the CLI kernel.
 import asyncio
 import os
 import sys
+from contextlib import nullcontext
 from typing import ClassVar
 from orionis.console.args.argument import Argument
 from orionis.console.base.command import BaseCommand
@@ -23,6 +24,7 @@ from orionis.console.commands.serve.supervisor import (
     shutdown_signals,
     supervise,
 )
+from orionis.console.debugging import Debugger, DebuggerError
 from orionis.foundation.contracts.application import IApplication
 from orionis.support.concurrency import complete_on_cancel
 from orionis.support.types.sentinel import MISSING
@@ -103,6 +105,26 @@ class ServerCommand(BaseCommand):
             required=False,
         ),
         Argument(
+            name_or_flags=["--debugger"],
+            help="Enable local debugpy breakpoints and disable Python reload.",
+            action="store_true",
+            default=False,
+        ),
+        Argument(
+            name_or_flags=["--debug-port"],
+            type_=int,
+            help="Set the loopback port for --debugger (1-65535). Default: 5678.",
+            dest="debug_port",
+            default=None,
+        ),
+        Argument(
+            name_or_flags=["--debug-wait"],
+            help="Wait for the editor before starting HTTP. Requires --debugger.",
+            action="store_true",
+            dest="debug_wait",
+            default=False,
+        ),
+        Argument(
             name_or_flags=["--export"],
             help="Export the resolved Granian command in console.",
             action="store_true",
@@ -140,6 +162,9 @@ class ServerCommand(BaseCommand):
                     "log_enabled",
                     "hot",
                     "vite_port",
+                    "debugger",
+                    "debug_port",
+                    "debug_wait",
                 )
             },
         )
@@ -156,9 +181,13 @@ class ServerCommand(BaseCommand):
         """
         return sys.gettrace() is not None or "pydevd" in sys.modules
 
-    def __hotError(self, app: IApplication, options: ServeOptions) -> str | None:
+    def __developmentError(
+        self,
+        app: IApplication,
+        options: ServeOptions,
+    ) -> str | None:
         """
-        Check requested Vite options before starting either server.
+        Check developer tools before starting any listener.
 
         Parameters
         ----------
@@ -173,14 +202,18 @@ class ServerCommand(BaseCommand):
             A CLI diagnostic for an invalid combination, otherwise None.
         """
         port = self.getArgument("vite_port")
-        if not self.getArgument("hot"):
-            return "--vite-port requires --hot." if port is not None else None
+        hot = self.getArgument("hot")
+        if not hot and port is not None:
+            return "--vite-port requires --hot."
+        if not hot and options.debug_port is None:
+            return None
+        flag = "--debugger" if options.debug_port is not None else "--hot"
         if self.getArgument("export"):
-            return "--hot cannot be combined with --export."
+            return f"{flag} cannot be combined with --export."
         from orionis.vite.assets.paths import local_development
 
         if not local_development(app):
-            return "--hot requires the development environment with debug enabled."
+            return f"{flag} requires the development environment with debug enabled."
         if options.vite_port == options.port:
             source = "--vite-port" if port is not None else "VITE_PORT"
             return f"{source} must differ from the Orionis port."
@@ -202,18 +235,22 @@ class ServerCommand(BaseCommand):
         Returns
         -------
         int
-            Server exit status, zero for an export or one for invalid Vite options.
+            Server exit status or one for invalid options or debugger startup errors.
         """
         sys.dont_write_bytecode = True
         os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
         try:
             options = self.__options(app)
-            if error := self.__hotError(app, options):
+            if error := self.__developmentError(app, options):
                 raise ServeOptionError(error)
         except ServeOptionError as exc:
             self.error(str(exc), timestamp=False)
             return 1
-        reload = not options.production and not self.getArgument("no_reload")
+        reload = (
+            not options.production
+            and options.debug_port is None
+            and not self.getArgument("no_reload")
+        )
         if self.getArgument("export"):
             argv, _ = build_launch(app, options, reload=reload)
             self.newLine()
@@ -227,16 +264,67 @@ class ServerCommand(BaseCommand):
             self.newLine()
             self.exitSuccess()
             return 0
+        stop = asyncio.Event()
+        force = asyncio.Event()
+        session = (
+            Debugger(
+                options.debug_port,
+                wait=bool(self.getArgument("debug_wait")),
+            ).session(self, stop)
+            if options.debug_port is not None
+            else nullcontext()
+        )
+        try:
+            with shutdown_signals(stop, force):
+                async with session:
+                    if stop.is_set():
+                        return 0
+                    return await self.__serve(app, options, stop, force, reload=reload)
+        except DebuggerError as exc:
+            self.error(str(exc), timestamp=False)
+            return 1
+
+    async def __serve(
+        self,
+        app: IApplication,
+        options: ServeOptions,
+        stop: asyncio.Event,
+        force: asyncio.Event,
+        *,
+        reload: bool,
+    ) -> int:
+        """
+        Run the HTTP backend alongside the requested frontend services.
+
+        Parameters
+        ----------
+        app : IApplication
+            Created application to serve.
+        options : ServeOptions
+            Validated listener settings.
+        stop : asyncio.Event
+            Graceful shutdown signal shared by both services.
+        force : asyncio.Event
+            Repeated interrupt for the worker supervisor.
+        reload : bool
+            Whether to watch Python sources for changes.
+
+        Returns
+        -------
+        int
+            Backend exit status or one for a Vite failure.
+        """
         hot = self.getArgument("hot")
         if not hot and not options.production and getattr(app, "routePages", ()):
             from orionis.inertia.client.build import prepare_frontend
 
             await asyncio.to_thread(prepare_frontend, app)
-        stop = asyncio.Event()
-        force = asyncio.Event()
+        if stop.is_set():
+            return 0
 
         async def run_backend(vite_origin: str | None = None) -> int:
-            """Run the backend inside the active development server lifetime.
+            """
+            Run the backend inside the active development server lifetime.
 
             Parameters
             ----------
@@ -248,7 +336,9 @@ class ServerCommand(BaseCommand):
             int
                 Embedded server or worker supervisor exit status.
             """
-            if os.name == "nt" and not reload and self.__isDebugMode():
+            if options.debug_port is not None or (
+                os.name == "nt" and not reload and self.__isDebugMode()
+            ):
                 from orionis.console.commands.serve.worker import serve_embedded
 
                 with debugger_environment(options, vite_origin):
@@ -266,22 +356,21 @@ class ServerCommand(BaseCommand):
                 on_cancel=stop.set,
             )
 
-        with shutdown_signals(stop, force):
-            if not hot:
-                return await run_backend()
-            from orionis.vite.development.hot import HotServerError, hot_server
+        if not hot:
+            return await run_backend()
+        from orionis.vite.development.hot import HotServerError, hot_server
 
-            try:
-                async with hot_server(
-                    app,
-                    host=options.host,
-                    port=options.port,
-                    vite_port=options.vite_port,
-                    stop=stop,
-                ) as vite_origin:
-                    if stop.is_set():
-                        return 0
-                    return await run_backend(vite_origin)
-            except HotServerError as exc:
-                self.error(str(exc), timestamp=False)
-                return 1
+        try:
+            async with hot_server(
+                app,
+                host=options.host,
+                port=options.port,
+                vite_port=options.vite_port,
+                stop=stop,
+            ) as vite_origin:
+                if stop.is_set():
+                    return 0
+                return await run_backend(vite_origin)
+        except HotServerError as exc:
+            self.error(str(exc), timestamp=False)
+            return 1

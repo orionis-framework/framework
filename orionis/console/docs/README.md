@@ -16,6 +16,7 @@ are available.
 | Call commands from code and use terminal helpers | [Output and execution](en/output-and-programmatic-execution.md) | [Salida y ejecución](es/output-and-programmatic-execution.md) |
 | Configure schedules, triggers, and listeners | [Task scheduling](en/task-scheduling.md) | [Programación de tareas](es/task-scheduling.md) |
 | Look up framework commands and their effects | [Built-in commands](en/built-in-commands.md) | [Comandos incluidos](es/built-in-commands.md) |
+| Use `serve --debugger` with VS Code, PyCharm, Neovim, or Zed | [Debug HTTP requests](en/debugging.md) | [Depurar peticiones HTTP](es/debugging.md) |
 | Look up public imports, signatures, and extensions | [API reference](en/api-reference.md) | [Referencia de API](es/api-reference.md) |
 
 [English index](en/README.md) · [Índice en español](README.es.md) · [Agent index (`llms.txt`)](llms.txt)

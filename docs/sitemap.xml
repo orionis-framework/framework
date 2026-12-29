@@ -1306,6 +1306,18 @@
     <loc>https://api.orionis-framework.com/orionis.console.debug.provider.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.console.debugging.Debugger.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.debugging.DebuggerError.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.debugging.debugger.module.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.debugging.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.console.dynamic.contracts.html</loc>
   </url>
   <url>

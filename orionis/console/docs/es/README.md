@@ -6,6 +6,7 @@
 | [Salida y ejecución programática](output-and-programmatic-execution.md) | Usar los métodos de terminal o ejecutar un comando registrado en el proceso actual. |
 | [Programación de tareas](task-scheduling.md) | Elegir disparadores y almacenamiento, registrar listeners y operar el scheduler. |
 | [Comandos incluidos](built-in-commands.md) | Consultar generadores, operaciones de datos, comandos de mantenimiento y workers. |
+| [Depurar peticiones HTTP](debugging.md) | Usar `serve --debugger` para colocar puntos de interrupción de Python en VS Code, PyCharm, Neovim o Zed. |
 | [Referencia de API](api-reference.md) | Consultar puntos de entrada públicos, firmas, valores predeterminados y manejo de fallos. |
 
 Usa Python 3.14 o posterior con las dependencias Rich 15 y APScheduler 3

@@ -49,7 +49,7 @@ jobs:
           echo "OPENSSL_DIR=$prefix" >> "$GITHUB_ENV"
       - name: Install the locked test dependencies
         run: >-
-          uv sync --locked --extra jwt --extra oracle --extra redshift
+          uv sync --locked --extra jwt --extra oracle --extra redshift --extra debugger
           --group docs --group benchmark
       - name: Run every public suite and retain failures
         run: >-

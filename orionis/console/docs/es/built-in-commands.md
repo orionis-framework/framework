@@ -195,7 +195,7 @@ iniciar workers ni usar las migraciones de aplicación en `database/`.
 
 | Comando | Comportamiento |
 | --- | --- |
-| `serve` | Inicia Granian para desarrollo. Opciones `--interface` / `-i` (`asgi` o `rsgi`), `--host`, `--port` / `-p`, `--hot`, `--vite-port`, `--log`, `--no-reload` y `--export`. |
+| `serve` | Inicia Granian para desarrollo. Opciones `--interface` / `-i` (`asgi` o `rsgi`), `--host`, `--port` / `-p`, `--hot`, `--vite-port`, `--log`, `--no-reload`, `--debugger`, `--debug-port`, `--debug-wait` y `--export`. |
 | `route:list` | Muestra las rutas HTTP y WebSocket registradas con sus nombres, acciones y middleware. Devuelve `1` cuando no encuentra rutas. |
 | `test` (alias `tests`) | Ejecuta el motor de pruebas de Orionis. Un comando `tests` registrado por la aplicación tiene prioridad sobre el alias. Selecciona pruebas con `--start-dir` / `-s`, `--file-pattern` y `--method-pattern`. Controla la salida con `--verbosity` / `-v` (`0`, `1`, `2`), `--panel` o `--no-panel`. Usa `--fail-fast` / `-f` con `1` para detenerse al fallar o `0` para continuar. |
 
@@ -206,11 +206,19 @@ una sola ejecución. La interfaz predeterminada es RSGI y
 desarrollo vigila las rutas de invalidación de bootstrap que
 existen cuando están disponibles y usa la raíz de la aplicación en los
 demás casos. El lanzador pasa por separado las rutas de proyecto, vigilancia
-y disco público para admitir espacios. El modo de producción y
-`--no-reload` desactivan la recarga. En Windows, `--no-reload` permite servir
-dentro del proceso con un depurador conectado. `--export` imprime el comando
-resuelto para PowerShell en Windows o un shell POSIX en los demás sistemas,
-sin iniciar el servidor. [Ciclo de vida HTTP](../../../http/docs/es/README.md)
+y disco público para admitir espacios. El modo de producción,
+`--no-reload` y `--debugger` desactivan la recarga. En Windows, `--no-reload`
+permite atender peticiones en el mismo proceso con un depurador conectado.
+`--export` imprime el comando resuelto para PowerShell en Windows o un shell
+POSIX en los demás sistemas, sin iniciar el servidor.
+[Ciclo de vida HTTP](../../../http/docs/es/README.md)
+
+Para usar [puntos de interrupción de Python](debugging.md), instala `debugpy`
+con `uv add --dev debugpy` y ejecuta `uv run orionis serve --debugger` con
+`APP_ENV=development` y `APP_DEBUG=True`. Conecta el editor a
+`127.0.0.1:5678`. Añade `--debug-wait` para esperar al editor antes de
+atender peticiones o `--debug-port=5679` para cambiar el puerto. Ambas
+opciones requieren `--debugger`, incompatible con `--export`.
 
 Para iniciar Orionis y Vite juntos, usa un proyecto de confianza con
 [Inertia nativo](../../../inertia/docs/es/README.md) o [Jinja](../../../vite/docs/es/README.md),
@@ -233,8 +241,8 @@ real de Vite en **Vite HMR**. Abre la URL de la aplicación. Con `--hot`,
 editar el frontend o las plantillas de `view.paths` mantiene activo el
 proceso HTTP. Al guardar un controlador u otro archivo del backend bajo
 vigilancia, Orionis reinicia el proceso HTTP. Selecciona las rutas con
-`app.compile(invalidation_paths=...)`. La opción `--no-reload` desactiva
-estos reinicios y Vite sigue actualizando los módulos en caliente.
+`app.compile(invalidation_paths=...)`. Usa `--no-reload` o `--debugger` para
+desactivar estos reinicios y mantener la actualización en caliente de Vite.
 
 Con estos valores, abre `http://127.0.0.1:8001`. Vite usa el puerto 5174.
 CORS también admite `localhost` y `127.0.0.1` como alias en el

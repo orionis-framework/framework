@@ -8,6 +8,7 @@ from io import StringIO
 from typing import TYPE_CHECKING, Never, cast
 from unittest.mock import patch
 from rich.console import Console
+from orionis.console.debugging import debugger_status
 from orionis.foundation.lifespan import startup
 from orionis.test import TestCase
 
@@ -179,6 +180,24 @@ class TestStartupDisplay(TestCase):
                 self.output.truncate()
                 startup.after_startup_orionis_generator("example.test", 8000)
                 self.assertIn(f"http://{authority}:8001", self.output.getvalue())
+
+    def testLocalDebuggerInStatusPanel(self) -> None:
+        """
+        Show the active debugger endpoint only during its serving context.
+
+        Returns
+        -------
+        None
+            Preserve the address and reload policy after the terminal is cleared.
+        """
+        with debugger_status.set("127.0.0.1:5680"):
+            startup.after_startup_orionis_generator("localhost", 8000)
+        self.assertIn("127.0.0.1:5680", self.output.getvalue())
+        self.assertIn("Python reload disabled", self.output.getvalue())
+        self.output.seek(0)
+        self.output.truncate()
+        startup.after_startup_orionis_generator("localhost", 8000)
+        self.assertNotIn("Python Debugger", self.output.getvalue())
 
     def testManagedViteOriginInStatusPanel(self) -> None:
         """Show the active Vite origin directly below the application address.

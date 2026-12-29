@@ -109,6 +109,45 @@ def _port(value: object, key: str) -> int | None:
     return value
 
 
+def _debug_port(arguments: dict, http_port: int, vite_port: int | None) -> int | None:
+    """
+    Resolve the debugger listener independently of the application host.
+
+    Parameters
+    ----------
+    arguments : dict
+        Parsed serve arguments.
+    http_port : int
+        HTTP listener port after configuration overrides.
+    vite_port : int or None
+        Explicit Vite listener port, if requested.
+
+    Returns
+    -------
+    int or None
+        Validated port or None when debugging is disabled.
+
+    Raises
+    ------
+    ServeOptionError
+        If a flag requires the debugger or two listeners share a port.
+    """
+    port = _port(arguments.get("debug_port"), "--debug-port")
+    if not arguments.get("debugger"):
+        if port is not None or arguments.get("debug_wait"):
+            message = "--debug-port and --debug-wait require --debugger."
+            raise ServeOptionError(message)
+        return None
+    port = port or 5678
+    if port == http_port:
+        message = "--debug-port must differ from the Orionis port."
+        raise ServeOptionError(message)
+    if port == vite_port:
+        message = "--debug-port must differ from the Vite port."
+        raise ServeOptionError(message)
+    return port
+
+
 def watch_paths(app: IApplication, root: Path) -> tuple[Path, ...]:
     """
     Collect unique existing watch targets relative to the application root.
@@ -171,6 +210,8 @@ class ServeOptions:
         Whether to apply the production worker and reload settings.
     vite_port : int or None
         Fixed Vite port for hot reload or None for automatic selection.
+    debug_port : int or None
+        Local debugger listener port or None for a normal launch.
     """
 
     root: Path
@@ -182,6 +223,7 @@ class ServeOptions:
     route: str
     production: bool
     vite_port: int | None = None
+    debug_port: int | None = None
 
     @classmethod
     def resolve(cls, app: IApplication, arguments: dict) -> ServeOptions:
@@ -216,6 +258,8 @@ class ServeOptions:
             port = _port(_environment("APP_PORT"), "APP_PORT")
         if port is None:
             port = _port(app.config(_APP_PORT_KEY), _APP_PORT_KEY)
+        if port is None:
+            port = 8000
         vite_port = None
         if arguments.get("hot"):
             vite_port = _port(arguments.get("vite_port"), "--vite-port") or _port(
@@ -235,13 +279,14 @@ class ServeOptions:
         return cls(
             root=root,
             host=host,
-            port=8000 if port is None else port,
+            port=port,
             interface=arguments.get("interface") or "rsgi",
             log_level=log_level,
             mount=mount if mount.is_dir() else None,
             route=unquote(route),
             production=production,
             vite_port=vite_port,
+            debug_port=_debug_port(arguments, port, vite_port),
         )
 
 

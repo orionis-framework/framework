@@ -35,7 +35,8 @@ def debugger_environment(
     options: ServeOptions,
     vite_origin: str | None,
 ) -> Generator[None]:
-    """Expose the actual listeners to a worker running inside the debugger.
+    """
+    Expose the actual listeners to a worker running inside the debugger.
 
     Parameters
     ----------
@@ -52,6 +53,7 @@ def debugger_environment(
     settings = {
         "GRANIAN_HOST": options.host,
         "GRANIAN_PORT": str(options.port),
+        "GRANIAN_INTERFACE": options.interface,
     }
     key = "ORIONIS_SERVE_VITE_ORIGIN"
     previous = {name: os.environ.get(name) for name in (*settings, key)}

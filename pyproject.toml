@@ -8,7 +8,7 @@ include = ["orionis", "orionis.*"]
 
 [project]
 name = "orionis"
-version = "1.23.0"
+version = "1.24.0"
 description = "Orionis Framework — Async-first full-stack framework for modern Python applications."
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.14"
@@ -148,6 +148,9 @@ database = [
 jwt = [
     "pyjwt[crypto]>=2.15.1,<3",
 ]
+debugger = [
+    "debugpy>=1.8.23,<2",
+]
 
 # Development, documentation and benchmark tooling; not package extras.
 [dependency-groups]
@@ -171,6 +174,7 @@ docs = [
 
 # Descriptions used by the Orionis package installation command.
 [tool.orionis.packages]
+"extra:debugger" = "Interactive Python debugging for the development server."
 "extra:jwt" = "Signed JWT access tokens and rotating opaque refresh tokens."
 "extra:s3" = "Amazon S3 file storage."
 "extra:azure" = "Azure Blob file storage."

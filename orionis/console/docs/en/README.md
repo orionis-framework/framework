@@ -6,6 +6,7 @@
 | [Output and programmatic execution](output-and-programmatic-execution.md) | Use terminal helpers or dispatch a registered command in the current process. |
 | [Task scheduling](task-scheduling.md) | Choose triggers and a store, register listeners, and operate the scheduler. |
 | [Built-in commands](built-in-commands.md) | Find generators, data operations, maintenance commands, and workers. |
+| [Debug HTTP requests](debugging.md) | Use `serve --debugger` to set Python breakpoints in VS Code, PyCharm, Neovim, or Zed. |
 | [API reference](api-reference.md) | Check public entry points, type signatures, defaults, and failure behavior. |
 
 Use Python 3.14 or later with the project's Rich 15 and APScheduler 3

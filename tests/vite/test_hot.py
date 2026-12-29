@@ -300,24 +300,32 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(origin, "http://127.0.0.1:5199")
 
     def testDebuggerEnvironment(self) -> None:
-        """Restore listener settings after the embedded debugger stops.
+        """
+        Restore listener settings after the embedded debugger stops.
 
         Returns
         -------
         None
             Keep the selected origins available only during this server lifetime.
         """
-        options = Mock(host="127.0.0.2", port=8002)
+        options = Mock(host="127.0.0.2", port=8002, interface="asgi")
         key = "ORIONIS_SERVE_VITE_ORIGIN"
         origin = "http://127.0.0.1:5175"
-        with patch.dict(os.environ, {key: "previous", "GRANIAN_PORT": "9001"}):
+        previous = {
+            key: "previous",
+            "GRANIAN_PORT": "9001",
+            "GRANIAN_INTERFACE": "rsgi",
+        }
+        with patch.dict(os.environ, previous):
             with debugger_environment(options, origin):
                 self.assertEqual(os.environ[key], origin)
                 self.assertEqual(os.environ["GRANIAN_PORT"], "8002")
+                self.assertEqual(os.environ["GRANIAN_INTERFACE"], "asgi")
             with debugger_environment(options, None):
                 self.assertNotIn(key, os.environ)
             self.assertEqual(os.environ[key], "previous")
             self.assertEqual(os.environ["GRANIAN_PORT"], "9001")
+            self.assertEqual(os.environ["GRANIAN_INTERFACE"], "rsgi")
 
     def testBackendReloads(self) -> None:
         """Keep controllers and custom paths in a mixed batch of frontend edits.

@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import os
 from typing import TYPE_CHECKING
+from orionis.console.debugging import debugger_status
 from orionis.support.facades.datetime import DateTime
 from rich.console import Console
 from rich.panel import Panel
@@ -22,6 +23,11 @@ if TYPE_CHECKING:
 # Shared terminal output interface reused across all startup display functions
 _console = Console()
 """Shared terminal output interface reused across all startup display functions."""
+
+_ADDRESS_STYLE = "bold cyan"
+"""
+Highlight local endpoints in the development server panel.
+"""
 
 # Pre-built static splash panel displayed before server initialization begins
 _BEFORE_STARTUP_PANEL: Panel = Panel(
@@ -99,8 +105,15 @@ def after_startup_orionis_generator(host: str, port: int) -> None:
         if local_origin(vite_origin):
             vite_row = (
                 ("⚡ Vite HMR: ", "white"),
-                (f"{vite_origin}/\n", "bold cyan"),
+                (f"{vite_origin}/\n", _ADDRESS_STYLE),
             )
+
+    debugger_row: tuple[tuple[str, str], ...] = ()
+    if debugger := debugger_status.get():
+        debugger_row = (
+            ("🐞 Python Debugger: ", "white"),
+            (f"{debugger} (Python reload disabled)\n", _ADDRESS_STYLE),
+        )
 
     # Assemble the rich panel content
     panel_content: Text = Text.assemble(
@@ -108,8 +121,9 @@ def after_startup_orionis_generator(host: str, port: int) -> None:
         ("\n", ""),
         ("✅ The HTTP server has started successfully.\n", "bold green"),
         ("🔗 Service running at: ", "white"),
-        (f"http://{host}:{service_port}\n", "bold cyan"),  # NOSONAR
+        (f"http://{host}:{service_port}\n", _ADDRESS_STYLE),  # NOSONAR
         *vite_row,
+        *debugger_row,
         (f"🕒 Started at: {tz} - {now}   ", "dim"),
         (f"🆔 PID: {pid}\n", "dim"),
         ("⚡ Orionis Loop: ", "cyan"),

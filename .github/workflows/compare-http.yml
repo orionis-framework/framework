@@ -2,7 +2,7 @@ name: HTTP Framework Comparison
 
 on:
   schedule:
-    # Daily at 16:37 in Bogotá (UTC-5), away from the top of the hour.
+    # Daily at 16:37 in Bogotá (UTC-5).
     - cron: '37 21 * * *'
   workflow_dispatch:
 
@@ -10,23 +10,28 @@ permissions:
   contents: read
 
 concurrency:
-  group: http-framework-comparison-${{ github.ref }}
+  group: http-framework-comparison-1-x
   cancel-in-progress: false
 
 jobs:
   compare:
     name: Orionis, FastAPI, Litestar and Starlette
-    if: github.ref == 'refs/heads/1.x'
+    if: github.repository == 'orionis-framework/framework' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    outputs:
+      revision: ${{ steps.checkout.outputs.commit }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
     env:
       PYTHONIOENCODING: utf-8
       UV_PYTHON: '3.14.8'
 
     steps:
-      - name: Checkout repository
+      - name: Check out the current release line
+        id: checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: '1.x'
           persist-credentials: false
 
       - name: Set up Python
@@ -43,7 +48,7 @@ jobs:
       - name: Install locked dependencies
         run: uv sync --locked --group benchmark --no-default-groups --python 3.14.8
 
-      # All configurations share this machine and run sequentially in one job.
+      # The runner requires an empty output directory, separate from tracked reports.
       - name: Run HTTP comparison
         run: >-
           uv run --no-sync python -B -m benchmarks.http_compare.run
@@ -52,41 +57,63 @@ jobs:
           --duration 10
           --repetitions 3
           --seed 42
-          --output-dir benchmark-results/http-compare
+          --output-dir "$RUNNER_TEMP/http-compare"
 
       - name: Upload raw measurements, logs and reports
+        id: upload
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: http-framework-comparison-${{ github.run_id }}-${{ github.run_attempt }}
-          path: benchmark-results/http-compare/
-          if-no-files-found: warn
+          path: ${{ runner.temp }}/http-compare/
+          if-no-files-found: error
           retention-days: 30
 
   publish:
-    name: Publish README benchmark chart
+    name: Publish reports to 1.x
     needs: compare
-    if: github.ref == 'refs/heads/1.x'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      contents: write
+      contents: read
+      id-token: write
 
     steps:
-      - name: Download successful comparison
+      - name: Download the successful comparison
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: http-framework-comparison-${{ github.run_id }}-${{ github.run_attempt }}
-          path: benchmark-results/http-compare
+          artifact-ids: ${{ needs.compare.outputs.artifact }}
+          merge-multiple: true
+          path: benchmarks/results
 
-      - name: Publish charts and reports to results branch
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+      # Keep the write token out of the job that executes the benchmark.
+      - name: Request a short-lived token for this repository
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
+          client-id: ${{ vars.ORIONIS_AUTOMATION_CLIENT_ID }}
+          permission-contents: write
+
+      - name: Commit only public reports against the measured revision
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          REVISION: ${{ needs.compare.outputs.revision }}
+        with:
+          github-token: ${{ steps.app.outputs.token }}
           script: |
             const fs = require('node:fs/promises');
             const { owner, repo } = context.repo;
-            const branch = 'benchmark-results';
-            const directory = 'benchmark-results/http-compare';
+            const branch = '1.x';
+            const directory = 'benchmarks/results';
+            const revision = process.env.REVISION;
+            const { data: ref } = await github.rest.git.getRef({
+              owner, repo, ref: `heads/${branch}`,
+            });
+            if (ref.object.sha !== revision) {
+              core.warning('1.x advanced during the comparison. Retaining the measurements as an artifact only.');
+              return;
+            }
+
             const files = [
               'throughput-1-workers.svg',
               'throughput-2-workers.svg',
@@ -97,52 +124,40 @@ jobs:
               'summary.md',
               'environment.json',
             ];
-            const tree = await Promise.all(files.map(async (file) => ({
-              path: `http-compare/${file}`,
-              mode: '100644',
-              type: 'blob',
-              content: await fs.readFile(`${directory}/${file}`, 'utf8'),
-            })));
-
-            let parent;
-            let baseTree;
-            try {
-              const reference = await github.rest.git.getRef({
-                owner, repo, ref: `heads/${branch}`,
-              });
-              parent = reference.data.object.sha;
-              const commit = await github.rest.git.getCommit({
-                owner, repo, commit_sha: parent,
-              });
-              baseTree = commit.data.tree.sha;
-            } catch (error) {
-              if (error.status !== 404 || parent) throw error;
+            const reports = new Map();
+            for (const file of files) {
+              const path = `${directory}/${file}`;
+              const stat = await fs.lstat(path);
+              if (!stat.isFile() || !stat.size || stat.size > 2 * 1024 * 1024) {
+                throw new Error(`Invalid report: ${path}`);
+              }
+              reports.set(file, await fs.readFile(path, 'utf8'));
+            }
+            const metadata = JSON.parse(reports.get('environment.json'));
+            const { results } = JSON.parse(reports.get('summary.json'));
+            if (metadata.commit !== revision || metadata.dirty !== false ||
+                !Array.isArray(results) || !results.length || results.some(row => row.status !== 'ok')) {
+              throw new Error('Expected a successful comparison from a clean checkout of the measured revision.');
             }
 
-            const createdTree = await github.rest.git.createTree({
-              owner, repo, base_tree: baseTree, tree,
+            const { data: parent } = await github.rest.git.getCommit({ owner, repo, commit_sha: revision });
+            const tree = Array.from(reports, ([file, content]) => ({
+              path: `${directory}/${file}`, mode: '100644', type: 'blob', content,
+            }));
+            const { data: updated } = await github.rest.git.createTree({
+              owner, repo, base_tree: parent.tree.sha, tree,
             });
-            const commit = await github.rest.git.createCommit({
-              owner, repo,
-              message: [
-                `Update HTTP benchmark results for ${context.sha}`,
-                '',
-                `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`,
-                '',
-                'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>',
-              ].join('\n'),
-              tree: createdTree.data.sha,
-              parents: parent ? [parent] : [],
-            });
-            if (parent) {
-              await github.rest.git.updateRef({
-                owner, repo, ref: `heads/${branch}`,
-                sha: commit.data.sha, force: false,
-              });
-            } else {
-              await github.rest.git.createRef({
-                owner, repo, ref: `refs/heads/${branch}`,
-                sha: commit.data.sha,
-              });
+            if (updated.sha === parent.tree.sha) {
+              core.notice('The published reports are already up to date.');
+              return;
             }
-            core.notice(`Published HTTP benchmark results to ${branch}`);
+            const url = `${context.serverUrl}/${owner}/${repo}`;
+            const { data: commit } = await github.rest.git.createCommit({
+              owner, repo, tree: updated.sha, parents: [revision],
+              message: `Update HTTP benchmark results for ${revision}\n\n${url}/actions/runs/${context.runId}`,
+            });
+            // A concurrent push must never be overwritten.
+            await github.rest.git.updateRef({
+              owner, repo, ref: `heads/${branch}`, sha: commit.sha, force: false,
+            });
+            await core.summary.addLink('Published HTTP reports', `${url}/tree/${branch}/${directory}`).write();

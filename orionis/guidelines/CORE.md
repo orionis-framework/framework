@@ -111,9 +111,11 @@ selected interpreter.
 
 ### Reproduce public CI
 
-`.github/workflows/test.yml` runs only on pushes to `1.x`. It checks Linux
-and Windows. The separate `.github/workflows/test-macos.yml` runs on those
-pushes only when the Actions variable `ORIONIS_TEST_MACOS` is `true`.
+`.github/workflows/test.yml` checks Linux and Windows on pull requests to
+`1.x` and `master`. A push to `1.x` opens or updates the synchronization
+pull request to `master`. Its pull request checks cover the pushed revision.
+The separate `.github/workflows/test-macos.yml` runs on pull requests
+only when the Actions variable `ORIONIS_TEST_MACOS` is `true`.
 Its Apple Silicon, Intel and browser checks are optional. Both workflows
 use `.github/workflows/test-platforms.yml` for the shared test steps.
 
@@ -121,7 +123,8 @@ Run the following in a development environment prepared for full CI checks.
 `uv sync` changes the environment.
 
 ```sh
-uv sync --locked --extra jwt --extra oracle --extra redshift --group docs --group benchmark
+uv sync --locked --extra jwt --extra pgsql --extra oracle --extra redshift --extra debugger --group docs --group benchmark
+node --test .github/scripts/*.test.cjs
 uv run --no-sync ruff check orionis tests benchmarks tools .github/scripts setup.py --statistics
 uv run --no-sync ruff check --select COM812 --statistics .
 uv run --no-sync ruff format --check .

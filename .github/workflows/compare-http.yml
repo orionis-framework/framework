@@ -79,12 +79,20 @@ jobs:
       id-token: write
 
     steps:
-      - name: Download the successful comparison
+      - name: Load the publisher from the trusted master revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: /.github/scripts/publish-http-results.cjs
+          sparse-checkout-cone-mode: false
+
+      - name: Download the successful comparison outside the checkout
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           artifact-ids: ${{ needs.compare.outputs.artifact }}
           merge-multiple: true
-          path: benchmarks/results
+          path: ${{ runner.temp }}/http-compare
 
       # Keep the write token out of the job that executes the benchmark.
       - name: Request a short-lived token for this repository
@@ -98,66 +106,13 @@ jobs:
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
           REVISION: ${{ needs.compare.outputs.revision }}
+          REPORT_DIRECTORY: ${{ runner.temp }}/http-compare
         with:
           github-token: ${{ steps.app.outputs.token }}
           script: |
-            const fs = require('node:fs/promises');
-            const { owner, repo } = context.repo;
-            const branch = '1.x';
-            const directory = 'benchmarks/results';
-            const revision = process.env.REVISION;
-            const { data: ref } = await github.rest.git.getRef({
-              owner, repo, ref: `heads/${branch}`,
+            const publish = require('./.github/scripts/publish-http-results.cjs');
+            await publish({
+              github, context, core,
+              revision: process.env.REVISION,
+              directory: process.env.REPORT_DIRECTORY,
             });
-            if (ref.object.sha !== revision) {
-              core.warning('1.x advanced during the comparison. Retaining the measurements as an artifact only.');
-              return;
-            }
-
-            const files = [
-              'throughput-1-workers.svg',
-              'throughput-2-workers.svg',
-              'throughput-3-workers.svg',
-              'throughput-4-workers.svg',
-              'summary.json',
-              'summary.csv',
-              'summary.md',
-              'environment.json',
-            ];
-            const reports = new Map();
-            for (const file of files) {
-              const path = `${directory}/${file}`;
-              const stat = await fs.lstat(path);
-              if (!stat.isFile() || !stat.size || stat.size > 2 * 1024 * 1024) {
-                throw new Error(`Invalid report: ${path}`);
-              }
-              reports.set(file, await fs.readFile(path, 'utf8'));
-            }
-            const metadata = JSON.parse(reports.get('environment.json'));
-            const { results } = JSON.parse(reports.get('summary.json'));
-            if (metadata.commit !== revision || metadata.dirty !== false ||
-                !Array.isArray(results) || !results.length || results.some(row => row.status !== 'ok')) {
-              throw new Error('Expected a successful comparison from a clean checkout of the measured revision.');
-            }
-
-            const { data: parent } = await github.rest.git.getCommit({ owner, repo, commit_sha: revision });
-            const tree = Array.from(reports, ([file, content]) => ({
-              path: `${directory}/${file}`, mode: '100644', type: 'blob', content,
-            }));
-            const { data: updated } = await github.rest.git.createTree({
-              owner, repo, base_tree: parent.tree.sha, tree,
-            });
-            if (updated.sha === parent.tree.sha) {
-              core.notice('The published reports are already up to date.');
-              return;
-            }
-            const url = `${context.serverUrl}/${owner}/${repo}`;
-            const { data: commit } = await github.rest.git.createCommit({
-              owner, repo, tree: updated.sha, parents: [revision],
-              message: `Update HTTP benchmark results for ${revision}\n\n${url}/actions/runs/${context.runId}`,
-            });
-            // A concurrent push must never be overwritten.
-            await github.rest.git.updateRef({
-              owner, repo, ref: `heads/${branch}`, sha: commit.sha, force: false,
-            });
-            await core.summary.addLink('Published HTTP reports', `${url}/tree/${branch}/${directory}`).write();

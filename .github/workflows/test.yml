@@ -1,11 +1,15 @@
 name: Orionis Framework - Test Suite
 
 on:
-  push:
-    branches: ['1.x']
+  # The sync workflow opens or updates the master PR on every change to 1.x.
   pull_request:
     branches: [master, '1.x']
     types: [opened, synchronize, reopened, ready_for_review, edited]
+
+concurrency:
+  # Editing a title or description must never cancel a running test suite.
+  group: pr-tests-${{ github.event.number }}-${{ github.event.action == 'edited' && !github.event.changes.base && 'metadata' || 'code' }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -17,6 +21,7 @@ env:
 
 jobs:
   quality:
+    if: &code-change github.event.action != 'edited' || github.event.changes.base != null
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -83,11 +88,13 @@ jobs:
           "$python" -I -m orionis.guidelines http/docs/es/README.md --lines 1:5
 
   platforms:
+    if: *code-change
     uses: ./.github/workflows/test-platforms.yml
     with:
       macos: false
 
   distributed:
+    if: *code-change
     name: Distributed storage, queues and HTTP rate limits
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -128,6 +135,7 @@ jobs:
         run: uv run --no-sync orionis tests --start-dir=tests/session/test_process_isolation.py
 
   web-integration:
+    if: *code-change
     name: Swagger UI, Live and DevTools
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -138,12 +146,16 @@ jobs:
       - *uv
       - run: uv sync --locked --extra jwt
       - *node
-      - name: Install the locked browser tools and full Chromium for DevTools
-        id: playwright
+      - name: Install the locked browser tools and system dependencies
         working-directory: tests/inertia/browser
         run: |
           npm ci
-          npx playwright install --with-deps chromium firefox webkit
+          bash "$GITHUB_WORKSPACE/.github/scripts/install-browser-deps.sh"
+      - name: Install full Chromium for DevTools and the Live browsers
+        id: playwright
+        timeout-minutes: 5
+        working-directory: tests/inertia/browser
+        run: npx playwright install chromium firefox webkit
       - name: Load Swagger UI and submit a local API request
         env:
           ORIONIS_PLAYWRIGHT_CORE: ${{ github.workspace }}/tests/inertia/browser/node_modules/playwright-core
@@ -168,14 +180,33 @@ jobs:
 
   required:
     # A skipped or cancelled dependency must not turn into a passing merge check.
-    name: ${{ github.event_name == 'pull_request' && 'Required PR suites' || 'Required push suites' }}
-    if: always()
+    name: ${{ github.event.action == 'edited' && !github.event.changes.base && 'Metadata only' || 'Required PR suites' }}
+    if: always() && (github.event.action != 'edited' || github.event.changes.base != null)
     needs: [quality, platforms, distributed, web-integration]
     runs-on: ubuntu-latest
     timeout-minutes: 3
-    permissions: {}
+    permissions:
+      actions: read
+      contents: read
     steps:
       - name: Require every mandatory suite to succeed
         env:
           RESULTS: ${{ toJSON(needs.*.result) }}
         run: jq -e 'length == 4 and all(.[]; . == "success")' <<< "$RESULTS"
+      - name: Load the suite policy for this read-only test run
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: /.github/scripts/merge-maintainer-pr.cjs
+          sparse-checkout-cone-mode: false
+      - name: Reject missing, duplicate or skipped matrix entries
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const { jobsPassed } = require('./.github/scripts/merge-maintainer-pr.cjs');
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+              ...context.repo, run_id: context.runId, filter: 'latest', per_page: 100,
+            });
+            if (!jobsPassed(jobs, { includeGate: false })) {
+              core.setFailed('At least one mandatory job is missing, duplicated or unsuccessful.');
+            }

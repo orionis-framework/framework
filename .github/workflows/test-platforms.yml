@@ -106,11 +106,11 @@ jobs:
         working-directory: .
       - run: npm ci
       - run: npm --prefix ${{ matrix.adapter }} ci
-      - name: Install Playwright and Linux dependencies
+      - name: Install Linux browser dependencies
         if: runner.os == 'Linux'
-        run: npx playwright install --with-deps --only-shell chromium firefox webkit
-      - name: Install Playwright on Windows and macOS
-        if: runner.os != 'Linux'
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/install-browser-deps.sh"
+      - name: Install headless browsers
+        timeout-minutes: 5
         run: npx playwright install --only-shell chromium firefox webkit
       - run: npm --prefix ${{ matrix.adapter }} run check
       - run: npm --prefix ${{ matrix.adapter }} run build

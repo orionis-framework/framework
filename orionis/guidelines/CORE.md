@@ -181,8 +181,13 @@ to repeat the build date. Pydoctor uses the external Python intersphinx
 inventory configured in `pyproject.toml`. The validator checks pages, links, anchors,
 documentation fields and required publication artifacts. Maintainers with
 the local `orionis.sh` wrapper can run its `--docs` option to invoke the same
-builder. The GitHub Pages workflow rebuilds the API reference on Mondays
-at 06:00 in Bogotá (11:00 UTC) and on manual runs for `1.x`. Pushes that
+builder. `master` is the default branch. Push current releases to `1.x`.
+GitHub Actions opens a pull request from `1.x` to `master` or updates the
+existing one. Use a merge commit to retain their shared history.
+
+The GitHub Pages workflow starts on `master` on Mondays at 06:00 in Bogotá
+(11:00 UTC) and rebuilds the API reference from `1.x`. Manual runs on
+`master` and `1.x` also build the current release line. Pushes that
 change `docs/` on `1.x` use the checked-in site. In every case
 `.github/workflows/pages.yml` validates the site before deploying it.
 

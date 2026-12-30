@@ -60,13 +60,15 @@ The daily run uses 100 concurrent connections and the median of three
 10-second measurements per configuration.
 Latencies are expressed in milliseconds, and worker counts are kept separate.
 
-Reports are written to `benchmark-results/http-compare/`.
+Local runs write to `benchmark-results/http-compare/` by default.
+The eight published files live in [`benchmarks/results/` on `1.x`][reports].
 
 | File | Contents |
 | --- | --- |
 | `summary.md` | Results table. |
 | `summary.csv` | Results for spreadsheets. |
 | `summary.json` | Structured results by framework and worker count. |
+| `environment.json` | Measured commit, tool versions and runner details. |
 | `throughput-N-workers.svg` | Throughput chart for each worker count. |
 
 Failed cases are explicitly labeled and do not publish metrics.
@@ -75,11 +77,12 @@ Configuration errors and execution exceptions also appear on stderr, including
 the GitHub Actions log. Charts are generated only when the entire comparison
 finishes without errors.
 
-GitHub Actions schedules the comparison daily at 21:37 UTC (16:37 in Bogotá)
-on `1.x`. For an additional run, use
-**Actions → HTTP Framework Comparison → Run workflow** on `1.x`.
-The table appears in the job summary. Successful runs on `1.x` publish charts
-and summaries to the `benchmark-results` branch.
+GitHub Actions schedules the comparison daily at 21:37 UTC (16:37 in Bogotá).
+For a manual run, choose **Actions → HTTP Framework Comparison → Run workflow**
+on `master`. The workflow checks out `1.x` and records its commit in
+`environment.json`. A separate job publishes the charts and reports only
+if that commit is still the tip of `1.x`. The run retains its raw measurements
+and logs as an artifact for 30 days.
 
 [reports]:
-    https://github.com/orionis-framework/framework/tree/benchmark-results/http-compare
+    https://github.com/orionis-framework/framework/tree/1.x/benchmarks/results

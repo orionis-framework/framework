@@ -141,34 +141,34 @@ The charts show median HTTP 200 responses per second with 1–4 workers.
   <tr>
     <td width="50%" align="center">
       <strong>1 Worker</strong><br />
-      <a href="https://raw.githubusercontent.com/orionis-framework/framework/benchmark-results/http-compare/throughput-1-workers.svg">
-        <img src="https://raw.githubusercontent.com/orionis-framework/framework/benchmark-results/http-compare/throughput-1-workers.svg" alt="Median HTTP 200 responses per second with 1 worker" width="100%" />
+      <a href="https://raw.githubusercontent.com/orionis-framework/framework/1.x/benchmarks/results/throughput-1-workers.svg">
+        <img src="https://raw.githubusercontent.com/orionis-framework/framework/1.x/benchmarks/results/throughput-1-workers.svg" alt="Median HTTP 200 responses per second with 1 worker" width="100%" />
       </a>
     </td>
     <td width="50%" align="center">
       <strong>2 Workers</strong><br />
-      <a href="https://raw.githubusercontent.com/orionis-framework/framework/benchmark-results/http-compare/throughput-2-workers.svg">
-        <img src="https://raw.githubusercontent.com/orionis-framework/framework/benchmark-results/http-compare/throughput-2-workers.svg" alt="Median HTTP 200 responses per second with 2 workers" width="100%" />
+      <a href="https://raw.githubusercontent.com/orionis-framework/framework/1.x/benchmarks/results/throughput-2-workers.svg">
+        <img src="https://raw.githubusercontent.com/orionis-framework/framework/1.x/benchmarks/results/throughput-2-workers.svg" alt="Median HTTP 200 responses per second with 2 workers" width="100%" />
       </a>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
       <strong>3 Workers</strong><br />
-      <a href="https://raw.githubusercontent.com/orionis-framework/framework/benchmark-results/http-compare/throughput-3-workers.svg">
-        <img src="https://raw.githubusercontent.com/orionis-framework/framework/benchmark-results/http-compare/throughput-3-workers.svg" alt="Median HTTP 200 responses per second with 3 workers" width="100%" />
+      <a href="https://raw.githubusercontent.com/orionis-framework/framework/1.x/benchmarks/results/throughput-3-workers.svg">
+        <img src="https://raw.githubusercontent.com/orionis-framework/framework/1.x/benchmarks/results/throughput-3-workers.svg" alt="Median HTTP 200 responses per second with 3 workers" width="100%" />
       </a>
     </td>
     <td width="50%" align="center">
       <strong>4 Workers</strong><br />
-      <a href="https://raw.githubusercontent.com/orionis-framework/framework/benchmark-results/http-compare/throughput-4-workers.svg">
-        <img src="https://raw.githubusercontent.com/orionis-framework/framework/benchmark-results/http-compare/throughput-4-workers.svg" alt="Median HTTP 200 responses per second with 4 workers" width="100%" />
+      <a href="https://raw.githubusercontent.com/orionis-framework/framework/1.x/benchmarks/results/throughput-4-workers.svg">
+        <img src="https://raw.githubusercontent.com/orionis-framework/framework/1.x/benchmarks/results/throughput-4-workers.svg" alt="Median HTTP 200 responses per second with 4 workers" width="100%" />
       </a>
     </td>
   </tr>
 </table>
 
-[Methodology](https://github.com/orionis-framework/framework/blob/1.x/benchmarks/http_compare/METHODOLOGY.md) · [Throughput and latency](https://github.com/orionis-framework/framework/blob/benchmark-results/http-compare/summary.md) · [Environment](https://github.com/orionis-framework/framework/blob/benchmark-results/http-compare/environment.json) · [Workflow runs](https://github.com/orionis-framework/framework/actions/workflows/compare-http.yml)
+[Methodology](https://github.com/orionis-framework/framework/blob/1.x/benchmarks/http_compare/METHODOLOGY.md) · [Throughput and latency](https://github.com/orionis-framework/framework/blob/1.x/benchmarks/results/summary.md) · [Environment](https://github.com/orionis-framework/framework/blob/1.x/benchmarks/results/environment.json) · [Workflow runs](https://github.com/orionis-framework/framework/actions/workflows/compare-http.yml)
 
 ## Repositories
 

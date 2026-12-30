@@ -1,0 +1,36 @@
+name: Close inactive pull requests
+
+on:
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: close-inactive-prs
+  cancel-in-progress: false
+
+jobs:
+  close:
+    if: github.repository == 'orionis-framework/framework' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check out the trusted automation scripts from master
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: /.github/scripts/
+          sparse-checkout-cone-mode: false
+
+      - name: Close pull requests with more than 30 days of inactivity
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const closeInactive = require('./.github/scripts/close-inactive-prs.cjs');
+            await closeInactive({ github, repository: context.repo, core });

@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { inspectRun, mergePull, requiredJobs } = require('./merge-maintainer-pr.cjs');
+const { inspectRun, jobsPassed, mergePull, requiredJobs, verifyRun } = require('./merge-maintainer-pr.cjs');
 
 const repository = { owner: 'orionis-framework', repo: 'framework' };
 const upstream = { id: 80, full_name: 'orionis-framework/framework', owner: { login: repository.owner } };
@@ -10,6 +10,7 @@ const fork = { id: 81, full_name: 'developer/framework', owner: { login: 'develo
 const bot = { id: 375561620, login: 'orionis-framework-automation[bot]', type: 'Bot' };
 const sha = 'a'.repeat(40);
 const otherSha = 'b'.repeat(40);
+const baseSha = 'c'.repeat(40);
 const workflowId = 154109006;
 
 function fixture({ base = '1.x', role = 'maintain', source = upstream, sync = false } = {}) {
@@ -19,13 +20,14 @@ function fixture({ base = '1.x', role = 'maintain', source = upstream, sync = fa
     draft: false,
     merged: false,
     user: sync ? { ...bot } : { id: 42, login: 'developer', type: 'User' },
-    base: { ref: base, repo: upstream },
+    base: { ref: base, sha: baseSha, repo: upstream },
     head: { ref: sync ? '1.x' : 'feature', sha, repo: { ...source } },
   };
   const run = {
     id: 900,
     run_attempt: 1,
     event: 'pull_request',
+    status: 'completed',
     conclusion: 'success',
     path: '.github/workflows/test.yml',
     workflow_id: workflowId,
@@ -33,7 +35,15 @@ function fixture({ base = '1.x', role = 'maintain', source = upstream, sync = fa
     head_repository: { ...source },
     head_branch: pr.head.ref,
     head_sha: sha,
-    pull_requests: [{ number: pr.number, head: { sha }, base: { ref: base } }],
+    pull_requests: [{ number: pr.number, head: { sha }, base: { ref: base, sha: baseSha } }],
+  };
+  const latest = structuredClone(run);
+  const target = { sha: baseSha };
+  const git = {
+    async getRef(input) {
+      assert.deepEqual(input, { ...repository, ref: `heads/${base}` });
+      return { data: { object: target } };
+    },
   };
   const jobs = requiredJobs.map((name) => ({ name, conclusion: 'success' }));
   const merges = [];
@@ -41,6 +51,10 @@ function fixture({ base = '1.x', role = 'maintain', source = upstream, sync = fa
     async getWorkflow(input) {
       assert.deepEqual(input, { ...repository, workflow_id: 'test.yml' });
       return { data: { id: workflowId } };
+    },
+    async getWorkflowRun(input) {
+      assert.deepEqual(input, { ...repository, run_id: run.id });
+      return { data: latest };
     },
     async listJobsForWorkflowRun(input) {
       assert.equal(input.run_id, run.id);
@@ -69,7 +83,7 @@ function fixture({ base = '1.x', role = 'maintain', source = upstream, sync = fa
     },
   };
   const github = {
-    rest: { actions, pulls, repos },
+    rest: { actions, pulls, repos, git },
     async paginate(list, options) {
       assert.equal(options.owner, repository.owner);
       assert.equal(options.repo, repository.repo);
@@ -77,9 +91,10 @@ function fixture({ base = '1.x', role = 'maintain', source = upstream, sync = fa
       return list(options);
     },
   };
+  const verify = () => verifyRun({ github, repository, run });
   const inspect = () => inspectRun({ github, repository, run });
   const merge = (candidate) => mergePull({ github, repository, candidate });
-  return { run, pr, jobs, merges, pulls, repos, inspect, merge };
+  return { run, latest, target, pr, jobs, merges, pulls, repos, verify, inspect, merge };
 }
 
 for (const [label, options] of [
@@ -90,7 +105,9 @@ for (const [label, options] of [
   test(`merge a tested ${label} using the exact head SHA`, async () => {
     const api = fixture(options);
     const candidate = await api.inspect();
-    assert.deepEqual(candidate, { number: 17, sha, base: api.pr.base.ref, author: api.pr.user.id });
+    assert.deepEqual(candidate, {
+      number: 17, sha, base: api.pr.base.ref, baseSha, author: api.pr.user.id, actor: api.run.actor.login,
+    });
     assert.deepEqual(api.merges, []);
     assert.equal(await api.merge(candidate), true);
     assert.deepEqual(api.merges, [{ ...repository, pull_number: 17, sha, merge_method: 'merge' }]);
@@ -101,7 +118,36 @@ test('resolve a maintainer fork when the event has no linked pull requests', asy
   const api = fixture({ source: fork });
   api.run.pull_requests = [];
   const candidate = await api.inspect();
-  assert.deepEqual(candidate, { number: 17, sha, base: '1.x', author: 42 });
+  assert.deepEqual(candidate, { number: 17, sha, base: '1.x', baseSha, author: 42, actor: 'developer' });
+});
+
+test('verify CI independently of pull request author and merge permissions', async () => {
+  const api = fixture({ source: fork, role: 'none' });
+  api.repos.getCollaboratorPermissionLevel = async () => assert.fail('unexpected permission lookup');
+  api.pulls.get = async () => assert.fail('unexpected PR lookup');
+  assert.equal(await api.verify(), true);
+  assert.deepEqual(api.merges, []);
+});
+
+test('reject superseded attempts and inconsistent job metadata from the Actions API', async () => {
+  for (const change of [
+    { run_attempt: 2 },
+    { status: 'in_progress' },
+    { conclusion: 'cancelled' },
+    { workflow_id: workflowId + 1 },
+    { event: 'push' },
+    { path: '.github/workflows/other.yml' },
+    { head_sha: otherSha },
+    { head_branch: 'old-branch' },
+    { head_repository: fork },
+  ]) {
+    const api = fixture();
+    Object.assign(api.latest, change);
+    assert.equal(await api.verify(), false, JSON.stringify(change));
+  }
+  const retried = fixture();
+  retried.latest.run_attempt = retried.run.run_attempt = 2;
+  assert.equal(await retried.verify(), true);
 });
 
 test('decline ambiguous fork requests and updates from non-maintainers', async () => {
@@ -154,6 +200,24 @@ test('reject other events, failed runs and workflows impersonating the test suit
   }
 });
 
+test('exclude only the running gate when it verifies its own dependencies', () => {
+  const { jobs } = fixture();
+  const gate = jobs.find((job) => job.name === 'Required PR suites');
+  gate.conclusion = null;
+  assert.equal(jobsPassed(jobs), false);
+  assert.equal(jobsPassed(jobs, { includeGate: false }), true);
+  const dependencies = jobs.filter((job) => job !== gate);
+  assert.equal(jobsPassed(dependencies), false);
+  assert.equal(jobsPassed(dependencies, { includeGate: false }), true);
+  for (const dependency of dependencies) {
+    const rest = dependencies.filter((job) => job !== dependency);
+    assert.equal(jobsPassed(rest, { includeGate: false }), false, dependency.name);
+    assert.equal(jobsPassed([...dependencies, dependency], { includeGate: false }), false);
+  }
+  dependencies[0].conclusion = 'skipped';
+  assert.equal(jobsPassed(dependencies, { includeGate: false }), false);
+});
+
 test('require all mandatory jobs and leave macOS optional', async () => {
   assert.equal(new Set(requiredJobs).size, 14);
   assert.ok(requiredJobs.includes('Required PR suites'));
@@ -176,6 +240,7 @@ test('reject stale heads, different source branches, mismatched repositories and
     (pr) => { pr.head.ref = 'other'; },
     (pr) => { pr.head.repo = fork; },
     (pr) => { pr.base.repo = fork; },
+    (pr) => { pr.base.sha = otherSha; },
     (pr) => { pr.draft = true; },
     (pr) => { pr.state = 'closed'; },
   ]) {
@@ -200,7 +265,9 @@ test('limit bot privileges to the known application and its internal 1.x to mast
 test('recheck the exact candidate after inspecting CI and before writing', async () => {
   for (const update of [
     (pr) => { pr.head.sha = otherSha; },
+    (pr) => { pr.head.repo = null; },
     (pr) => { pr.base.ref = 'master'; },
+    (pr) => { pr.base.sha = otherSha; },
     (pr) => { pr.user.id++; },
     (pr) => { pr.draft = true; },
     (pr) => { pr.state = 'closed'; },
@@ -213,6 +280,55 @@ test('recheck the exact candidate after inspecting CI and before writing', async
     assert.equal(await api.merge(candidate), false);
     assert.deepEqual(api.merges, [], update.toString());
   }
+});
+
+test('read the target ref even when the pull request still reports the tested base', async () => {
+  const api = fixture();
+  const candidate = await api.inspect();
+  api.target.sha = otherSha;
+  assert.equal(await api.merge(candidate), false);
+  assert.deepEqual(api.merges, []);
+});
+
+test('revalidate both human roles after the token exchange', async () => {
+  for (const downgraded of ['developer', 'second-maintainer']) {
+    const api = fixture();
+    api.run.actor.login = 'second-maintainer';
+    api.repos.getCollaboratorPermissionLevel = async () => ({ data: { role_name: 'maintain' } });
+    const candidate = await api.inspect();
+    assert.ok(candidate);
+    api.repos.getCollaboratorPermissionLevel = async ({ username }) => ({
+      data: { role_name: username === downgraded ? 'write' : 'maintain' },
+    });
+    assert.equal(await api.merge(candidate), false);
+    assert.deepEqual(api.merges, []);
+  }
+});
+
+test('only ignore merge conflicts if a fresh read confirms a concurrent change', async () => {
+  for (const status of [405, 409]) {
+    const api = fixture();
+    const candidate = await api.inspect();
+    const conflict = Object.assign(new Error('Merge blocked'), { status });
+    api.pulls.merge = async () => { throw conflict; };
+    await assert.rejects(api.merge(candidate), conflict);
+    api.pulls.merge = async () => {
+      if (status === 405) api.pr.state = 'closed';
+      else api.pr.head.sha = otherSha;
+      throw conflict;
+    };
+    assert.equal(await api.merge(candidate), false);
+  }
+});
+
+test('report permission failures even if another push lands at the same time', async () => {
+  const api = fixture();
+  const candidate = await api.inspect();
+  api.pulls.merge = async () => {
+    api.target.sha = otherSha;
+    throw Object.assign(new Error('Forbidden'), { status: 403 });
+  };
+  await assert.rejects(api.merge(candidate), /Forbidden/);
 });
 
 test('report a declined merge without retrying on a different SHA', async () => {

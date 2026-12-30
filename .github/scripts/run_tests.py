@@ -1,5 +1,9 @@
 # ruff: noqa: S603, T201
-"""Run the public test suites with the installed Orionis command."""
+"""
+Run the public test suites with the installed Orionis command.
+
+Discover each public module once and keep private database fixtures out of CI.
+"""
 
 import argparse
 import ctypes
@@ -23,7 +27,16 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, slots=True)
 class TestSuite:
-    """Describe a test directory and its optional root file filter."""
+    """
+    Describe a test directory and its optional root file filter.
+
+    Parameters
+    ----------
+    directory : str
+        Suite directory relative to the repository root.
+    pattern : str, optional
+        File pattern for discovery, by default ``test_*.py``.
+    """
 
     directory: str
     pattern: str = "test_*.py"
@@ -116,7 +129,8 @@ def discover_suites(repo_root: Path) -> list[TestSuite]:
 
 
 def _short_path(directory: Path) -> Path:
-    """Return the Windows short spelling of an existing directory.
+    """
+    Return the Windows short spelling of an existing directory.
 
     Parameters
     ----------
@@ -193,7 +207,8 @@ def _windows_temp_directory(*, enabled: bool) -> Generator[Path | None]:
 
 
 def _write_summary(path: str, results: list[tuple[TestSuite, int]], total: int) -> None:
-    """Report the outcome of each suite in the GitHub Actions job summary.
+    """
+    Report the outcome of each suite in the GitHub Actions job summary.
 
     Parameters
     ----------

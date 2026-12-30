@@ -61,7 +61,7 @@ jobs:
         with:
           client-id: ${{ vars.ORIONIS_AUTOMATION_CLIENT_ID }}
           permission-contents: write
-          permission-pull-requests: write
+          permission-pull-requests: read
 
       - name: Merge only the tested head
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8

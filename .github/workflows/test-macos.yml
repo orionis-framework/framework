@@ -1,11 +1,13 @@
 name: Orionis Framework - Optional macOS Tests
 
 on:
-  push:
-    branches: ['1.x']
   pull_request:
     branches: [master, '1.x']
     types: [opened, synchronize, reopened, ready_for_review, edited]
+
+concurrency:
+  group: pr-macos-${{ github.event.number }}-${{ github.event.action == 'edited' && !github.event.changes.base && 'metadata' || 'code' }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -13,7 +15,9 @@ permissions:
 jobs:
   macos:
     # A job cancelled before runner assignment must not affect the main suite.
-    if: vars.ORIONIS_TEST_MACOS == 'true'
+    if: >-
+      vars.ORIONIS_TEST_MACOS == 'true' &&
+      (github.event.action != 'edited' || github.event.changes.base != null)
     uses: ./.github/workflows/test-platforms.yml
     with:
       macos: true

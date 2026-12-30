@@ -74,6 +74,7 @@ dist/
 # ========================
 .github/*.md
 !.github/copilot-instructions.md
+!.github/CONTRIBUTING.md
 
 # ========================
 # Logs and caches

@@ -3,6 +3,9 @@ name: Orionis Framework - Test Suite
 on:
   push:
     branches: ['1.x']
+  pull_request:
+    branches: [master, '1.x']
+    types: [opened, synchronize, reopened, ready_for_review, edited]
 
 permissions:
   contents: read
@@ -43,6 +46,8 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Test the contribution workflows
+        run: node --test .github/scripts/*.test.cjs
       - run: uv sync --locked --extra jwt
       - run: uv run --no-sync ruff check orionis tests benchmarks tools .github/scripts setup.py --statistics
       - run: uv run --no-sync ruff check --select COM812 --statistics .
@@ -160,3 +165,17 @@ jobs:
         if: "!cancelled() && steps.vue.outcome == 'success'"
         working-directory: tests/inertia/browser
         run: uv run --no-sync python -B devtools/run.py
+
+  required:
+    # A skipped or cancelled dependency must not turn into a passing merge check.
+    name: ${{ github.event_name == 'pull_request' && 'Required PR suites' || 'Required push suites' }}
+    if: always()
+    needs: [quality, platforms, distributed, web-integration]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions: {}
+    steps:
+      - name: Require every mandatory suite to succeed
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: jq -e 'length == 4 and all(.[]; . == "success")' <<< "$RESULTS"

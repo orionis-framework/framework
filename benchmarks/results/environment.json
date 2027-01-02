@@ -1,8 +1,8 @@
 {
-  "recorded_at": "2027-01-01T02:05:44.911553+00:00",
+  "recorded_at": "2027-01-02T02:11:24.032810+00:00",
   "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
   "architecture": "x86_64",
-  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
   "logical_cpus": 4,
   "physical_cpus": 2,
   "memory_bytes": 16760320000,
@@ -17,7 +17,7 @@
     "starlette": "1.11.2",
     "oha": "1.16.0"
   },
-  "commit": "6aa584cf1645acf8349575cf9d9d6df0d51ddfae",
+  "commit": "c37826e1f537826dabaa8d55c2417a6df401fb51",
   "dirty": false,
   "uv_lock_sha256": "361d1a59c1978a0319d764f5a14b2b113dd7a85098b920376456f884f7eae8ce",
   "dependencies": [
@@ -88,6 +88,6 @@
     "watchfiles==1.3.0",
     "wcwidth==0.9.6"
   ],
-  "run_url": "https://github.com/orionis-framework/framework/actions/runs/53073374860",
-  "oha_executable": "/tmp/http-compare-oha-1fzps3a5/oha-linux-amd64"
+  "run_url": "https://github.com/orionis-framework/framework/actions/runs/53234052482",
+  "oha_executable": "/tmp/http-compare-oha-xeg554iw/oha-linux-amd64"
 }
